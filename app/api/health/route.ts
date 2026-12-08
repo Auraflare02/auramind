@@ -1,9 +1,13 @@
 import { J } from "@/lib/http";
 import { testDbConnection, isDbConfigured } from "@/lib/db";
 import { isGeminiConfigured, getGeminiModel } from "@/lib/gemini";
+import { getBolnaConfig } from "@/lib/integrations/bolna";
+import { getWhatsAppConfig } from "@/lib/integrations/whatsapp";
 
 export async function GET() {
   const dbHealth = await testDbConnection();
+  const bolna = getBolnaConfig();
+  const whatsapp = getWhatsAppConfig();
 
   const status = {
     app: "AuraMind",
@@ -26,6 +30,16 @@ export async function GET() {
       tavily: {
         configured: Boolean(process.env.TAVILY_API_KEY),
         status: Boolean(process.env.TAVILY_API_KEY) ? "ready" : "optional_not_configured",
+      },
+      bolna_ai: {
+        configured: bolna.configured,
+        status: bolna.configured ? "ready" : "missing_env",
+        missing: bolna.missing,
+      },
+      meta_whatsapp: {
+        configured: whatsapp.configured,
+        status: whatsapp.configured ? "ready" : "missing_env",
+        missing: whatsapp.missing,
       },
       admin_access: {
         configured: Boolean(process.env.AURAMIND_ADMIN_KEY),

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import AccountabilityChannelsCard from "@/components/AccountabilityChannelsCard";
 
 interface CalendarStatusData {
   connected: boolean;
@@ -778,6 +779,9 @@ function SettingsContent() {
           </div>
         )}
       </div>
+
+      {/* 3B. META WHATSAPP & BOLNA.AI CALLING INTEGRATION */}
+      <AccountabilityChannelsCard />
 
       {/* 4. PRIVACY & CONSENT MANAGEMENT CARD */}
       <div className="card" style={{ marginBottom: "24px", padding: "28px" }}>

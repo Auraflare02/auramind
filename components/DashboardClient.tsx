@@ -819,12 +819,15 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
                 Multi-Channel Accountability
               </h3>
               <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>
-                Hourly in-app prompts on Gold, WhatsApp notifications on Platinum, and Hindi AI voice calls on Diamond to keep you unshakeable.
+                Hourly in-app prompts on Gold, Meta WhatsApp check-ins and Bolna.ai Hindi voice calls on Platinum &amp; Platinum Beta.
               </p>
             </div>
-            <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)" }}>
-              <Link href="/pricing" style={{ fontSize: "0.78rem", color: "var(--accent-primary)", textDecoration: "none", fontWeight: 700 }}>
-                Compare Plans &rarr;
+            <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+              <Link href="/settings#accountability" style={{ fontSize: "0.78rem", color: "var(--accent-primary)", textDecoration: "none", fontWeight: 700 }}>
+                Configure WhatsApp &amp; Calling &rarr;
+              </Link>
+              <Link href="/pricing" style={{ fontSize: "0.78rem", color: "var(--text-muted)", textDecoration: "none", fontWeight: 600 }}>
+                Compare Plans
               </Link>
             </div>
           </div>

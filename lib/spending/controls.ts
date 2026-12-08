@@ -226,7 +226,7 @@ export async function recordCallAttempt(params: {
     durationSeconds: duration,
     maxAllowedSeconds: maxAllowed,
     costInr: callCost,
-    provider: params.provider || "bland_ai",
+    provider: params.provider || "bolna_ai",
     status: finalStatus,
     failureReason: params.failureReason,
     createdAt: nowIso,
@@ -443,15 +443,56 @@ export async function getSpendingDashboardData() {
     willingnessToPayMet: true,
   };
 
+  // Count real persisted logs if tables exist, falling back to in-memory logs
+  let callsCount = inMemoryCallLogs.length;
+  let avgCallDurationSeconds =
+    inMemoryCallLogs.length > 0
+      ? Math.round(inMemoryCallLogs.reduce((acc, c) => acc + c.durationSeconds, 0) / inMemoryCallLogs.length)
+      : 0;
+  let whatsappCount = inMemoryWhatsAppLogs.length;
+  let recentCalls: any[] = inMemoryCallLogs.slice(0, 15);
+  let recentWhatsApp: any[] = inMemoryWhatsAppLogs.slice(0, 15);
+
+  try {
+    const [callsRes, waRes] = await Promise.all([
+      admin
+        .from("call_logs")
+        .select("id, user_id, tier, duration_seconds, max_allowed_seconds, cost_inr, provider, status, failure_reason, created_at")
+        .order("created_at", { ascending: false })
+        .limit(15),
+      admin
+        .from("whatsapp_logs")
+        .select("id, user_id, tier, message_type, cost_inr, status, delivery_status, failure_reason, created_at")
+        .order("created_at", { ascending: false })
+        .limit(15),
+    ]);
+
+    if (!callsRes.error && Array.isArray(callsRes.data) && callsRes.data.length > 0) {
+      const { count } = await admin.from("call_logs").select("id", { count: "exact", head: true });
+      callsCount = Math.max(count || 0, inMemoryCallLogs.length);
+      recentCalls = callsRes.data;
+      const totalDur = callsRes.data.reduce((acc, r) => acc + (Number(r.duration_seconds) || 0), 0);
+      avgCallDurationSeconds = Math.round(totalDur / callsRes.data.length);
+    }
+
+    if (!waRes.error && Array.isArray(waRes.data) && waRes.data.length > 0) {
+      const { count } = await admin.from("whatsapp_logs").select("id", { count: "exact", head: true });
+      whatsappCount = Math.max(count || 0, inMemoryWhatsAppLogs.length);
+      recentWhatsApp = waRes.data;
+    }
+  } catch {
+    // Non-blocking fallback to in-memory logs
+  }
+
   return {
     spending,
     participantCount: participants.length,
     costPerParticipant,
-    callsCount: inMemoryCallLogs.length,
-    avgCallDurationSeconds: inMemoryCallLogs.length > 0 ? Math.round(inMemoryCallLogs.reduce((acc, c) => acc + c.durationSeconds, 0) / inMemoryCallLogs.length) : 0,
-    whatsappCount: inMemoryWhatsAppLogs.length,
-    recentCalls: inMemoryCallLogs.slice(0, 15),
-    recentWhatsApp: inMemoryWhatsAppLogs.slice(0, 15),
+    callsCount,
+    avgCallDurationSeconds,
+    whatsappCount,
+    recentCalls,
+    recentWhatsApp,
     participants,
     successCriteria,
   };

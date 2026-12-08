@@ -17,7 +17,9 @@ export async function middleware(request: NextRequest) {
     // For auth callbacks and API routes, use 307 Temporary Redirect to preserve GET query parameters & method
     if (
       pathname.startsWith("/auth/callback") ||
-      pathname.startsWith("/api/auth")
+      pathname.startsWith("/api/auth") ||
+      pathname.startsWith("/api/webhooks") ||
+      pathname.startsWith("/api/cron")
     ) {
       return NextResponse.redirect(targetUrl, 307);
     }

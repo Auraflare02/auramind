@@ -1679,7 +1679,7 @@ export default function AdminPage() {
                 </span>
               </div>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", margin: 0, maxWidth: "720px", lineHeight: 1.5 }}>
-                Enforcing the <strong>₹30,000 Global Beta Budget Ceiling</strong> across Bland AI telephony, Meta WhatsApp Cloud API, and Gemini AI inference. Safety gates: <strong>70%</strong> alert, <strong>90%</strong> auto-suspension of voice calling, and <strong>100%</strong> hard stop.
+                Enforcing the <strong>₹30,000 Global Beta Budget Ceiling</strong> across Bolna.ai voice telephony, Meta WhatsApp Cloud API, and Gemini AI inference. Safety gates: <strong>70%</strong> alert, <strong>90%</strong> auto-suspension of voice calling, and <strong>100%</strong> hard stop.
               </p>
             </div>
 
@@ -1745,7 +1745,7 @@ export default function AdminPage() {
             {/* CARD 2: AI VOICE CALLING */}
             <div className="card" style={{ padding: "20px" }}>
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
-                AI Calling (Bland AI)
+                AI Calling (Bolna.ai)
               </div>
               <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#FFFFFF", margin: "4px 0" }}>
                 ₹{Math.round(spendingData?.spending?.totalCallCost || 0).toLocaleString()}
@@ -1946,6 +1946,59 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
+
+          {/* BOLNA.AI & META WHATSAPP INTEGRATION STATUS */}
+          {spendingData?.integrations && (
+            <div className="card" style={{ padding: "24px", border: "1px solid var(--border-accent)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+                <span style={{ fontSize: "1.25rem" }}>🔌</span>
+                <h3 style={{ fontSize: "1.1rem", fontWeight: 800, margin: 0 }}>
+                  Live Integration Status &amp; Webhook Endpoints
+                </h3>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+                <div style={{ backgroundColor: "#141414", padding: "16px", borderRadius: "10px", border: "1px solid var(--border-default)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                    <strong style={{ fontSize: "0.95rem" }}>Bolna.ai Voice Agent</strong>
+                    <span className={`badge ${spendingData.integrations.bolna.configured ? "badge-yellow" : "badge-gray"}`}>
+                      {spendingData.integrations.bolna.configured ? "Configured" : "Missing Env"}
+                    </span>
+                  </div>
+                  {!spendingData.integrations.bolna.configured && (
+                    <div style={{ fontSize: "0.78rem", color: "#F59E0B", marginBottom: "6px" }}>
+                      Add in Vercel: {spendingData.integrations.bolna.missing.join(", ")}
+                    </div>
+                  )}
+                  <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", wordBreak: "break-all" }}>
+                    Webhook URL: <code style={{ color: "var(--text-primary)" }}>{spendingData.integrations.bolna.webhookUrl}</code>
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: "#141414", padding: "16px", borderRadius: "10px", border: "1px solid var(--border-default)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                    <strong style={{ fontSize: "0.95rem" }}>Meta WhatsApp Cloud API</strong>
+                    <span className={`badge ${spendingData.integrations.whatsapp.configured ? "badge-yellow" : "badge-gray"}`}>
+                      {spendingData.integrations.whatsapp.configured ? "Configured" : "Missing Env"}
+                    </span>
+                  </div>
+                  {!spendingData.integrations.whatsapp.configured && (
+                    <div style={{ fontSize: "0.78rem", color: "#F59E0B", marginBottom: "6px" }}>
+                      Add in Vercel: {spendingData.integrations.whatsapp.missing.join(", ")}
+                    </div>
+                  )}
+                  <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", wordBreak: "break-all" }}>
+                    Webhook URL: <code style={{ color: "var(--text-primary)" }}>{spendingData.integrations.whatsapp.webhookUrl}</code>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ marginTop: "12px", fontSize: "0.76rem", color: "var(--text-muted)", wordBreak: "break-all" }}>
+                Hourly Scheduler Endpoint: <code style={{ color: "var(--text-primary)" }}>{spendingData.integrations.cronEndpoint}</code>{" "}
+                ({spendingData.integrations.cronSecretConfigured ? "CRON_SECRET set" : "Use AURAMIND_ADMIN_KEY or set CRON_SECRET"})
+              </div>
+            </div>
+          )}
 
           {/* SHARK TANK EVALUATION SUCCESS CRITERIA */}
           <div className="card" style={{ padding: "24px" }}>

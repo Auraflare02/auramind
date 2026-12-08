@@ -510,6 +510,49 @@ test("Financial Controls - ₹30,000 Global Beta Budget Ceiling & Shark Tank Met
   assert.ok(dashData.costPerParticipant <= 300);
 });
 
+// 10. Bolna.ai & Meta WhatsApp Cloud API Integration Guards
+import {
+  normalizeE164Phone,
+  toWhatsAppDigits,
+  isWithinTimeWindow,
+} from "../lib/integrations/accountability";
+import { getBolnaConfig, triggerBolnaCall } from "../lib/integrations/bolna";
+import { getWhatsAppConfig, sendWhatsAppCheckIn } from "../lib/integrations/whatsapp";
+
+test("Accountability Integration - Phone Normalization (India +91 & E.164)", () => {
+  assert.strictEqual(normalizeE164Phone("9876543210"), "+919876543210");
+  assert.strictEqual(normalizeE164Phone("+91 98765-43210"), "+919876543210");
+  assert.strictEqual(normalizeE164Phone("+14155552671"), "+14155552671");
+  assert.strictEqual(normalizeE164Phone("abc"), null);
+  assert.strictEqual(toWhatsAppDigits("+919876543210"), "919876543210");
+});
+
+test("Accountability Integration - Calling Window Matching", () => {
+  assert.strictEqual(isWithinTimeWindow("14:30", "10:00", "20:00"), true);
+  assert.strictEqual(isWithinTimeWindow("21:00", "10:00", "20:00"), false);
+  assert.strictEqual(isWithinTimeWindow("09:59", "10:00", "20:00"), false);
+});
+
+test("Bolna.ai & Meta WhatsApp - Safe Graceful Handling When Keys Missing", async () => {
+  const bolnaCfg = getBolnaConfig();
+  assert.ok(bolnaCfg.webhookUrl.endsWith("/api/webhooks/bolna"));
+
+  const waCfg = getWhatsAppConfig();
+  assert.ok(waCfg.webhookUrl.endsWith("/api/webhooks/whatsapp"));
+
+  if (!bolnaCfg.configured) {
+    const res = await triggerBolnaCall({ userId: "user-test-beta-12345" });
+    assert.strictEqual(res.ok, false);
+    assert.strictEqual(res.code, "NOT_CONFIGURED");
+  }
+
+  if (!waCfg.configured) {
+    const res = await sendWhatsAppCheckIn({ userId: "user-test-beta-12345" });
+    assert.strictEqual(res.ok, false);
+    assert.strictEqual(res.code, "NOT_CONFIGURED");
+  }
+});
+
 process.on("beforeExit", () => {
   console.log("==================================================");
   console.log(`TEST SUMMARY: ${testsPassed} PASSED, ${testsFailed} FAILED`);
