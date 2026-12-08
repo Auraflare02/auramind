@@ -674,7 +674,7 @@ export async function processMetaWhatsAppWebhook(body: any): Promise<{
               } catch {
                 replyText = goalCtx
                   ? `Got it! Logged for Day ${goalCtx.currentDay} of "${goalCtx.goalTitle}". Stay focused on: ${goalCtx.pendingTasks[0] || "your next block"} ⚡`
-                  : "Got your message! Open https://theauramind.dpdns.org/settings to link your phone number to your AuraMind account.";
+                  : "Got your message! Open https://auramind-vert.vercel.app/settings to link your phone number to your AuraMind account.";
               }
 
               const sendRes = await postMetaWhatsAppPayload(config, {

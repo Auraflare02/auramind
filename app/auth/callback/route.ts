@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     request.headers.get("host") ||
     requestUrl.host;
   const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
-  const origin = isLocal ? `http://${host}` : "https://theauramind.dpdns.org";
+  const origin = isLocal ? `http://${host}` : "https://auramind-vert.vercel.app";
 
   // Validate next path against open-redirect vulnerabilities
   let next = requestUrl.searchParams.get("next") || "/dashboard";

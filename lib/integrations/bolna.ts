@@ -31,10 +31,7 @@ export interface BolnaConfigStatus {
 export function getAppBaseUrl(): string {
   const url =
     process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : null) ||
-    "https://theauramind.dpdns.org";
+    "https://auramind-vert.vercel.app";
   return url.replace(/\/+$/, "");
 }
 

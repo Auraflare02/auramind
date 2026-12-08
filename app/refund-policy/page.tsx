@@ -182,7 +182,7 @@ export default function RefundPolicyPage() {
               <div style={{ fontWeight: 800, color: "#FFFFFF", marginBottom: "8px" }}>
                 AuraMind Billing &amp; Consumer Support
               </div>
-              <div style={{ fontSize: "0.9rem" }}>Application: <strong>AuraMind</strong> (https://theauramind.dpdns.org)</div>
+              <div style={{ fontSize: "0.9rem" }}>Application: <strong>AuraMind</strong> (https://auramind-vert.vercel.app)</div>
               <div style={{ fontSize: "0.9rem", marginTop: "4px" }}>Support &amp; Refunds Email: <strong>ridhx02@gmail.com</strong></div>
               <div style={{ fontSize: "0.9rem", marginTop: "4px" }}>Response Time: <strong>Within 24 hours</strong></div>
             </div>

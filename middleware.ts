@@ -1,20 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const NEW_OFFICIAL_HOST = "theauramind.dpdns.org";
-const OLD_HOST = "auramind-vert.vercel.app";
+const CANONICAL_HOST = "auramind-vert.vercel.app";
+const DEPRECATED_HOST = "theauramind.dpdns.org";
 
 export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") || "";
   const pathname = request.nextUrl.pathname;
 
-  // Redirect from old domain to new official canonical domain
-  if (host.includes(OLD_HOST)) {
+  // Redirect deprecated custom domain to canonical Vercel production URL
+  if (host.includes(DEPRECATED_HOST)) {
     const targetUrl = new URL(request.url);
     targetUrl.protocol = "https:";
-    targetUrl.host = NEW_OFFICIAL_HOST;
+    targetUrl.host = CANONICAL_HOST;
 
-    // For auth callbacks and API routes, use 307 Temporary Redirect to preserve GET query parameters & method
+    // For auth callbacks, webhooks, and API routes, use 307 Temporary Redirect to preserve query parameters & method
     if (
       pathname.startsWith("/auth/callback") ||
       pathname.startsWith("/api/auth") ||
