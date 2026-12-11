@@ -286,10 +286,13 @@ runTest("Test F: Requests are strictly isolated without global cross-contaminati
 // ---------------------------------------------------------
 // TEST G: MODEL VALIDATION
 // ---------------------------------------------------------
-runTest("Test G: GEMINI_MODEL validation rejects invalid models and defaults to gemini-2.5-flash", () => {
+runTest("Test G: GEMINI_MODEL validation rejects retired 1.x/2.0/invalid models and defaults to active Gemini", () => {
   const model = resolveModelName();
   assert.ok(model.startsWith("gemini-"), `Model is valid: ${model}`);
-  assert.notStrictEqual(model, "gemini-3.8-flash", "Legacy invalid string rejected");
+  assert.notStrictEqual(model, "gemini-1.5-pro", "Retired model gemini-1.5-pro rejected");
+  assert.strictEqual(resolveModelName("gemini-1.5-pro"), "gemini-3.8-flash", "Retired env override falls back safely");
+  assert.strictEqual(resolveModelName("invalid-model-foo"), "gemini-3.8-flash", "Invalid env override falls back safely");
+  assert.strictEqual(resolveModelName("gemini-3.8-flash"), "gemini-3.8-flash", "Active Gemini 3.8 Flash preserved");
 });
 
 console.log("-------------------------------------------------------------------");

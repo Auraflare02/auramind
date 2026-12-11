@@ -942,7 +942,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem" }}>
               <span style={{ color: "var(--text-secondary)" }}>AI Synthesis:</span>
-              <span style={{ color: "var(--accent-primary)", fontWeight: 700 }}>Gemini 1.5 Pro</span>
+              <span style={{ color: "var(--accent-primary)", fontWeight: 700 }}>Gemini 3.8 Flash</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem" }}>
               <span style={{ color: "var(--text-secondary)" }}>Security Bot:</span>

@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { Ctx, Plan, Day, Block, GoalBlueprint, GoalBlueprintSchema, QualityReview, QualityReviewSchema } from "@/lib/schemas";
 import { formatLevel } from "@/lib/categories";
-import { getGeminiClient, getCandidateModels, isGeminiConfigured } from "./config";
+import {
+  getGeminiClient,
+  getCandidateModels,
+  isGeminiConfigured,
+  discoverLiveGeminiModels,
+  markGeminiModelWorking,
+  markGeminiModelUnavailable,
+} from "./config";
 import {
   buildSystemInstruction,
   buildBlueprintPrompt,
@@ -33,49 +40,71 @@ export async function callGeminiJson<T>(
   }
 
   const client = getGeminiClient();
-  const models = getCandidateModels();
+  const attempted = new Set<string>();
   let lastError: any = null;
 
-  for (const model of models) {
-    const startTime = Date.now();
-    try {
-      // Create timeout promise
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(`Gemini timeout after ${timeoutMs}ms on model ${model}`)), timeoutMs)
-      );
+  const tryModels = async (models: string[]): Promise<{ data: T; model: string } | null> => {
+    for (const model of models) {
+      if (attempted.has(model)) continue;
+      attempted.add(model);
+      const startTime = Date.now();
+      try {
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error(`Gemini timeout after ${timeoutMs}ms on model ${model}`)), timeoutMs)
+        );
 
-      const requestPromise = client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          systemInstruction: systemInstruction || undefined,
-          responseMimeType: "application/json",
-          temperature: 0.35,
-        },
-      });
+        const requestPromise = client.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            systemInstruction: systemInstruction || undefined,
+            responseMimeType: "application/json",
+            temperature: 0.35,
+          },
+        });
 
-      const response: any = await Promise.race([requestPromise, timeoutPromise]);
-      const rawText: string | undefined = response?.text;
+        const response: any = await Promise.race([requestPromise, timeoutPromise]);
+        const rawText: string | undefined = response?.text;
 
-      if (!rawText) {
-        throw new Error(`Gemini returned empty text response on model ${model}`);
+        if (!rawText) {
+          throw new Error(`Gemini returned empty text response on model ${model}`);
+        }
+
+        const cleanJson = rawText.replace(/^```(json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        const parsed = JSON.parse(cleanJson);
+        const validated = schema.parse(parsed);
+
+        const elapsed = Date.now() - startTime;
+        markGeminiModelWorking(model);
+        console.log(`[ai-planner] Model ${model} generated and validated response in ${elapsed}ms.`);
+        return { data: validated, model };
+      } catch (err: any) {
+        lastError = err;
+        const msg = String(err?.message || err);
+        if (msg.includes("404") || msg.includes("not found") || msg.includes("no longer available")) {
+          markGeminiModelUnavailable(model);
+        }
+        console.warn(`[ai-planner] Model ${model} failed:`, msg.slice(0, 250));
       }
+    }
+    return null;
+  };
 
-      // Strip backticks if present
-      const cleanJson = rawText.replace(/^```(json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-      const parsed = JSON.parse(cleanJson);
-      const validated = schema.parse(parsed);
+  const pass1 = await tryModels(getCandidateModels());
+  if (pass1) return pass1;
 
-      const elapsed = Date.now() - startTime;
-      console.log(`[ai-planner] Model ${model} generated and validated response in ${elapsed}ms.`);
-      return { data: validated, model };
-    } catch (err: any) {
-      lastError = err;
-      console.warn(`[ai-planner] Model ${model} failed:`, err.message || err);
+  const apiKey = process.env.GEMINI_API_KEY || "";
+  if (apiKey && apiKey !== "[SENSITIVE]") {
+    const liveModels = await discoverLiveGeminiModels(apiKey);
+    if (liveModels.length > 0) {
+      const pass2 = await tryModels(liveModels);
+      if (pass2) return pass2;
     }
   }
 
-  throw new Error(`Gemini generation failed on all models (${models.join(", ")}): ${lastError?.message || lastError}`);
+  throw new Error(
+    `Gemini generation failed on all attempted models (${Array.from(attempted).join(", ")}): ${lastError?.message || lastError}`
+  );
 }
 
 /**

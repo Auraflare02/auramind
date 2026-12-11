@@ -4,175 +4,163 @@ import { formatLevel } from "./categories";
 import { fallbackPlan, phaseOf } from "./fallback";
 import { AdaptivePlanProposal, ResearchData } from "./types";
 import { searchTavily } from "./tavily";
+import {
+  isGeminiConfigured,
+  resolveModelName,
+  getCandidateModels,
+  discoverLiveGeminiModels,
+  markGeminiModelWorking,
+  markGeminiModelUnavailable,
+} from "./ai/config";
 
-export function isGeminiConfigured(): boolean {
-  const key = process.env.GEMINI_API_KEY;
-  return Boolean(key && key !== "[SENSITIVE]" && key.length > 10);
-}
-
-export function getCandidateModels(): string[] {
-  const configured = process.env.GEMINI_MODEL?.trim();
-  const validModels = [
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-2.5-pro",
-    "gemini-1.5-pro",
-  ];
-  if (configured && validModels.includes(configured)) {
-    return [configured, ...validModels.filter((m) => m !== configured)];
-  }
-  return validModels;
-}
+export { isGeminiConfigured, getCandidateModels };
 
 export function getGeminiModel(): string {
-  return getCandidateModels()[0];
+  return resolveModelName();
+}
+
+async function runWithModelFallback<T>(
+  key: string,
+  attemptFn: (model: string) => Promise<T>,
+  label: string
+): Promise<{ result: T; modelUsed: string }> {
+  const tried = new Set<string>();
+  let lastError: unknown;
+
+  const tryList = async (models: string[]): Promise<{ result: T; modelUsed: string } | null> => {
+    for (const model of models) {
+      if (tried.has(model)) continue;
+      tried.add(model);
+      try {
+        const result = await attemptFn(model);
+        markGeminiModelWorking(model);
+        return { result, modelUsed: model };
+      } catch (err: any) {
+        lastError = err;
+        const msg = String(err?.message || err);
+        if (msg.includes("HTTP 404") || msg.includes("HTTP error 404")) {
+          markGeminiModelUnavailable(model);
+        }
+        console.warn(`[gemini] ${label} model ${model} attempt failed:`, msg.slice(0, 250));
+      }
+    }
+    return null;
+  };
+
+  // Pass 1: Curated active models & cached working models
+  const pass1 = await tryList(getCandidateModels());
+  if (pass1) return pass1;
+
+  // Pass 2: Dynamic ListModels recovery when static models returned 404/unavailable
+  const discovered = await discoverLiveGeminiModels(key);
+  if (discovered.length > 0) {
+    const pass2 = await tryList(discovered);
+    if (pass2) return pass2;
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`All Gemini models failed for ${label}.`);
 }
 
 export async function genJson<T>(prompt: string, schema: z.ZodType<T>, systemInstruction?: string): Promise<T> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("ENV_GEMINI: GEMINI_API_KEY is not configured.");
+  if (!key || key === "[SENSITIVE]") throw new Error("ENV_GEMINI: GEMINI_API_KEY is not configured.");
 
-  const models = getCandidateModels();
-  let lastError: unknown;
-
-  for (const model of models) {
-    const ac = new AbortController();
-    const timeout = setTimeout(() => ac.abort(), 45000);
-
-    try {
-      const payload: any = {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.4,
-        },
-      };
-
-      if (systemInstruction) {
-        payload.systemInstruction = {
-          parts: [{ text: systemInstruction }],
+  const { result } = await runWithModelFallback<T>(
+    key,
+    async (model) => {
+      const ac = new AbortController();
+      const timeout = setTimeout(() => ac.abort(), 45000);
+      try {
+        const payload: any = {
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
         };
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": key,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errorText = await res.text();
-        console.warn(`[gemini] Model ${model} HTTP ${res.status}:`, errorText.slice(0, 200));
-        if (res.status === 404 || res.status === 400) {
-          lastError = new Error(`Gemini ${model} HTTP error ${res.status}: ${errorText.slice(0, 200)}`);
-          continue;
+        if (systemInstruction) {
+          payload.systemInstruction = { parts: [{ text: systemInstruction }] };
         }
-        throw new Error(`Gemini HTTP error ${res.status}: ${errorText.slice(0, 300)}`);
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          signal: ac.signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.warn(`[gemini] Model ${model} HTTP ${res.status}:`, errorText.slice(0, 200));
+          throw new Error(`Gemini ${model} HTTP error ${res.status}: ${errorText.slice(0, 250)}`);
+        }
+
+        const json = await res.json();
+        const rawText: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          const reason = json?.promptFeedback?.blockReason || json?.candidates?.[0]?.finishReason || "No content generated";
+          throw new Error(`Gemini empty output: ${reason}`);
+        }
+
+        const cleanJson = rawText.replace(/^```(json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        return schema.parse(JSON.parse(cleanJson));
+      } finally {
+        clearTimeout(timeout);
       }
+    },
+    "JSON"
+  );
 
-      const json = await res.json();
-      const rawText: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!rawText) {
-        const reason = json?.promptFeedback?.blockReason || json?.candidates?.[0]?.finishReason || "No content generated";
-        throw new Error(`Gemini empty output: ${reason}`);
-      }
-
-      // Strip potential backticks
-      const cleanJson = rawText.replace(/^```(json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-      const parsed = JSON.parse(cleanJson);
-      return schema.parse(parsed);
-    } catch (err) {
-      lastError = err;
-      console.warn(`[gemini] JSON model ${model} attempt failed:`, String(err).slice(0, 250));
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
-  throw lastError || new Error("All Gemini models failed for JSON generation.");
+  return result;
 }
 
 export async function genText(prompt: string, systemInstruction?: string): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("ENV_GEMINI: GEMINI_API_KEY is not configured.");
+  if (!key || key === "[SENSITIVE]") throw new Error("ENV_GEMINI: GEMINI_API_KEY is not configured.");
 
-  const models = getCandidateModels();
-  let lastError: unknown;
-
-  for (const model of models) {
-    const ac = new AbortController();
-    const timeout = setTimeout(() => ac.abort(), 35000);
-
-    try {
-      const payload: any = {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 2048,
-        },
-      };
-
-      if (systemInstruction) {
-        payload.systemInstruction = {
-          parts: [{ text: systemInstruction }],
+  const { result } = await runWithModelFallback<string>(
+    key,
+    async (model) => {
+      const ac = new AbortController();
+      const timeout = setTimeout(() => ac.abort(), 35000);
+      try {
+        const payload: any = {
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
         };
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": key,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errorText = await res.text();
-        console.warn(`[gemini] Model ${model} HTTP ${res.status}:`, errorText.slice(0, 200));
-        if (res.status === 404 || res.status === 400) {
-          lastError = new Error(`Gemini ${model} HTTP error ${res.status}: ${errorText.slice(0, 200)}`);
-          continue;
+        if (systemInstruction) {
+          payload.systemInstruction = { parts: [{ text: systemInstruction }] };
         }
-        throw new Error(`Gemini HTTP error ${res.status}: ${errorText.slice(0, 300)}`);
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          signal: ac.signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.warn(`[gemini] Model ${model} HTTP ${res.status}:`, errorText.slice(0, 200));
+          throw new Error(`Gemini ${model} HTTP error ${res.status}: ${errorText.slice(0, 250)}`);
+        }
+
+        const json = await res.json();
+        const rawText: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error("Gemini returned empty text response.");
+        }
+
+        return rawText.trim();
+      } finally {
+        clearTimeout(timeout);
       }
+    },
+    "Text"
+  );
 
-      const json = await res.json();
-      const rawText: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!rawText) {
-        throw new Error("Gemini returned empty text response.");
-      }
-
-      return rawText.trim();
-    } catch (err) {
-      lastError = err;
-      console.warn(`[gemini] Text model ${model} attempt failed:`, String(err).slice(0, 250));
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
-  throw lastError || new Error("All Gemini models failed for text generation.");
+  return result;
 }
 
 const buildSystemPrompt = (c: Ctx) => {
@@ -392,72 +380,61 @@ Instruction on web sources:
     });
   }
 
-  // 4. Call Gemini candidate models
-  const models = getCandidateModels();
-  let lastError: any = null;
+  // 4. Call Gemini candidate models with automatic live model discovery fallback
+  const { result: reply, modelUsed } = await runWithModelFallback<string>(
+    key,
+    async (model) => {
+      const ac = new AbortController();
+      const timeout = setTimeout(() => ac.abort(), 38000);
+      try {
+        const payload: any = {
+          contents,
+          systemInstruction: {
+            parts: [{ text: AURAMIND_AI_SYSTEM_INSTRUCTION }],
+          },
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 4096,
+          },
+        };
 
-  for (const model of models) {
-    const ac = new AbortController();
-    const timeout = setTimeout(() => ac.abort(), 38000);
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          signal: ac.signal,
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": key,
+          },
+          body: JSON.stringify(payload),
+        });
 
-    try {
-      const payload: any = {
-        contents,
-        systemInstruction: {
-          parts: [{ text: AURAMIND_AI_SYSTEM_INSTRUCTION }],
-        },
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 4096,
-        },
-      };
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        signal: ac.signal,
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": key,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      clearTimeout(timeout);
-
-      if (!res.ok) {
-        const errText = await res.text();
-        console.warn(`[gemini] Model ${model} returned HTTP ${res.status}:`, errText.slice(0, 200));
-        if (res.status === 404 || res.status === 400 || res.status === 503 || res.status === 429) {
-          lastError = new Error(`Model ${model} HTTP ${res.status}: ${errText.slice(0, 180)}`);
-          continue;
+        if (!res.ok) {
+          const errText = await res.text();
+          console.warn(`[gemini] Model ${model} returned HTTP ${res.status}:`, errText.slice(0, 200));
+          throw new Error(`Model ${model} HTTP ${res.status}: ${errText.slice(0, 180)}`);
         }
-        throw new Error(`Gemini API error (HTTP ${res.status}): ${errText.slice(0, 250)}`);
+
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          const finishReason = data?.candidates?.[0]?.finishReason || "NO_OUTPUT";
+          throw new Error(`Gemini returned empty text (finishReason: ${finishReason})`);
+        }
+
+        return text.trim();
+      } finally {
+        clearTimeout(timeout);
       }
-
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!reply) {
-        const finishReason = data?.candidates?.[0]?.finishReason || "NO_OUTPUT";
-        throw new Error(`Gemini returned empty text (finishReason: ${finishReason})`);
-      }
-
-      return {
-        reply: reply.trim(),
-        sources: searchResults.length > 0 ? searchResults.map((s) => ({ title: s.title, url: s.url })) : undefined,
-        modelUsed: model,
-      };
-    } catch (err: any) {
-      clearTimeout(timeout);
-      lastError = err;
-      console.warn(`[gemini] Attempt with model ${model} failed:`, err.message);
-    }
-  }
-
-  throw new Error(
-    lastError?.message || "Google Gemini API is currently unavailable or quota exceeded. Please try again in a moment."
+    },
+    "Chat"
   );
+
+  return {
+    reply,
+    sources: searchResults.length > 0 ? searchResults.map((s) => ({ title: s.title, url: s.url })) : undefined,
+    modelUsed,
+  };
 }
 
 export async function chatWithAuraMind(
