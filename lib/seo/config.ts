@@ -177,7 +177,7 @@ export function getSoftwareApplicationSchema() {
       {
         "@type": "Offer",
         name: "Gold Plan",
-        price: "249",
+        price: "199",
         priceCurrency: "INR",
         description: "Essential Productivity: 1 goal, 5 friends, hourly app notifications, focus timer, daily & weekly reports.",
         url: `${SITE_URL}/pricing`,
@@ -185,9 +185,9 @@ export function getSoftwareApplicationSchema() {
       {
         "@type": "Offer",
         name: "Platinum Plan",
-        price: "699",
+        price: "399",
         priceCurrency: "INR",
-        description: "Smart Accountability: 3 goals, 15 friends, hourly WhatsApp check-ins, 60 AI calls/month, Google Calendar integration.",
+        description: "Smart Accountability: 3 goals, 15 friends, hourly WhatsApp check-ins, 15 AI calls/month, Google Calendar integration.",
         url: `${SITE_URL}/pricing`,
       },
       {
@@ -195,7 +195,7 @@ export function getSoftwareApplicationSchema() {
         name: "Diamond Plan",
         price: "1299",
         priceCurrency: "INR",
-        description: "Complete AI Accountability: 25 goals, 50 friends, WhatsApp check-ins, 450 AI calls/month, full Google Calendar synchronization.",
+        description: "Complete AI Accountability: 25 goals, 50 friends, WhatsApp check-ins, 25 AI calls/month, full Google Calendar synchronization.",
         url: `${SITE_URL}/pricing`,
       },
     ],

@@ -44,12 +44,12 @@ export default function FaqPage() {
     {
       category: "Accountability & Check-ins",
       q: "How does the AI Calling Agent work, and is Hindi supported?",
-      a: "The AI Calling Agent (available on Platinum and Diamond plans) places an actual voice call to your phone number at your preferred scheduled hours. The agent converses naturally in Hindi or English, inquires about your completed milestones, logs your roadblocks, and provides motivating verbal instructions for your next activity. Platinum includes up to 60 calls/month; Diamond includes up to 450 calls/month.",
+      a: "The AI Calling Agent (available on Platinum and Diamond plans) places an actual voice call to your phone number at your preferred scheduled hours. The agent converses naturally in Hindi or English, inquires about your completed milestones, logs your roadblocks, and provides motivating verbal instructions for your next activity. Platinum includes up to 15 calls/month; Diamond includes up to 25 calls/month.",
     },
     {
       category: "Subscription Plans & Pricing",
       q: "What are the exact prices and quotas for each plan?",
-      a: "Gold is ₹249/month (1 active goal, 5 friends, in-app notifications, focus timer, reports). Platinum is ₹699/month (3 active goals, 15 friends, hourly WhatsApp check-ins, up to 60 AI calls/month, Google Calendar integration). Diamond is ₹1,299/month (25 active goals, 50 friends, WhatsApp check-ins, up to 450 AI calls/month, full Google Calendar sync).",
+      a: "Gold is ₹199/month (1 active goal, 5 friends, in-app notifications, focus timer, reports). Platinum is ₹399/month (3 active goals, 15 friends, hourly WhatsApp check-ins, up to 15 AI calls/month, Google Calendar integration). Diamond is ₹1,299/month (25 active goals, 50 friends, WhatsApp check-ins, up to 25 AI calls/month, full Google Calendar sync).",
     },
     {
       category: "Subscription Plans & Pricing",

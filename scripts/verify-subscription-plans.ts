@@ -23,7 +23,7 @@ async function testPlans() {
   // 1. Verify Configuration Specifications
   assert(Boolean(SUBSCRIPTION_PLANS.gold), "Gold plan is defined");
   assert(SUBSCRIPTION_PLANS.gold.monthlyPriceIntro === 199, "Gold intro price is ₹199/month");
-  assert(SUBSCRIPTION_PLANS.gold.monthlyPriceRegular === 249, "Gold regular price is ₹249/month");
+  assert(SUBSCRIPTION_PLANS.gold.monthlyPriceRegular === 199, "Gold regular price is ₹199/month");
   assert(SUBSCRIPTION_PLANS.gold.maxGoals === 1, "Gold allows up to 1 goal");
   assert(SUBSCRIPTION_PLANS.gold.maxFriends === 5, "Gold allows up to 5 friends");
   assert(SUBSCRIPTION_PLANS.gold.whatsAppCheckins === false, "Gold does not include WhatsApp check-ins");
@@ -31,23 +31,23 @@ async function testPlans() {
   assert(SUBSCRIPTION_PLANS.gold.coreLevelPhilosophy === "Organise your goals.", "Gold core philosophy matches");
 
   assert(Boolean(SUBSCRIPTION_PLANS.platinum), "Platinum plan is defined");
-  assert(SUBSCRIPTION_PLANS.platinum.monthlyPriceIntro === 499, "Platinum intro price is ₹499/month");
-  assert(SUBSCRIPTION_PLANS.platinum.monthlyPriceRegular === 699, "Platinum regular price is ₹699/month");
+  assert(SUBSCRIPTION_PLANS.platinum.monthlyPriceIntro === 399, "Platinum intro price is ₹399/month");
+  assert(SUBSCRIPTION_PLANS.platinum.monthlyPriceRegular === 399, "Platinum regular price is ₹399/month");
   assert(SUBSCRIPTION_PLANS.platinum.maxGoals === 3, "Platinum allows up to 3 goals");
   assert(SUBSCRIPTION_PLANS.platinum.maxFriends === 15, "Platinum allows up to 15 friends");
   assert(SUBSCRIPTION_PLANS.platinum.whatsAppCheckins === true, "Platinum includes WhatsApp check-ins");
-  assert(SUBSCRIPTION_PLANS.platinum.aiCallsPerMonth >= 2, "Platinum includes AI calls");
+  assert(SUBSCRIPTION_PLANS.platinum.aiCallsPerMonth === 15, "Platinum includes 15 AI calls");
   assert(SUBSCRIPTION_PLANS.platinum.hindiCallingAgent === true, "Platinum includes Hindi AI calling");
   assert(SUBSCRIPTION_PLANS.platinum.googleCalendar === "basic", "Platinum includes Google Calendar");
   assert(SUBSCRIPTION_PLANS.platinum.coreLevelPhilosophy === "Stay accountable with AI.", "Platinum core philosophy matches");
 
   assert(Boolean(SUBSCRIPTION_PLANS.diamond), "Diamond plan is defined");
-  assert(SUBSCRIPTION_PLANS.diamond.monthlyPriceIntro === 999, "Diamond intro price is ₹999/month");
+  assert(SUBSCRIPTION_PLANS.diamond.monthlyPriceIntro === 1299, "Diamond intro price is ₹1299/month");
   assert(SUBSCRIPTION_PLANS.diamond.monthlyPriceRegular === 1299, "Diamond regular price is ₹1299/month");
   assert(SUBSCRIPTION_PLANS.diamond.maxGoals === 25, "Diamond allows up to 25 goals");
   assert(SUBSCRIPTION_PLANS.diamond.maxFriends === 50, "Diamond allows up to 50 friends");
   assert(SUBSCRIPTION_PLANS.diamond.whatsAppCheckins === true, "Diamond includes WhatsApp check-ins");
-  assert(SUBSCRIPTION_PLANS.diamond.aiCallsPerMonth >= 15, "Diamond includes 15+ AI calls");
+  assert(SUBSCRIPTION_PLANS.diamond.aiCallsPerMonth === 25, "Diamond includes 25 AI calls");
   assert(SUBSCRIPTION_PLANS.diamond.googleCalendar === "full", "Diamond includes full Google Calendar sync");
   assert(SUBSCRIPTION_PLANS.diamond.coreLevelPhilosophy === "Experience complete AI-powered accountability.", "Diamond core philosophy matches");
 

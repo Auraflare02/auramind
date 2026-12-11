@@ -6,13 +6,13 @@ import JsonLd from "@/components/seo/JsonLd";
 export const metadata: Metadata = constructMetadata({
   title: "AuraMind Pricing – Gold, Platinum & Diamond Plans",
   description:
-    "Explore transparent AuraMind subscription plans: Gold (₹249/mo), Platinum (₹699/mo), and Diamond (₹1,299/mo). Compare goal quotas, WhatsApp check-ins, and AI phone calls.",
+    "Explore transparent AuraMind subscription plans: Gold (₹199/mo), Platinum (₹399/mo), and Diamond (₹1,299/mo). Compare goal quotas, WhatsApp check-ins, and AI phone calls.",
   path: "/pricing",
   keywords: [
     "AuraMind pricing",
     "AuraMind subscription plans",
-    "Gold plan 249",
-    "Platinum plan 699",
+    "Gold plan 199",
+    "Platinum plan 399",
     "Diamond plan 1299",
     "AI accountability pricing",
     "WhatsApp accountability cost",

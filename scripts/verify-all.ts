@@ -351,7 +351,7 @@ test("Beta vs Diamond Strict Feature Boundary", () => {
   assert.notStrictEqual(pBeta.maxFriends, diamond.maxFriends);
 
   assert.strictEqual(pBeta.aiCallsPerMonth, 20);
-  assert.strictEqual(diamond.aiCallsPerMonth, 450);
+  assert.strictEqual(diamond.aiCallsPerMonth, 25);
   assert.notStrictEqual(pBeta.aiCallsPerMonth, diamond.aiCallsPerMonth);
 
   assert.strictEqual(pBeta.googleCalendar, "basic");

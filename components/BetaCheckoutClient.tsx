@@ -483,7 +483,7 @@ export default function BetaCheckoutClient() {
                   color: "var(--text-muted)",
                 }}
               >
-                <strong>Beta vs Diamond Notice:</strong> Beta unlocks the complete Platinum tier with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive benefits (25 goals, 50 friends, 450 calls) are reserved for Diamond subscribers.
+                <strong>Beta vs Diamond Notice:</strong> Beta unlocks the complete Platinum tier with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive benefits (25 goals, 50 friends, 25 calls) are reserved for Diamond subscribers.
               </div>
             </div>
 

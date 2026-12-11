@@ -119,14 +119,14 @@ export default function FeaturesPage() {
         {
           id: "ai-calling-agent",
           title: "AI Calling Agent (Hindi & English Voice)",
-          badge: "Platinum (60 calls) • Diamond (450 calls)",
+          badge: "Platinum (15 calls) • Diamond (25 calls)",
           tier: "Conversational Voice AI",
           desc: "A personal accountability partner in your pocket. An intelligent voice agent calls your phone at your configured preferred times. It checks on completed activities, inquires about pending tasks, and provides tailored instructions for your next focus session in fluent Hindi or English.",
           highlights: [
             "Configurable call schedules based on your personal daily rhythm",
             "Natural, human-like voice conversation in English and Hindi",
             "Reviews completed activities and unblocks stalled tasks",
-            "60 calls/month on Platinum and 450 calls/month on Diamond",
+            "15 calls/month on Platinum and 25 calls/month on Diamond",
           ],
         },
         {

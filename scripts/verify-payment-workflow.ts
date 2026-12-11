@@ -35,7 +35,7 @@ async function runTests() {
     userEmail: testEmail,
     tier: "platinum",
     billingCycle: "monthly",
-    amount: 699,
+    amount: 399,
     transactionId: txId,
     notes: "Paid via Google Pay, GPay name: Pioneer Rider",
   });
@@ -44,7 +44,7 @@ async function runTests() {
   assert(submitRes.request.status === "pending", "Submitted payment request status is pending");
   assert(submitRes.request.transactionId === txId, "Transaction ID stored accurately");
   assert(submitRes.request.tier === "platinum", "Requested tier is Platinum");
-  assert(submitRes.request.amount === 699, "Amount is ₹699");
+  assert(submitRes.request.amount === 399, "Amount is ₹399");
 
   // 3. User can see their pending payment request
   const userRequests = await getUserPaymentRequests(testUserId);

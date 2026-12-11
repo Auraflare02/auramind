@@ -267,7 +267,7 @@ export default function AiAccountabilityPage() {
             >
               <div>
                 <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "12px" }}>
-                  Platinum (60 calls) &bull; Diamond (450 calls)
+                  Platinum (15 calls) &bull; Diamond (25 calls)
                 </span>
                 <h3 style={{ fontSize: "1.6rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "12px" }}>
                   3. Conversational AI Calling Agent (Hindi &amp; English)

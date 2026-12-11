@@ -71,8 +71,8 @@ export default function RefundPolicyPage() {
             </p>
             <ul style={{ paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "8px", margin: "12px 0" }}>
               <li><strong>20-Day Beta Programme:</strong> ₹99 one-time payment for 20 days of full beta access. Limited to 100 users with zero auto-renewals.</li>
-              <li><strong>Gold Plan:</strong> ₹249 per month (or discounted annual commitment).</li>
-              <li><strong>Platinum Plan:</strong> ₹699 per month (or discounted annual commitment).</li>
+              <li><strong>Gold Plan:</strong> ₹199 per month (or discounted annual commitment).</li>
+              <li><strong>Platinum Plan:</strong> ₹399 per month (or discounted annual commitment).</li>
               <li><strong>Diamond Plan:</strong> ₹1,299 per month (or discounted annual commitment).</li>
             </ul>
             <p>

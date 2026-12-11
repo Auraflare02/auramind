@@ -1602,7 +1602,7 @@ export default function HomePageClient() {
                   Essential Productivity
                 </div>
                 <div style={{ fontSize: "1.6rem", fontWeight: 900, color: "var(--accent-primary)", marginBottom: "14px" }}>
-                  ₹249<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
+                  ₹199<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
                 </div>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
                   Up to 1 goal, 5 friends, focus timer, XP levels, daily/weekly reports, and hourly in-app check-ins.
@@ -1650,10 +1650,10 @@ export default function HomePageClient() {
                   Smart Accountability
                 </div>
                 <div style={{ fontSize: "1.6rem", fontWeight: 900, color: "var(--accent-primary)", marginBottom: "14px" }}>
-                  ₹699<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
+                  ₹399<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
                 </div>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
-                  Up to 3 goals, 15 friends, hourly WhatsApp check-ins, 60 AI calls per month, and Google Calendar.
+                  Up to 3 goals, 15 friends, hourly WhatsApp check-ins, 15 AI calls per month, and Google Calendar.
                 </p>
               </div>
               <Link href="/pricing" className="btn btn-primary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
@@ -1685,7 +1685,7 @@ export default function HomePageClient() {
                   ₹1,299<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
                 </div>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
-                  Up to 25 goals, 50 friends, WhatsApp check-ins for every scheduled milestone, 450 AI calls per month, and full Google Calendar integration.
+                  Up to 25 goals, 50 friends, WhatsApp check-ins for every scheduled milestone, 25 AI calls per month, and full Google Calendar integration.
                 </p>
               </div>
               <Link href="/pricing" className="btn btn-secondary btn-sm" style={{ width: "100%", justifyContent: "center" }}>

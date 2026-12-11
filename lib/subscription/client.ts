@@ -447,7 +447,7 @@ export async function checkAiCallingAllowance(userId: string): Promise<{
   if (allowance <= 0) {
     return {
       allowed: false,
-      reason: `Your current ${sub.plan.name} does not include AI voice calls. Upgrade to Platinum (60 calls/mo) or Diamond (450 calls/mo) to unlock AI phone calls.`,
+      reason: `Your current ${sub.plan.name} does not include AI voice calls. Upgrade to Platinum (15 calls/mo) or Diamond (25 calls/mo) to unlock AI phone calls.`,
       used,
       allowance,
       featureEnabled: true,

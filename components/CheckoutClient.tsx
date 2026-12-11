@@ -260,8 +260,8 @@ export default function CheckoutClient() {
 
                       <div style={{ fontSize: "0.76rem", color: "var(--text-secondary)", marginTop: "8px", lineHeight: 1.4 }}>
                         {t === "gold" && "1 Goal • 5 Friends • App Alerts"}
-                        {t === "platinum" && "3 Goals • 15 Friends • WhatsApp • 60 Calls"}
-                        {t === "diamond" && "25 Goals • 50 Friends • WhatsApp • 450 Calls"}
+                        {t === "platinum" && "3 Goals • 15 Friends • WhatsApp • 15 Calls"}
+                        {t === "diamond" && "25 Goals • 50 Friends • WhatsApp • 25 Calls"}
                       </div>
                     </div>
                   );

@@ -360,7 +360,7 @@ export default function AccountabilityChannelsCard() {
               <p className="text-xs text-secondary" style={{ margin: "0 0 10px", lineHeight: 1.5 }}>
                 {sub && sub.aiCallsAllowance > 0
                   ? `Allowance: ${callElig?.callsRemaining ?? sub.aiCallsAllowance} / ${sub.aiCallsAllowance} calls left • Max ${callElig?.maxDurationSeconds || 90}s/call.`
-                  : "Requires Platinum Beta (20 calls), Platinum (60/mo), or Diamond (450/mo)."}
+                  : "Requires Platinum Beta (20 calls), Platinum (15/mo), or Diamond (25/mo)."}
               </p>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>

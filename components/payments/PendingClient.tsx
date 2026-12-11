@@ -10,7 +10,7 @@ export default function PendingClient() {
 
   const reqId = searchParams.get("id") || "";
   const tier = (searchParams.get("tier") || "platinum").toUpperCase();
-  const amount = searchParams.get("amount") || "699";
+  const amount = searchParams.get("amount") || "399";
   const tx = searchParams.get("tx") || "";
 
   const [copiedTx, setCopiedTx] = useState(false);

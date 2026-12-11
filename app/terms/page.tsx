@@ -282,13 +282,13 @@ export default function TermsPage() {
                 <strong>🚀 20-Day Beta Programme (₹99 one-time):</strong> Limited to 100 early adopters. Includes 1 active goal, personalized 30-day AI timetable, application check-ins, focus timer, progress reports, missed-task recovery plans, and direct priority feedback to the engineering team. No automatic renewals or surprise charges.
               </li>
               <li>
-                <strong>🥇 Gold Plan (₹249/month):</strong> Includes up to 1 active goal, 5 accountability friends, focus timer, XP progression, daily/weekly productivity reports, and hourly in-app notification check-ins.
+                <strong>🥇 Gold Plan (₹199/month):</strong> Includes up to 1 active goal, 5 accountability friends, focus timer, XP progression, daily/weekly productivity reports, and hourly in-app notification check-ins.
               </li>
               <li>
-                <strong>🥈 Platinum Plan (₹699/month):</strong> Includes up to 3 active goals, 15 friends, hourly WhatsApp check-ins, AI calling assistant (up to 60 calls/month), preferred calling times, basic Google Calendar integration, and advanced productivity reports.
+                <strong>🥈 Platinum Plan (₹399/month):</strong> Includes up to 3 active goals, 15 friends, hourly WhatsApp check-ins, AI calling assistant (up to 15 calls/month), preferred calling times, basic Google Calendar integration, and advanced productivity reports.
               </li>
               <li>
-                <strong>💎 Diamond Plan (₹1,299/month):</strong> Includes up to 25 active goals, 50 friends, WhatsApp check-ins for every scheduled milestone, AI calling assistant (up to 450 calls/month), preferred calling times, full 2-way Google Calendar synchronization, and detailed monthly comparative reports.
+                <strong>💎 Diamond Plan (₹1,299/month):</strong> Includes up to 25 active goals, 50 friends, WhatsApp check-ins for every scheduled milestone, AI calling assistant (up to 25 calls/month), preferred calling times, full 2-way Google Calendar synchronization, and detailed monthly comparative reports.
               </li>
             </ul>
             <p>

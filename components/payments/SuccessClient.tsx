@@ -135,9 +135,9 @@ export default function SuccessClient() {
                 <span style={{ color: "var(--text-secondary)" }}>AI Voice Calling Agent:</span>
                 <span style={{ color: "#10B981", fontWeight: 700 }}>
                   {activeTier === "diamond"
-                    ? "✓ 450 Calls/Month"
+                    ? "✓ 25 Calls/Month"
                     : activeTier === "platinum"
-                    ? "✓ 60 Calls/Month"
+                    ? "✓ 15 Calls/Month"
                     : "Not Included"}
                 </span>
               </div>

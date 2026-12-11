@@ -316,7 +316,7 @@ export default function BetaPageClient() {
                 {
                   icon: "🔒",
                   title: "Platinum Limits (Beta vs Diamond Notice)",
-                  desc: "Beta includes full Platinum feature set with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive limits (25 goals, 50 friends, 450 calls) are not unlocked.",
+                  desc: "Beta includes full Platinum feature set with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive limits (25 goals, 50 friends, 25 calls) are not unlocked.",
                 },
                 {
                   icon: "🛡️",
@@ -466,11 +466,11 @@ export default function BetaPageClient() {
             {[
               {
                 q: "What features are included in the ₹99 Beta Programme?",
-                a: "Every approved beta participant receives the complete AuraMind Platinum experience for 20 days: up to 3 concurrent active goals, up to 15 accountability friends, hourly WhatsApp check-ins, AI voice calling agent (up to 20 calls in Hindi/English, max 90s each, preview), basic Google Calendar scheduling, focus timer with distraction logging, XP levels, and advanced weekly reports. Access does not include Diamond-level quotas (25 goals, 50 friends, 450 calls).",
+                a: "Every approved beta participant receives the complete AuraMind Platinum experience for 20 days: up to 3 concurrent active goals, up to 15 accountability friends, hourly WhatsApp check-ins, AI voice calling agent (up to 20 calls in Hindi/English, max 90s each, preview), basic Google Calendar scheduling, focus timer with distraction logging, XP levels, and advanced weekly reports. Access does not include Diamond-level quotas (25 goals, 50 friends, 25 calls).",
               },
               {
                 q: "What happens after the 20 days are over?",
-                a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically. Your goal history, check-in logs, and progression records remain safely stored in your account. You can choose to upgrade to Gold (₹249/mo), Platinum (₹699/mo), or Diamond (₹1,299/mo) whenever you are ready.",
+                a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically. Your goal history, check-in logs, and progression records remain safely stored in your account. You can choose to upgrade to Gold (₹199/mo), Platinum (₹399/mo), or Diamond (₹1,299/mo) whenever you are ready.",
               },
               {
                 q: "How does payment verification work?",

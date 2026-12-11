@@ -8,9 +8,9 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     badge: "🥇 Essential Productivity",
     popular: false,
     accentColor: "#EAB308", // Golden Yellow
-    monthlyPriceIntro: 249,
-    monthlyPriceRegular: 249,
-    annualPriceMonthly: 199,
+    monthlyPriceIntro: 199,
+    monthlyPriceRegular: 199,
+    annualPriceMonthly: 159,
     maxGoals: 1,
     maxFriends: 5,
     aiCallsPerMonth: 0,
@@ -84,13 +84,13 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     badge: "🥈 Most Popular",
     popular: true,
     accentColor: "#FFD600", // Signature AuraMind Yellow / Platinum
-    monthlyPriceIntro: 699,
-    monthlyPriceRegular: 699,
-    annualPriceMonthly: 549,
+    monthlyPriceIntro: 399,
+    monthlyPriceRegular: 399,
+    annualPriceMonthly: 319,
     maxGoals: 3,
     maxFriends: 15,
-    aiCallsPerMonth: 60,
-    aiCallsMax: 60,
+    aiCallsPerMonth: 15,
+    aiCallsMax: 15,
     whatsAppCheckins: true,
     googleCalendar: "basic",
     preferredCallingTime: true,
@@ -106,7 +106,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     keyHighlights: [
       "Add up to 3 Goals with enhanced AI analysis",
       "WhatsApp check-in messages & reminders",
-      "AI Calling Agent (60 calls/month in Hindi & English)",
+      "AI Calling Agent (15 calls/month in Hindi & English)",
       "Set your preferred AI calling schedule",
       "Google Calendar integration & task scheduling",
       "Add up to 15 Friends in your Accountability Circle",
@@ -137,7 +137,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
           "WhatsApp Check-ins: Receive hourly WhatsApp messages for check-ins",
           "WhatsApp reminders about pending activities & task completion prompts",
           "WhatsApp notifications about upcoming scheduled tasks",
-          "AI Calling Agent: Up to 60 AI calls per month",
+          "AI Calling Agent: Up to 15 AI calls per month",
           "Users can select their preferred calling times",
           "AI asks about completed activities & checks pending tasks",
           "AI provides spoken instructions for the next activity",
@@ -168,8 +168,8 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     annualPriceMonthly: 999,
     maxGoals: 25,
     maxFriends: 50,
-    aiCallsPerMonth: 450,
-    aiCallsMax: 450,
+    aiCallsPerMonth: 25,
+    aiCallsMax: 25,
     whatsAppCheckins: true,
     googleCalendar: "full",
     preferredCallingTime: true,
@@ -184,7 +184,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     coreLevelPhilosophy: "Experience complete AI-powered accountability.",
     keyHighlights: [
       "Add up to 25 Goals simultaneously",
-      "Premium AI Calling Agent (450 calls/month)",
+      "Premium AI Calling Agent (25 calls/month)",
       "WhatsApp check-ins for every scheduled milestone",
       "Full Google Calendar automated 2-way synchronization",
       "Advanced AI research & multi-goal cross-optimization",
@@ -217,7 +217,7 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
           "WhatsApp Check-ins: Every scheduled check-in delivered to WhatsApp",
           "Hourly productivity check-ins with pending-task follow-ups",
           "Activity completion prompts & milestone celebrations",
-          "Premium AI Calling Agent: Up to 450 calls per month",
+          "Premium AI Calling Agent: Up to 25 calls per month",
           "Fully configurable calling schedule based on your exact preferences",
           "AI checks daily progress & identifies friction points",
           "AI provides personalized next-step coaching instructions",
@@ -440,7 +440,7 @@ export const BETA_PROGRAM_CONFIG = {
 
 /**
  * Backend Feature Flags & Hard Usage Limits for AI Telephony Calling.
- * Calling limits (60/mo Platinum & Platinum Beta, 450/mo Diamond) are strictly capped.
+ * Calling limits (15/mo Platinum, 20/20d Beta, 25/mo Diamond) are strictly capped.
  */
 export const AI_CALLING_CONFIG = {
   // Global feature flag: whether live telephony calling is operational
@@ -458,8 +458,8 @@ export const AI_CALLING_CONFIG = {
   // Hard allowance limits per tier
   tierLimits: {
     gold: 0,
-    platinum: 60,
-    diamond: 450,
+    platinum: 15,
+    diamond: 25,
     beta: 20,           // Capped at 20 calls for Beta
     platinum_beta: 20,  // Capped at 20 calls for Platinum Beta
   },
@@ -476,7 +476,7 @@ export const AI_CALLING_CONFIG = {
 };
 
 export const COMPARISON_TABLE_ROWS = [
-  { feature: "Monthly Subscription Price", gold: "₹249/mo", platinum: "₹699/mo", diamond: "₹1,299/mo", highlight: true },
+  { feature: "Monthly Subscription Price", gold: "₹199/mo", platinum: "₹399/mo", diamond: "₹1,299/mo", highlight: true },
   { feature: "Active Goals", gold: "1", platinum: "3", diamond: "25", highlight: true },
   { feature: "Friends Limit", gold: "5", platinum: "15", diamond: "50", highlight: true },
   { feature: "AI Goal Planner", gold: true, platinum: true, diamond: true },
@@ -487,7 +487,7 @@ export const COMPARISON_TABLE_ROWS = [
   { feature: "Weekly Reports", gold: true, platinum: true, diamond: true },
   { feature: "Hourly App Notifications", gold: true, platinum: true, diamond: true },
   { feature: "WhatsApp Check-ins", gold: false, platinum: true, diamond: true, highlight: true },
-  { feature: "AI Calls per Month", gold: "0", platinum: "60 calls/mo", diamond: "450 calls/mo", highlight: true },
+  { feature: "AI Calls per Month", gold: "0", platinum: "15 calls/mo", diamond: "25 calls/mo", highlight: true },
   { feature: "Preferred Calling Time", gold: false, platinum: true, diamond: true },
   { feature: "Hindi AI Calling Agent", gold: false, platinum: true, diamond: true },
   { feature: "Google Calendar", gold: "No", platinum: "Basic", diamond: "Full Sync", highlight: true },

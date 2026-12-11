@@ -176,7 +176,7 @@ export default function Navbar() {
                   padding: "1px 6px",
                 }}
               >
-                ₹249
+                ₹199
               </span>
             </Link>
             <Link
@@ -588,7 +588,7 @@ export default function Navbar() {
                 <span>Subscription Plans</span>
               </div>
               <span className="badge badge-yellow" style={{ fontSize: "0.7rem", fontWeight: 800 }}>
-                From ₹249/mo
+                From ₹199/mo
               </span>
             </Link>
 
