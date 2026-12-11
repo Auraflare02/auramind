@@ -466,8 +466,8 @@ export default function PricingClient() {
                         color: "#000",
                         fontSize: "0.65rem",
                         fontWeight: 900,
-                        padding: "2px 8px",
-                        borderRadius: "0 0 6px 6px",
+                        padding: "3px 10px",
+                        borderRadius: "0 0 10px 10px",
                       }}
                     >
                       POPULAR
@@ -789,11 +789,11 @@ export default function PricingClient() {
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "center", gap: "6px", flexWrap: "wrap", fontSize: "0.7rem", color: "var(--text-secondary)" }}>
-                    <span style={{ padding: "2px 6px", borderRadius: "4px", backgroundColor: "#222222" }}>Google Pay</span>
-                    <span style={{ padding: "2px 6px", borderRadius: "4px", backgroundColor: "#222222" }}>PhonePe</span>
-                    <span style={{ padding: "2px 6px", borderRadius: "4px", backgroundColor: "#222222" }}>Paytm</span>
-                    <span style={{ padding: "2px 6px", borderRadius: "4px", backgroundColor: "#222222" }}>BHIM UPI</span>
-                    <span style={{ padding: "2px 6px", borderRadius: "4px", backgroundColor: "#222222" }}>Cred</span>
+                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Google Pay</span>
+                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>PhonePe</span>
+                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Paytm</span>
+                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>BHIM UPI</span>
+                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Cred</span>
                   </div>
                 </div>
 
@@ -962,15 +962,15 @@ function PlanCard({
         flexDirection: "column",
         justifyContent: "space-between",
         border: featured
-          ? "2px solid var(--accent-primary)"
+          ? "1px solid rgba(255, 214, 0, 0.36)"
           : diamondGlow
-          ? "2px solid #38BDF8"
-          : "1px solid var(--border-default)",
+          ? "1px solid rgba(56, 189, 248, 0.32)"
+          : "1px solid var(--border-subtle)",
         boxShadow: featured
-          ? "0 0 35px rgba(255, 214, 0, 0.15)"
+          ? "0 16px 44px -14px rgba(255, 214, 0, 0.16)"
           : diamondGlow
-          ? "0 0 35px rgba(56, 189, 248, 0.15)"
-          : "none",
+          ? "0 16px 44px -14px rgba(56, 189, 248, 0.14)"
+          : "0 8px 28px -12px rgba(0, 0, 0, 0.35)",
         position: "relative",
       }}
     >

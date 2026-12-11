@@ -228,15 +228,18 @@ export default function CheckoutClient() {
                       key={t}
                       onClick={() => setSelectedTier(t)}
                       style={{
-                        padding: "16px",
-                        borderRadius: "12px",
-                        backgroundColor: isSelected ? "#1C1C1C" : "var(--bg-elevated)",
+                        padding: "18px",
+                        borderRadius: "16px",
+                        backgroundColor: isSelected ? "rgba(255, 255, 255, 0.04)" : "var(--bg-elevated)",
                         border: isSelected
-                          ? `2px solid ${t === "diamond" ? "#38BDF8" : "var(--accent-primary)"}`
-                          : "1px solid var(--border-default)",
+                          ? `1px solid ${t === "diamond" ? "rgba(56, 189, 248, 0.45)" : "rgba(255, 214, 0, 0.42)"}`
+                          : "1px solid var(--border-subtle)",
+                        boxShadow: isSelected
+                          ? `0 8px 24px -8px ${t === "diamond" ? "rgba(56, 189, 248, 0.25)" : "rgba(255, 214, 0, 0.22)"}`
+                          : "none",
                         cursor: "pointer",
                         position: "relative",
-                        transition: "all var(--transition-fast)",
+                        transition: "all 0.22s cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     >
                       <div className="flex-between" style={{ marginBottom: "6px" }}>

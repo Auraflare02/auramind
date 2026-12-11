@@ -228,15 +228,17 @@ export default function FeedbackModal({
                       key={p}
                       onClick={() => setPriority(p)}
                       style={{
-                        padding: "8px 6px",
-                        borderRadius: "6px",
+                        padding: "9px 8px",
+                        borderRadius: "10px",
                         fontSize: "0.78rem",
                         fontWeight: 700,
                         textTransform: "uppercase",
                         cursor: "pointer",
-                        border: isSel ? `2px solid ${color}` : "1px solid var(--border-default)",
-                        backgroundColor: isSel ? `${color}22` : "#181818",
+                        border: isSel ? `1px solid ${color}` : "1px solid var(--border-subtle)",
+                        backgroundColor: isSel ? `${color}20` : "#181818",
                         color: isSel ? color : "var(--text-muted)",
+                        boxShadow: isSel ? `0 4px 12px -4px ${color}40` : "none",
+                        transition: "all 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     >
                       {p}

@@ -3,7 +3,90 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GOAL_CATEGORIES, getCategoryConfig } from "@/lib/categories";
+import { GOAL_CATEGORIES, getCategoryConfig, formatLevel } from "@/lib/categories";
+
+const WIZARD_STEPS = [
+  { id: 1, label: "Goal" },
+  { id: 2, label: "Level" },
+  { id: 3, label: "Schedule" },
+  { id: 4, label: "Context" },
+  { id: 5, label: "Launch" },
+];
+
+const GOAL_QUICK_PRESETS: Array<{
+  label: string;
+  goal: string;
+  category: string;
+  language?: string;
+}> = [
+  {
+    label: "Full-Stack Web Dev",
+    goal: "Build and deploy 2 production full-stack apps with TypeScript & Next.js",
+    category: "coding_technology",
+  },
+  {
+    label: "Exam Prep",
+    goal: "Complete daily syllabus revision and solve 100 timed practice questions per day",
+    category: "education_exams",
+  },
+  {
+    label: "Spoken English",
+    goal: "Speak English fluently in daily 20-minute conversations and expand vocabulary",
+    category: "language_learning",
+    language: "English",
+  },
+  {
+    label: "Fitness Consistency",
+    goal: "Complete 45-minute strength & cardio sessions 5 days a week with zero skipped weeks",
+    category: "fitness_personal",
+  },
+];
+
+const FOCUS_WINDOWS: Array<{
+  id: "morning" | "afternoon" | "evening" | "night";
+  label: string;
+  icon: string;
+  time: string;
+  hint: string;
+}> = [
+  { id: "morning", label: "Morning", icon: "🌅", time: "06:00 – 11:00", hint: "Peak clarity before distractions" },
+  { id: "afternoon", label: "Afternoon", icon: "☀️", time: "12:00 – 17:00", hint: "Steady structured execution" },
+  { id: "evening", label: "Evening", icon: "🌆", time: "17:00 – 21:00", hint: "Post-work or classes momentum" },
+  { id: "night", label: "Night", icon: "🌙", time: "21:00 – 01:00", hint: "Quiet late-night deep work" },
+];
+
+const COMMITMENT_QUICK_TAGS = [
+  "9–5 Work",
+  "College Classes",
+  "Daily Commute",
+  "Evening Family Time",
+];
+
+const DISTRACTION_QUICK_TAGS = [
+  "Phone notifications",
+  "Social media",
+  "Afternoon fatigue",
+  "Procrastinating hard tasks",
+];
+
+function toggleTagInCommaList(currentValue: string, tag: string): string {
+  const parts = currentValue
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const exists = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
+  if (exists) {
+    return parts.filter((p) => p.toLowerCase() !== tag.toLowerCase()).join(", ");
+  }
+  return [...parts, tag].join(", ");
+}
+
+function hasTagInCommaList(currentValue: string, tag: string): boolean {
+  return currentValue
+    .split(",")
+    .map((p) => p.trim().toLowerCase())
+    .includes(tag.toLowerCase());
+}
 
 export default function HomePageClient() {
   const router = useRouter();
@@ -560,12 +643,12 @@ export default function HomePageClient() {
                   <span
                     style={{
                       fontFamily: "monospace",
-                      fontSize: "0.85rem",
-                      fontWeight: 800,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
                       color: "var(--accent-primary)",
                       backgroundColor: "rgba(255, 214, 0, 0.08)",
-                      padding: "2px 8px",
-                      borderRadius: "6px",
+                      padding: "4px 10px",
+                      borderRadius: "9999px",
                     }}
                   >
                     STEP {s.step}
@@ -586,9 +669,9 @@ export default function HomePageClient() {
             style={{
               marginTop: "48px",
               padding: "28px 32px",
-              backgroundColor: "rgba(255, 214, 0, 0.05)",
-              border: "1px solid var(--accent-primary)",
-              borderRadius: "16px",
+              background: "linear-gradient(135deg, rgba(255, 214, 0, 0.06) 0%, rgba(255, 214, 0, 0.02) 100%)",
+              border: "1px solid rgba(255, 214, 0, 0.24)",
+              borderRadius: "20px",
               textAlign: "center",
             }}
           >
@@ -1023,93 +1106,110 @@ export default function HomePageClient() {
           ) : authChecked && !currentUser ? (
             /* STATE: AUTHENTICATION REQUIRED TO CREATE GOAL */
             <div
-              className="surface"
+              className="wizard-card wizard-step-enter"
               style={{
-                padding: "48px 32px",
+                padding: "44px 32px",
                 textAlign: "center",
                 maxWidth: "600px",
                 margin: "0 auto",
-                border: "1px solid var(--accent-border)",
-                borderRadius: "var(--radius-lg)",
-                boxShadow: "0 12px 36px rgba(0, 0, 0, 0.4)",
               }}
             >
               <div style={{ display: "inline-flex", justifyContent: "center", marginBottom: "16px" }}>
                 <span className="badge badge-yellow">Sign In Required</span>
               </div>
 
-              <h2 style={{ fontSize: "1.85rem", fontWeight: 800, marginBottom: "12px", color: "var(--text-primary)" }}>
+              <h2 style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "12px", color: "var(--text-primary)" }}>
                 Sign In to Create Your 30-Day Plan
               </h2>
 
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, maxWidth: "480px", margin: "0 auto 28px" }}>
-                AuraMind crafts personalized 30-day goal timetables and syncs your daily milestones to Google Calendar. Please log in or create an account to start your goal.
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, maxWidth: "460px", margin: "0 auto 28px" }}>
+                AuraMind crafts personalized 30-day goal timetables and syncs your daily milestones to Google Calendar. Log in or create an account to build yours.
               </p>
 
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
                 <Link
                   href="/login?redirect=/#create-goal"
                   className="btn btn-primary btn-lg"
-                  style={{ minWidth: "180px" }}
+                  style={{ minWidth: "190px" }}
                 >
-                  Sign In to Continue &rarr;
+                  Sign In to Continue →
                 </Link>
                 <Link
                   href="/signup?redirect=/#create-goal"
                   className="btn btn-secondary btn-lg"
-                  style={{ minWidth: "180px" }}
+                  style={{ minWidth: "170px" }}
                 >
                   Create Account
                 </Link>
               </div>
 
-              <div style={{ marginTop: "24px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+              <div style={{ marginTop: "22px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
                 Instant access with Google or Email. All progress automatically saved.
               </div>
             </div>
           ) : (
             /* STATE 3: MULTI-STEP GOAL CREATION WIZARD */
-            <div className="surface" style={{ padding: "32px 28px" }}>
-              {/* Header & Step Bar */}
+            <div className="wizard-card">
+              {/* Header & Interactive Stepper */}
               <div style={{ marginBottom: "28px" }}>
-                <div className="flex-between" style={{ marginBottom: "8px", flexWrap: "wrap" }}>
+                <div className="flex-between" style={{ marginBottom: "6px", flexWrap: "wrap", gap: "8px" }}>
                   <div>
-                    <span className="badge badge-yellow" style={{ marginBottom: "6px" }}>Goal Setup Wizard</span>
-                    <h2 style={{ fontSize: "1.75rem", margin: 0 }}>Plan Your 30-Day Trajectory</h2>
+                    <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>Goal Setup Wizard</span>
+                    <h2 style={{ fontSize: "1.65rem", margin: 0, letterSpacing: "-0.025em" }}>
+                      Plan Your 30-Day Trajectory
+                    </h2>
                   </div>
-                  <span className="text-xs font-mono text-muted">
+                  <span
+                    className="badge badge-neutral"
+                    style={{ fontSize: "0.78rem", fontWeight: 600 }}
+                  >
                     Step {formStep} of 5
                   </span>
                 </div>
 
-                {/* Step Progress Line */}
-                <div style={{ display: "flex", gap: "6px", marginTop: "16px" }}>
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <div
-                      key={s}
-                      onClick={() => {
-                        if (goal.trim().length > 0 || s === 1) setFormStep(s);
-                      }}
-                      style={{
-                        flex: 1,
-                        height: "4px",
-                        borderRadius: "2px",
-                        backgroundColor: s <= formStep ? "var(--accent-primary)" : "var(--border-default)",
-                        cursor: goal.trim().length > 0 ? "pointer" : "default",
-                        transition: "background-color var(--transition-fast)",
-                      }}
-                    />
-                  ))}
+                {/* Clickable Pill Stepper */}
+                <div className="wizard-stepper" role="tablist" aria-label="Goal setup steps">
+                  {WIZARD_STEPS.map((s) => {
+                    const isActive = formStep === s.id;
+                    const isCompleted = s.id < formStep;
+                    const canClick = s.id === 1 || goal.trim().length > 0;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        disabled={!canClick}
+                        onClick={() => canClick && setFormStep(s.id)}
+                        className={`wizard-step-pill ${isActive ? "active" : isCompleted ? "completed" : ""}`}
+                      >
+                        <span className="wizard-step-dot">
+                          {isCompleted ? "✓" : s.id}
+                        </span>
+                        <span>{s.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Smooth Progress Track */}
+                <div className="wizard-progress-track" aria-hidden="true">
+                  <div
+                    className="wizard-progress-fill"
+                    style={{ width: `${(formStep / 5) * 100}%` }}
+                  />
                 </div>
               </div>
 
               <form onSubmit={(e) => e.preventDefault()}>
                 {/* STEP 1: DEFINE YOUR GOAL */}
                 {formStep === 1 && (
-                  <div>
-                    <div style={{ marginBottom: "20px" }}>
-                      <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>Step 1: Define Your Target Outcome</h3>
-                      <p className="text-sm">What specific competency, certificate, or project do you want to accomplish?</p>
+                  <div className="wizard-step-enter">
+                    <div style={{ marginBottom: "22px" }}>
+                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 1: Define Your Target Outcome</h3>
+                      <p className="text-sm" style={{ margin: 0 }}>
+                        Describe what you want to achieve, or tap an inspiration below to get started quickly.
+                      </p>
                     </div>
 
                     <div className="form-group">
@@ -1125,27 +1225,49 @@ export default function HomePageClient() {
                         placeholder="e.g. Master Python async services and build a production API"
                         value={goal}
                         onChange={(e) => setGoal(e.target.value)}
-                        autoFocus
                       />
+
+                      {/* Quick Goal Presets for Effortless Start */}
+                      <div style={{ marginTop: "10px" }}>
+                        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                          Quick fill examples:
+                        </div>
+                        <div className="wizard-pill-group">
+                          {GOAL_QUICK_PRESETS.map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              className={`wizard-pill-btn ${goal === preset.goal ? "selected" : ""}`}
+                              onClick={() => {
+                                setGoal(preset.goal);
+                                handleCategoryChange(preset.category);
+                                if (preset.language) setLanguage(preset.language);
+                              }}
+                            >
+                              + {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="category">
                         Domain Category <span style={{ color: "var(--accent-primary)" }}>*</span>
-                        <span className="form-hint">(Selects appropriate evaluation benchmarks)</span>
+                        <span className="form-hint">(Tailors level benchmarks &amp; schedule)</span>
                       </label>
-                      <select
-                        id="category"
-                        className="form-select"
-                        value={category}
-                        onChange={(e) => handleCategoryChange(e.target.value)}
-                      >
+                      <div className="wizard-pill-group" role="group" aria-label="Domain category">
                         {GOAL_CATEGORIES.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
+                          <button
+                            key={cat.id}
+                            type="button"
+                            className={`wizard-pill-btn ${category === cat.id ? "selected" : ""}`}
+                            onClick={() => handleCategoryChange(cat.id)}
+                          >
                             {cat.name}
-                          </option>
+                          </button>
                         ))}
-                      </select>
+                      </div>
                     </div>
 
                     {activeCategoryConfig.hasLanguageField && (
@@ -1157,7 +1279,7 @@ export default function HomePageClient() {
                           id="language"
                           type="text"
                           className="form-input"
-                          placeholder="e.g. German, Japanese, Spanish, French"
+                          placeholder="e.g. German, Japanese, Spanish, English"
                           value={language}
                           onChange={(e) => setLanguage(e.target.value)}
                         />
@@ -1177,14 +1299,14 @@ export default function HomePageClient() {
                       />
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "24px" }}>
+                    <div className="wizard-footer-nav" style={{ justifyContent: "flex-end" }}>
                       <button
                         type="button"
-                        className="btn btn-primary"
+                        className="btn btn-primary btn-lg"
                         disabled={!goal.trim()}
                         onClick={() => setFormStep(2)}
                       >
-                        Continue to Step 2 &rarr;
+                        Next: Starting Level →
                       </button>
                     </div>
                   </div>
@@ -1192,10 +1314,12 @@ export default function HomePageClient() {
 
                 {/* STEP 2: STARTING POINT & BENCHMARKS */}
                 {formStep === 2 && (
-                  <div>
-                    <div style={{ marginBottom: "20px" }}>
-                      <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>Step 2: Calibrate Starting Point &amp; Milestone</h3>
-                      <p className="text-sm">Accurate levels ensure the timetable is neither overwhelming nor under-stimulating.</p>
+                  <div className="wizard-step-enter">
+                    <div style={{ marginBottom: "22px" }}>
+                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 2: Calibrate Starting Point &amp; Milestone</h3>
+                      <p className="text-sm" style={{ margin: 0 }}>
+                        Accurate levels ensure your daily tasks feel balanced and realistic.
+                      </p>
                     </div>
 
                     <div className="grid-2">
@@ -1219,7 +1343,7 @@ export default function HomePageClient() {
                           <input
                             type="text"
                             className="form-input"
-                            style={{ marginTop: "6px" }}
+                            style={{ marginTop: "8px" }}
                             placeholder="Specify current capability"
                             value={customCurrentLevel}
                             onChange={(e) => setCustomCurrentLevel(e.target.value)}
@@ -1247,7 +1371,7 @@ export default function HomePageClient() {
                           <input
                             type="text"
                             className="form-input"
-                            style={{ marginTop: "6px" }}
+                            style={{ marginTop: "8px" }}
                             placeholder="Specify target milestone"
                             value={customTargetLevel}
                             onChange={(e) => setCustomTargetLevel(e.target.value)}
@@ -1283,12 +1407,12 @@ export default function HomePageClient() {
                       </div>
                     )}
 
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                    <div className="wizard-footer-nav">
                       <button type="button" className="btn btn-secondary" onClick={() => setFormStep(1)}>
-                        &larr; Back
+                        ← Back
                       </button>
-                      <button type="button" className="btn btn-primary" onClick={() => setFormStep(3)}>
-                        Continue to Step 3 &rarr;
+                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(3)}>
+                        Next: Schedule &amp; Time →
                       </button>
                     </div>
                   </div>
@@ -1296,63 +1420,76 @@ export default function HomePageClient() {
 
                 {/* STEP 3: AVAILABILITY & FOCUS WINDOW */}
                 {formStep === 3 && (
-                  <div>
-                    <div style={{ marginBottom: "20px" }}>
-                      <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>Step 3: Define Real Time Availability</h3>
-                      <p className="text-sm">Hardest cognitive work will be placed strictly inside your designated energy window.</p>
+                  <div className="wizard-step-enter">
+                    <div style={{ marginBottom: "22px" }}>
+                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 3: Define Real Time Availability</h3>
+                      <p className="text-sm" style={{ margin: 0 }}>
+                        Hardest deep work will be placed right inside your peak energy hours.
+                      </p>
                     </div>
 
-                    <div className="grid-2">
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="hours">
-                          Available Daily Hours <span style={{ color: "var(--accent-primary)" }}>*</span>
-                        </label>
-                        <input
-                          id="hours"
-                          type="number"
-                          step="0.5"
-                          min="0.5"
-                          max="16"
-                          className="form-input"
-                          value={hours}
-                          onChange={(e) => setHours(parseFloat(e.target.value) || 0.5)}
-                        />
-                        <div style={{ display: "flex", gap: "6px", marginTop: "8px" }}>
-                          {[1.5, 2.0, 2.5, 3.5, 4.0].map((h) => (
-                            <button
-                              key={h}
-                              type="button"
-                              className={`btn btn-sm ${hours === h ? "btn-primary" : "btn-secondary"}`}
-                              style={{ padding: "4px 8px", fontSize: "0.75rem" }}
-                              onClick={() => setHours(h)}
-                            >
-                              {h}h
-                            </button>
-                          ))}
-                        </div>
+                    <div className="form-group">
+                      <label className="form-label" htmlFor="hours">
+                        Available Daily Hours <span style={{ color: "var(--accent-primary)" }}>*</span>
+                      </label>
+                      <input
+                        id="hours"
+                        type="number"
+                        step="0.5"
+                        min="0.5"
+                        max="16"
+                        className="form-input"
+                        value={hours}
+                        onChange={(e) => setHours(parseFloat(e.target.value) || 0.5)}
+                      />
+                      <div className="wizard-hours-grid">
+                        {[1.5, 2.0, 2.5, 3.5, 4.0].map((h) => (
+                          <button
+                            key={h}
+                            type="button"
+                            className={`wizard-hour-pill ${hours === h ? "selected" : ""}`}
+                            onClick={() => setHours(h)}
+                          >
+                            {h}h
+                          </button>
+                        ))}
                       </div>
+                    </div>
 
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="focus">
-                          Peak Cognitive Energy Window <span style={{ color: "var(--accent-primary)" }}>*</span>
-                        </label>
-                        <select
-                          id="focus"
-                          className="form-select"
-                          value={focus}
-                          onChange={(e) => setFocus(e.target.value as any)}
-                        >
-                          <option value="morning">Morning (06:00 &ndash; 11:00)</option>
-                          <option value="afternoon">Afternoon (12:00 &ndash; 17:00)</option>
-                          <option value="evening">Evening (17:00 &ndash; 21:00)</option>
-                          <option value="night">Night (21:00 &ndash; 01:00)</option>
-                        </select>
+                    <div className="form-group">
+                      <label className="form-label">
+                        Peak Focus Window <span style={{ color: "var(--accent-primary)" }}>*</span>
+                      </label>
+                      <div className="wizard-focus-grid" role="group" aria-label="Peak focus window">
+                        {FOCUS_WINDOWS.map((win) => {
+                          const isSelected = focus === win.id;
+                          return (
+                            <button
+                              key={win.id}
+                              type="button"
+                              className={`wizard-focus-card ${isSelected ? "selected" : ""}`}
+                              onClick={() => setFocus(win.id)}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                                <span style={{ fontWeight: 700, fontSize: "0.94rem", color: isSelected ? "var(--accent-primary)" : "var(--text-primary)" }}>
+                                  {win.icon} {win.label}
+                                </span>
+                                <span style={{ fontSize: "0.75rem", fontFamily: "monospace", opacity: 0.85 }}>
+                                  {win.time}
+                                </span>
+                              </div>
+                              <span style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
+                                {win.hint}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="timezone">
-                        Your Timezone <span className="form-hint">(Detected automatically)</span>
+                        Your Timezone <span className="form-hint">(Auto-detected)</span>
                       </label>
                       <input
                         id="timezone"
@@ -1364,12 +1501,12 @@ export default function HomePageClient() {
                       />
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                    <div className="wizard-footer-nav">
                       <button type="button" className="btn btn-secondary" onClick={() => setFormStep(2)}>
-                        &larr; Back
+                        ← Back
                       </button>
-                      <button type="button" className="btn btn-primary" onClick={() => setFormStep(4)}>
-                        Continue to Step 4 &rarr;
+                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(4)}>
+                        Next: Daily Context →
                       </button>
                     </div>
                   </div>
@@ -1377,17 +1514,41 @@ export default function HomePageClient() {
 
                 {/* STEP 4: IDENTIFY CHALLENGES & FRICTION */}
                 {formStep === 4 && (
-                  <div>
-                    <div style={{ marginBottom: "20px" }}>
-                      <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>Step 4: Real-World Friction &amp; Constraints</h3>
-                      <p className="text-sm">Knowing your authentic bottlenecks lets our AI engineer preventative recovery buffers.</p>
+                  <div className="wizard-step-enter">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", flexWrap: "wrap", marginBottom: "22px" }}>
+                      <div>
+                        <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 4: Daily Context &amp; Optional Notes</h3>
+                        <p className="text-sm" style={{ margin: 0 }}>
+                          Tap quick tags or skip straight to review — all fields here are optional.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ color: "var(--accent-primary)" }}
+                        onClick={() => setFormStep(5)}
+                      >
+                        Skip to Review →
+                      </button>
                     </div>
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="fixed">
                         Fixed Commitments
-                        <span className="form-hint">(Work hours, commuting, class schedules)</span>
+                        <span className="form-hint">(Work, classes, commute)</span>
                       </label>
+                      <div className="wizard-pill-group" style={{ marginBottom: "8px" }}>
+                        {COMMITMENT_QUICK_TAGS.map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            className={`wizard-pill-btn ${hasTagInCommaList(fixed, tag) ? "selected" : ""}`}
+                            onClick={() => setFixed((prev) => toggleTagInCommaList(prev, tag))}
+                          >
+                            {hasTagInCommaList(fixed, tag) ? "✓" : "+"} {tag}
+                          </button>
+                        ))}
+                      </div>
                       <textarea
                         id="fixed"
                         className="form-textarea"
@@ -1400,54 +1561,88 @@ export default function HomePageClient() {
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="distractions">
-                        Known Triggers &amp; Distractions
-                        <span className="form-hint">(What usually derails your concentration?)</span>
+                        Common Distractions
+                        <span className="form-hint">(Helps AI add recovery buffers)</span>
                       </label>
+                      <div className="wizard-pill-group" style={{ marginBottom: "8px" }}>
+                        {DISTRACTION_QUICK_TAGS.map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            className={`wizard-pill-btn ${hasTagInCommaList(distractions, tag) ? "selected" : ""}`}
+                            onClick={() => setDistractions((prev) => toggleTagInCommaList(prev, tag))}
+                          >
+                            {hasTagInCommaList(distractions, tag) ? "✓" : "+"} {tag}
+                          </button>
+                        ))}
+                      </div>
                       <textarea
                         id="distractions"
                         className="form-textarea"
                         rows={2}
-                        placeholder="e.g. Phone notifications, late-afternoon brain fog, opening social media when stuck."
+                        placeholder="e.g. Phone notifications, late-afternoon brain fog."
                         value={distractions}
                         onChange={(e) => setDistractions(e.target.value)}
                       />
                     </div>
 
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="previous">
-                        Previous Attempts &amp; Where They Stalled
-                        <span className="form-hint">(What did you try before?)</span>
-                      </label>
-                      <textarea
-                        id="previous"
-                        className="form-textarea"
-                        rows={2}
-                        placeholder="e.g. Tried reading a textbook for 2 hours daily, burned out after Day 5."
-                        value={previous}
-                        onChange={(e) => setPrevious(e.target.value)}
-                      />
-                    </div>
+                    <details
+                      style={{
+                        borderRadius: "14px",
+                        border: "1px solid var(--border-subtle)",
+                        backgroundColor: "rgba(255, 255, 255, 0.02)",
+                        padding: "12px 16px",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      <summary
+                        style={{
+                          cursor: "pointer",
+                          fontSize: "0.86rem",
+                          fontWeight: 600,
+                          color: "var(--text-secondary)",
+                          userSelect: "none",
+                        }}
+                      >
+                        + Add Previous Attempts or Preferences (Optional)
+                      </summary>
+                      <div style={{ marginTop: "14px" }}>
+                        <div className="form-group">
+                          <label className="form-label" htmlFor="previous">
+                            Previous Attempts &amp; What Stalled
+                          </label>
+                          <textarea
+                            id="previous"
+                            className="form-textarea"
+                            rows={2}
+                            placeholder="e.g. Tried reading a textbook for 2 hours daily, burned out after Day 5."
+                            value={previous}
+                            onChange={(e) => setPrevious(e.target.value)}
+                          />
+                        </div>
 
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="constraints">
-                        Additional Notes or Equipment Constraints
-                      </label>
-                      <textarea
-                        id="constraints"
-                        className="form-textarea"
-                        rows={2}
-                        placeholder="e.g. Prefer hands-on coding exercises over video lectures."
-                        value={constraints}
-                        onChange={(e) => setConstraints(e.target.value)}
-                      />
-                    </div>
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                          <label className="form-label" htmlFor="constraints">
+                            Learning Preferences or Notes
+                          </label>
+                          <textarea
+                            id="constraints"
+                            className="form-textarea"
+                            rows={2}
+                            placeholder="e.g. Prefer hands-on exercises over long video lectures."
+                            value={constraints}
+                            onChange={(e) => setConstraints(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    </details>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: "24px" }}>
+                    <div className="wizard-footer-nav">
                       <button type="button" className="btn btn-secondary" onClick={() => setFormStep(3)}>
-                        &larr; Back
+                        ← Back
                       </button>
-                      <button type="button" className="btn btn-primary" onClick={() => setFormStep(5)}>
-                        Review &amp; Synthesize &rarr;
+                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(5)}>
+                        Review &amp; Generate →
                       </button>
                     </div>
                   </div>
@@ -1455,22 +1650,26 @@ export default function HomePageClient() {
 
                 {/* STEP 5: REVIEW & SYNTHESIZE */}
                 {formStep === 5 && (
-                  <div>
-                    <div style={{ marginBottom: "20px" }}>
-                      <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>Step 5: Review &amp; Execute AI Synthesis</h3>
-                      <p className="text-sm">Verify your input parameters before generating your customized 30-day schedule.</p>
+                  <div className="wizard-step-enter">
+                    <div style={{ marginBottom: "22px" }}>
+                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 5: Review &amp; Generate Your Plan</h3>
+                      <p className="text-sm" style={{ margin: 0 }}>
+                        Everything looks good? Hit generate to build your saved 30-day timetable.
+                      </p>
                     </div>
 
                     {/* Parameter Summary Box */}
-                    <div className="surface" style={{ padding: "18px", backgroundColor: "var(--bg-secondary)", marginBottom: "20px" }}>
-                      <div className="flex-between" style={{ marginBottom: "12px" }}>
-                        <span className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>Configuration Summary</span>
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFormStep(1)} style={{ padding: "2px 6px", fontSize: "0.75rem" }}>
-                          Edit Settings
+                    <div className="wizard-summary-box">
+                      <div className="flex-between" style={{ marginBottom: "14px" }}>
+                        <span className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
+                          Your Plan Blueprint
+                        </span>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFormStep(1)}>
+                          Edit Details
                         </button>
                       </div>
 
-                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.875rem" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.9rem" }}>
                         <div>
                           <span className="text-muted">Target Goal: </span>
                           <strong style={{ color: "var(--text-primary)" }}>{goal}</strong>
@@ -1478,23 +1677,25 @@ export default function HomePageClient() {
                         <div className="grid-2">
                           <div>
                             <span className="text-muted">Category: </span>
-                            <span style={{ color: "var(--text-primary)" }}>{activeCategoryConfig.name}</span>
+                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>{activeCategoryConfig.name}</span>
                           </div>
                           <div>
                             <span className="text-muted">Progression: </span>
                             <span style={{ color: "var(--accent-primary)", fontWeight: 600 }}>
-                              {currentLevel} &rarr; {targetLevel}
+                              {formatLevel(category, currentLevel, customCurrentLevel)} → {formatLevel(category, targetLevel, customTargetLevel)}
                             </span>
                           </div>
                         </div>
                         <div className="grid-2">
                           <div>
-                            <span className="text-muted">Daily Time Budget: </span>
-                            <span style={{ color: "var(--text-primary)" }}>{hours} hours / day</span>
+                            <span className="text-muted">Daily Time: </span>
+                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>{hours} hours / day</span>
                           </div>
                           <div>
-                            <span className="text-muted">Cognitive Window: </span>
-                            <span style={{ color: "var(--text-primary)", textTransform: "capitalize" }}>{focus}</span>
+                            <span className="text-muted">Focus Window: </span>
+                            <span style={{ color: "var(--text-primary)", textTransform: "capitalize", fontWeight: 500 }}>
+                              {focus}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -1502,9 +1703,9 @@ export default function HomePageClient() {
 
                     {err && <div className="alert alert-error">{err}</div>}
 
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginTop: "24px" }}>
+                    <div className="wizard-footer-nav">
                       <button type="button" className="btn btn-secondary" onClick={() => setFormStep(4)}>
-                        &larr; Back
+                        ← Back
                       </button>
                       <button
                         type="button"
@@ -1513,7 +1714,7 @@ export default function HomePageClient() {
                         onClick={() => submitGoal()}
                         style={{ flex: 1, maxWidth: "340px" }}
                       >
-                        Synthesize My 30-Day Timetable &rarr;
+                        Generate My 30-Day Timetable →
                       </button>
                     </div>
                   </div>
@@ -1584,11 +1785,12 @@ export default function HomePageClient() {
           >
             {/* Gold Preview */}
             <div
+              className="card"
               style={{
                 backgroundColor: "#141414",
-                border: "1px solid var(--border-default)",
-                borderRadius: "16px",
-                padding: "24px",
+                border: "1px solid var(--border-subtle)",
+                borderRadius: "20px",
+                padding: "26px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -1609,21 +1811,22 @@ export default function HomePageClient() {
                 </p>
               </div>
               <Link href="/pricing" className="btn btn-secondary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Gold &rarr;
+                View Gold →
               </Link>
             </div>
 
             {/* Platinum Preview */}
             <div
+              className="card"
               style={{
                 backgroundColor: "#161616",
-                border: "2px solid var(--accent-primary)",
-                borderRadius: "16px",
-                padding: "24px",
+                border: "1px solid rgba(255, 214, 0, 0.35)",
+                borderRadius: "20px",
+                padding: "26px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                boxShadow: "0 0 25px rgba(255, 214, 0, 0.12)",
+                boxShadow: "0 12px 36px -12px rgba(255, 214, 0, 0.16)",
                 position: "relative",
               }}
             >
@@ -1636,8 +1839,9 @@ export default function HomePageClient() {
                   color: "#000",
                   fontSize: "0.68rem",
                   fontWeight: 900,
-                  padding: "2px 10px",
+                  padding: "3px 12px",
                   borderRadius: "9999px",
+                  boxShadow: "0 4px 12px rgba(255, 214, 0, 0.3)",
                 }}
               >
                 POPULAR
@@ -1657,21 +1861,22 @@ export default function HomePageClient() {
                 </p>
               </div>
               <Link href="/pricing" className="btn btn-primary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Platinum &rarr;
+                View Platinum →
               </Link>
             </div>
 
             {/* Diamond Preview */}
             <div
+              className="card"
               style={{
                 backgroundColor: "#141414",
-                border: "1px solid #38BDF8",
-                borderRadius: "16px",
-                padding: "24px",
+                border: "1px solid rgba(56, 189, 248, 0.28)",
+                borderRadius: "20px",
+                padding: "26px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                boxShadow: "0 0 25px rgba(56, 189, 248, 0.12)",
+                boxShadow: "0 12px 36px -12px rgba(56, 189, 248, 0.12)",
               }}
             >
               <div>
@@ -1689,13 +1894,13 @@ export default function HomePageClient() {
                 </p>
               </div>
               <Link href="/pricing" className="btn btn-secondary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Diamond &rarr;
+                View Diamond →
               </Link>
             </div>
           </div>
 
           <Link href="/pricing" className="btn btn-primary btn-lg" style={{ padding: "12px 32px", fontWeight: 800 }}>
-            Compare All Plans &amp; Features &rarr;
+            Compare All Plans &amp; Features →
           </Link>
         </div>
       </section>
