@@ -4,9 +4,9 @@ import { constructMetadata, getBreadcrumbSchema } from "@/lib/seo/config";
 import JsonLd from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Terms & Conditions – AuraMind AI Accountability Platform",
+  title: "Terms & Conditions – AURAMIND AI (LumoraXstudio)",
   description:
-    "Review the terms, acceptable use policies, subscription rules, and platform agreements for AuraMind's AI productivity and accountability services.",
+    "Terms and Conditions for AURAMIND AI, operated by LumoraXstudio. Covers eligibility, features, plans, cancellations, refunds, AI transparency, acceptable use, and DPDP Act 2023 rights.",
   path: "/terms",
 });
 
@@ -29,7 +29,7 @@ export default function TermsPage() {
           <span style={{ color: "var(--accent-primary)", fontWeight: 600 }}>Terms &amp; Conditions</span>
         </div>
 
-        {/* HERO TITLE */}
+        {/* HERO TITLE & METADATA BLOCK */}
         <div
           style={{
             borderBottom: "1px solid var(--border-default)",
@@ -41,7 +41,7 @@ export default function TermsPage() {
             className="badge badge-yellow"
             style={{ marginBottom: "14px", display: "inline-block", fontSize: "0.75rem", fontWeight: 700 }}
           >
-            TERMS VERSION 2026-10-V1 • EFFECTIVE OCTOBER 2026
+            EFFECTIVE DATE: 10 DECEMBER 2026
           </span>
           <h1
             style={{
@@ -53,18 +53,47 @@ export default function TermsPage() {
               lineHeight: 1.15,
             }}
           >
-            Terms &amp; Conditions
+            Terms and Conditions &ndash; AURAMIND AI
           </h1>
-          <p
+
+          <div
             style={{
-              fontSize: "1.1rem",
-              lineHeight: "1.65",
+              backgroundColor: "var(--bg-elevated)",
+              border: "1px solid var(--border-default)",
+              padding: "16px 20px",
+              borderRadius: "10px",
+              fontSize: "0.9rem",
               color: "var(--text-secondary)",
-              margin: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
             }}
           >
-            These Terms &amp; Conditions constitute a legally binding agreement between you and AuraMind. They govern your access to and use of the AuraMind goal planning, focus tracking, and accountability platform.
-          </p>
+            <div>
+              <strong>Effective Date:</strong> 10 December 2026
+            </div>
+            <div>
+              <strong>Website:</strong>{" "}
+              <a
+                href="https://auramind-vert.vercel.app/"
+                style={{ color: "var(--accent-primary)", textDecoration: "underline", textUnderlineOffset: "2px" }}
+              >
+                https://auramind-vert.vercel.app/
+              </a>
+            </div>
+            <div>
+              <strong>Operated by:</strong> LumoraXstudio
+            </div>
+            <div>
+              <strong>Support Email:</strong>{" "}
+              <a
+                href="mailto:info.lumoraxstudio@gmail.com"
+                style={{ color: "var(--accent-primary)", textDecoration: "underline", textUnderlineOffset: "2px" }}
+              >
+                info.lumoraxstudio@gmail.com
+              </a>
+            </div>
+          </div>
         </div>
 
         {/* TABLE OF CONTENTS */}
@@ -88,7 +117,7 @@ export default function TermsPage() {
               marginBottom: "14px",
             }}
           >
-            Summary of Key Terms
+            Contents
           </div>
           <div
             style={{
@@ -98,324 +127,283 @@ export default function TermsPage() {
               fontSize: "0.875rem",
             }}
           >
-            <a href="#intro" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>1. Introduction &amp; Operator</a>
-            <a href="#acceptance" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>2. Acceptance of Terms</a>
-            <a href="#eligibility" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>3. User Eligibility</a>
-            <a href="#registration" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>4. Account Registration</a>
-            <a href="#description" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>5. Description of AuraMind</a>
-            <a href="#ai-limits" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>6. AI Output Limitations</a>
-            <a href="#responsibilities" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>7. User Responsibilities</a>
-            <a href="#acceptable-use" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>8. Acceptable Use Policy</a>
-            <a href="#user-content" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>9. Ownership of User Content</a>
-            <a href="#ai-content" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>10. AI-Generated Materials</a>
-            <a href="#fees" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>11. Fees and Pricing</a>
-            <a href="#availability" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>12. Service Availability</a>
-            <a href="#intellectual-prop" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>13. Intellectual Property</a>
-            <a href="#termination" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>14. Account Closure &amp; Termination</a>
-            <a href="#disclaimers" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>15. Comprehensive Disclaimers</a>
-            <a href="#liability" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>16. Limitation of Liability</a>
-            <a href="#privacy" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>17. Privacy &amp; Data Protection</a>
-            <a href="#changes" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>18. Changes to Terms</a>
-            <a href="#governing-law" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>19. Governing Law &amp; Jurisdiction</a>
-            <a href="#contact" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>20. Contact Information</a>
+            <a href="#agreement" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>1. Agreement to These Terms</a>
+            <a href="#eligibility" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>2. Who Can Use AuraMind</a>
+            <a href="#what-we-do" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>3. What AuraMind Does</a>
+            <a href="#plans-refunds" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>4. Plans, Payments, Cancellations &amp; Refunds</a>
+            <a href="#ai-transparency" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>5. AI Transparency &amp; Important Disclaimers</a>
+            <a href="#whatsapp-calls" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>6. WhatsApp Check-ins, AI Calls &amp; Third-Party Tools</a>
+            <a href="#acceptable-use" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>7. Acceptable Use Rules</a>
+            <a href="#ip" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>8. Intellectual Property</a>
+            <a href="#data-protection" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>9. Data Protection &amp; Your Rights</a>
+            <a href="#grievances" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>10. Grievances &amp; Contact</a>
+            <a href="#updates" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>11. Updates to These Terms</a>
           </div>
         </div>
 
         {/* MAIN BODY SECTIONS */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "38px", lineHeight: "1.7", color: "var(--text-secondary)", fontSize: "0.975rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "36px", lineHeight: "1.7", color: "var(--text-secondary)", fontSize: "0.975rem" }}>
 
           {/* 1 */}
-          <section id="intro">
+          <section id="agreement">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              1. Introduction &amp; Operator Identification
+              1. Agreement to These Terms
             </h2>
             <p>
-              Welcome to AuraMind, a web platform created to facilitate deliberate practice, execution planning, and productivity accountability. AuraMind is operated by <strong>AuraMind</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
+              By creating an account, clicking &ldquo;I Agree,&rdquo; or using AURAMIND AI (&ldquo;AuraMind&rdquo;), you agree to these Terms and Conditions. These Terms form a legally binding electronic contract between you and LumoraXstudio (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
             </p>
-            <div style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border-default)", padding: "14px 18px", borderRadius: "8px", fontSize: "0.875rem" }}>
-              <div>Operating Entity: <strong>AuraMind</strong></div>
-              <div>Official Website: <strong>https://auramind-vert.vercel.app</strong></div>
-              <div>Official Contact: <strong>ridhx02@gmail.com</strong></div>
-            </div>
+            <p style={{ marginBottom: 0 }}>
+              Your use of AuraMind is also covered by our separate{" "}
+              <Link
+                href="/privacy-policy"
+                style={{ color: "var(--accent-primary)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "2px" }}
+              >
+                Privacy Policy (https://auramind-vert.vercel.app/privacy-policy)
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/refund-policy"
+                style={{ color: "var(--accent-primary)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "2px" }}
+              >
+                Refund Policy (https://auramind-vert.vercel.app/refund-policy)
+              </Link>
+              .
+            </p>
           </section>
 
           {/* 2 */}
-          <section id="acceptance">
+          <section id="eligibility">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              2. Acceptance of Terms
+              2. Who Can Use AuraMind
             </h2>
-            <p>
-              By creating an account, selecting the affirmative checkbox during registration, or accessing the services, you confirm that you have read, understood, and agreed to be bound by these Terms &amp; Conditions.
-            </p>
-            <p>
-              <strong>Affirmative Acceptance Required:</strong> Acceptance is never implied merely by visiting the website. The registration checkbox must be explicitly checked by you and starts unchecked by default. If you do not agree to these Terms, you must not create an account or use the services.
-            </p>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Age Requirement:</strong> You must be at least 18 years old to create an account or buy a subscription on your own.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Minors:</strong> If you are under 18, you may only use AuraMind with the verifiable consent and supervision of a parent or legal guardian, who is responsible for your account and payments. We do not track or show targeted ads to children.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Account Security:</strong> You can sign in using Google or Email. Your goals, notes, and schedules are private to your account. Keep your login details safe and let us know immediately at{" "}
+                <a
+                  href="mailto:info.lumoraxstudio@gmail.com"
+                  style={{ color: "var(--accent-primary)", textDecoration: "underline" }}
+                >
+                  info.lumoraxstudio@gmail.com
+                </a>{" "}
+                if you suspect unauthorized access.
+              </li>
+            </ul>
           </section>
 
           {/* 3 */}
-          <section id="eligibility">
+          <section id="what-we-do">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              3. User Eligibility
+              3. What AuraMind Does
             </h2>
-            <p>
-              You must be at least 18 years of age (or the age of legal majority in your jurisdiction) to independently enter into these Terms. If you are between 13 and 17 years old, you may only use AuraMind with the express permission and supervision of a parent or legal guardian who agrees to be bound by these Terms. Under no circumstances may anyone under 13 register or submit personal data to AuraMind.
-            </p>
+            <p>AuraMind is an AI-powered productivity and accountability assistant. Depending on your plan, it provides:</p>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>30-Day Goal Plans:</strong> AI-generated daily timetables tailored to your schedule across categories like coding, exams, languages, career, business, and fitness.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Focus Tools:</strong> A built-in focus timer, XP tracking, and daily/weekly progress reports.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Adaptive Recovery:</strong> Adjusted schedules when you miss a task.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Check-ins &amp; Coaching:</strong> In-app reminders, a 24/7 AI Coach (&ldquo;Ask AuraMind&rdquo;), and&mdash;on eligible paid plans&mdash;WhatsApp check-ins, Google Calendar sync, and AI voice accountability calls.
+              </li>
+            </ul>
           </section>
 
           {/* 4 */}
-          <section id="registration">
+          <section id="plans-refunds">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              4. Account Registration &amp; Security
+              4. Plans, Payments, Cancellations &amp; Refunds
             </h2>
-            <p>
-              To access personalized goal planning and focus tracking, you must register an account. You agree to provide accurate, current, and complete information during registration.
-            </p>
-            <ul style={{ paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "6px" }}>
-              <li>You are solely responsible for safeguarding your login credentials (email and password).</li>
-              <li>You must immediately notify us if you suspect any unauthorized access or security breach involving your account.</li>
-              <li>You may not transfer, sell, or share your account credentials with third parties.</li>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Subscription Tiers:</strong> AuraMind offers a 7-day free trial to every user and paid monthly plans (Gold, Platinum, and Diamond). Current prices and feature limits are displayed on our pricing page:{" "}
+                <Link
+                  href="/pricing"
+                  style={{ color: "var(--accent-primary)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "2px" }}
+                >
+                  https://auramind-vert.vercel.app/pricing
+                </Link>
+                .
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Payments:</strong> Payments are processed securely through UPI / verified payment channels (Google Pay, PhonePe, Paytm, BHIM). All applicable fees and billing details are shown before checkout.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Easy Cancellation:</strong> You can cancel a recurring subscription anytime from your Account Dashboard or by emailing{" "}
+                <a
+                  href="mailto:info.lumoraxstudio@gmail.com"
+                  style={{ color: "var(--accent-primary)", textDecoration: "underline" }}
+                >
+                  info.lumoraxstudio@gmail.com
+                </a>{" "}
+                before your next billing date. We never charge cancellation fees. You will keep access until the end of your current paid billing cycle.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Refunds:</strong> You are entitled to a full or partial refund if:
+                <ul style={{ paddingLeft: "20px", marginTop: "6px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <li>A core paid feature (like WhatsApp check-ins, Calendar sync, or AI calls) is persistently unavailable due to an issue on our end.</li>
+                  <li>The service does not match what was advertised.</li>
+                  <li>You were charged twice or billed by mistake.</li>
+                </ul>
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Refund Timeline:</strong> Approved refunds are returned to your original payment method within 5 to 7 business days.
+              </li>
             </ul>
           </section>
 
           {/* 5 */}
-          <section id="description">
+          <section id="ai-transparency">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              5. Description of AuraMind Services
+              5. AI Transparency &amp; Important Disclaimers
             </h2>
-            <p>
-              AuraMind provides digital productivity and accountability software that transforms user-submitted goals into structured 30-day timetables, tracks focused execution sessions via interactive timers, records daily check-ins, calculates deliberate practice streaks, and generates progress diagnostics using artificial intelligence.
-            </p>
-            <p>
-              Features are provided on an evolving basis. We reserve the right to refine algorithms, introduce enhancements, or discontinue specific legacy tools as product development progresses.
-            </p>
-          </section>
-
-          {/* 6 */}
-          <section id="ai-limits">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              6. Artificial Intelligence Limitations &amp; Disclaimers
-            </h2>
-            <div
-              style={{
-                backgroundColor: "var(--bg-elevated)",
-                borderLeft: "3px solid var(--accent-primary)",
-                padding: "16px 20px",
-                borderRadius: "0 8px 8px 0",
-                fontSize: "0.9rem",
-              }}
-            >
-              <p style={{ margin: "0 0 10px", color: "var(--text-primary)", fontWeight: 600 }}>
-                CRITICAL NOTICE CONCERNING AI-GENERATED RECOMMENDATIONS:
-              </p>
-              <p style={{ margin: 0 }}>
-                Plans, milestones, resource estimates, and time allocations generated by AuraMind are powered by statistical large language models (Google Gemini API). While designed using cognitive science principles, AI outputs may contain errors, incomplete information, unfeasible pacing, or inaccurate curriculum milestones. You are expected to evaluate all recommendations critically against your personal health, safety, and real-world capacity.
-              </p>
-            </div>
-            <p style={{ marginTop: "14px" }}>
-              <strong>No Guarantee of Success:</strong> AuraMind provides tools to support your consistency, but we make no guarantee that following any schedule will result in exam success, language fluency, career advancement, physical fitness, or financial achievement.
-            </p>
-          </section>
-
-          {/* 7 */}
-          <section id="responsibilities">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              7. User Responsibilities &amp; Health Notice
-            </h2>
-            <p>
-              AuraMind is an accountability tool, not a substitute for personal judgment. You agree:
-            </p>
-            <ul style={{ paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "6px" }}>
-              <li>Not to neglect fundamental physical needs, including adequate sleep, nutrition, medical care, and hydration, in pursuit of goal streaks.</li>
-              <li>Not to sacrifice mandatory academic, familial, employment, or legal responsibilities.</li>
-              <li>To adjust or pause any schedule immediately if you experience physical strain, extreme burnout, or mental distress.</li>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>You Are Talking to AI:</strong> AuraMind&rsquo;s plans, Ask AuraMind chats, and voice accountability calls are powered by artificial intelligence (including Google Gemini AI), not humans. AI voice calls will include a clear notice at the start stating that the caller is an automated AI assistant.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Not Professional Advice:</strong> AuraMind is for general productivity only. It does not provide medical, mental health, legal, tax, or financial advice. AI can make mistakes&mdash;always verify important suggestions and consult a qualified professional when needed.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Your Effort Matters:</strong> AuraMind helps you stay organized, but achieving your goals depends on your own effort and circumstances. We do not guarantee that you will achieve your goals.
+              </li>
             </ul>
           </section>
 
-          {/* 8 */}
+          {/* 6 */}
+          <section id="whatsapp-calls">
+            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
+              6. WhatsApp Check-ins, AI Calls &amp; Third-Party Tools
+            </h2>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Opt-In Required:</strong> We will only send WhatsApp check-ins or place AI accountability calls if you explicitly opt in and provide your own mobile number. You can pause or opt out anytime through your Dashboard or by emailing{" "}
+                <a
+                  href="mailto:info.lumoraxstudio@gmail.com"
+                  style={{ color: "var(--accent-primary)", textDecoration: "underline" }}
+                >
+                  info.lumoraxstudio@gmail.com
+                </a>
+                .
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Third-Party Services:</strong> AuraMind relies on trusted third-party tools&mdash;including Google Gemini AI, Supabase, WhatsApp, and Google Calendar. You can disconnect Google or WhatsApp integrations anytime. While we are not responsible for brief outages caused by these third-party providers, your consumer refund rights still apply if paid features remain unavailable.
+              </li>
+            </ul>
+          </section>
+
+          {/* 7 */}
           <section id="acceptable-use">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              8. Acceptable Use Policy
+              7. Acceptable Use Rules
             </h2>
-            <p>When using AuraMind, you agree not to:</p>
-            <ul style={{ paddingLeft: "24px", display: "flex", flexDirection: "column", gap: "6px" }}>
-              <li>Use the platform for any illegal, fraudulent, defamatory, or harmful purpose.</li>
-              <li>Attempt to probe, scan, or compromise server security, or bypass Row-Level Security policies.</li>
-              <li>Reverse engineer, decompile, or disassemble any portion of the software or AI prompt architectures.</li>
-              <li>Deploy automated spiders, scrapers, or bots that impose an unreasonable load on server infrastructure.</li>
-              <li>Submit goals or content depicting violent extremism, self-harm, harassment, or unlawful conduct.</li>
+            <p>You agree not to use AuraMind to:</p>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "12px" }}>
+              <li>Create, upload, or share illegal, abusive, obscene, harassing, or harmful content (including deepfakes, impersonation, or anything harmful to minors).</li>
+              <li>Remove or tamper with AI disclosure notices or labels.</li>
+              <li>Scrape, copy, or reverse-engineer the platform, or try to access other users&rsquo; accounts or our databases.</li>
+              <li>Bypass subscription limits using bots or multiple fake accounts, or use our messaging/call tools for spam.</li>
+            </ul>
+            <p style={{ marginBottom: 0 }}>
+              <strong style={{ color: "var(--text-primary)" }}>Enforcement:</strong> If you break these rules, we may remove the content, suspend or terminate your account, and&mdash;where required by Indian law&mdash;report violations and share necessary records with law enforcement.
+            </p>
+          </section>
+
+          {/* 8 */}
+          <section id="ip">
+            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
+              8. Intellectual Property
+            </h2>
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "10px", margin: 0 }}>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Our Platform:</strong> LumoraXstudio owns the AuraMind website, software, design, logos, and blog content. We give you a personal, non-transferable license to use AuraMind for your own productivity.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>Your Content:</strong> You own the goals, notes, and inputs you submit. You give us permission to process this content through our systems solely to run AuraMind for you.
+              </li>
+              <li>
+                <strong style={{ color: "var(--text-primary)" }}>AI Outputs:</strong> You may freely use the 30-day plans, reports, and coaching responses generated for you for personal, non-commercial use. Because AI generates similar plans for similar goals, other users may receive similar outputs.
+              </li>
             </ul>
           </section>
 
           {/* 9 */}
-          <section id="user-content">
+          <section id="data-protection">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              9. Ownership of User Content
+              9. Data Protection &amp; Your Rights
             </h2>
             <p>
-              You retain all intellectual property rights and full ownership of the personal goals, reflections, notes, and progress records you submit to AuraMind.
+              We follow India&rsquo;s Digital Personal Data Protection (DPDP) Act, 2023 and keep your data protected with encryption, access controls, and account isolation. As a user, you have the right to:
             </p>
-            <p>
-              You grant AuraMind a non-exclusive, worldwide, royalty-free license solely to process, transmit, and store your content for the strict purpose of providing, maintaining, and displaying your personal plans and focus metrics.
+            <ul style={{ paddingLeft: "22px", display: "flex", flexDirection: "column", gap: "6px", marginBottom: "12px" }}>
+              <li>Access a summary of your personal data.</li>
+              <li>Correct, update, or delete your personal data.</li>
+              <li>Withdraw your consent at any time.</li>
+              <li>Nominate someone to exercise your rights in case of incapacity or death.</li>
+            </ul>
+            <p style={{ marginBottom: 0 }}>
+              Because we use cloud and AI providers (like Google and Supabase), your data may be processed outside India in compliance with Indian law.
             </p>
           </section>
 
           {/* 10 */}
-          <section id="ai-content">
+          <section id="grievances">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              10. AI-Generated Materials &amp; Advice Disclaimer
+              10. Grievances &amp; Contact
             </h2>
             <p>
-              AI-generated blueprints, daily tasks, and feedback reports are provided solely for personal productivity and educational guidance. AuraMind does not provide medical, psychiatric, legal, financial, or architectural advice. If your goal touches upon medical treatment, mental health recovery, or professional certifications, you must consult qualified licensed professionals.
+              If you have questions, complaints, or data protection requests, please contact us by email.
             </p>
+            <div style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)", borderRadius: "10px", padding: "18px 22px", fontSize: "0.9rem" }}>
+              <div>
+                <strong>Email:</strong>{" "}
+                <a
+                  href="mailto:info.lumoraxstudio@gmail.com"
+                  style={{ color: "var(--accent-primary)", textDecoration: "underline" }}
+                >
+                  info.lumoraxstudio@gmail.com
+                </a>
+              </div>
+              <div style={{ marginTop: "6px" }}>
+                <strong>Response Time:</strong> We acknowledge complaints within 24 hours and resolve general grievances within 7 days (with faster action for urgent legal or safety takedowns as required by Indian law).
+              </div>
+            </div>
           </section>
 
           {/* 11 */}
-          <section id="fees">
+          <section id="updates">
             <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              11. Fees, Subscriptions, and Payments
+              11. Updates to These Terms
             </h2>
-            <p>
-              AuraMind offers subscription tiers designed for structured goal execution and social accountability:
+            <p style={{ marginBottom: 0 }}>
+              We may update these Terms and Conditions from time to time when required. We do not send individual notifications for updates, so please check this page periodically to review the latest version. The &ldquo;Effective Date&rdquo; at the top shows when these Terms were last revised. By continuing to use AuraMind after updates are posted, you agree to the revised Terms.
             </p>
-            <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px", margin: "12px 0" }}>
-              <li>
-                <strong>🚀 20-Day Beta Programme (₹99 one-time):</strong> Limited to 100 early adopters. Includes 1 active goal, personalized 30-day AI timetable, application check-ins, focus timer, progress reports, missed-task recovery plans, and direct priority feedback to the engineering team. No automatic renewals or surprise charges.
-              </li>
-              <li>
-                <strong>🥇 Gold Plan (₹199/month):</strong> Includes up to 1 active goal, 5 accountability friends, focus timer, XP progression, daily/weekly productivity reports, and hourly in-app notification check-ins.
-              </li>
-              <li>
-                <strong>🥈 Platinum Plan (₹399/month):</strong> Includes up to 3 active goals, 15 friends, hourly WhatsApp check-ins, AI calling assistant (up to 15 calls/month), preferred calling times, basic Google Calendar integration, and advanced productivity reports.
-              </li>
-              <li>
-                <strong>💎 Diamond Plan (₹1,299/month):</strong> Includes up to 25 active goals, 50 friends, WhatsApp check-ins for every scheduled milestone, AI calling assistant (up to 25 calls/month), preferred calling times, full 2-way Google Calendar synchronization, and detailed monthly comparative reports.
-              </li>
-            </ul>
-            <p>
-              Subscription fees are billed on a recurring monthly or discounted annual cycle. You may upgrade, downgrade, or cancel your subscription at any time without cancellation fees. WhatsApp messaging and AI phone calling require affirmative user consent and provision of a verified telephone number.
-            </p>
-          </section>
-
-          {/* 12 */}
-          <section id="availability">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              12. Service Availability &amp; Modifications
-            </h2>
-            <p>
-              While we strive for maximum uptime and responsiveness, AuraMind is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We do not guarantee uninterrupted, bug-free, or error-free operation. We reserve the right to perform scheduled maintenance, update API endpoints, or modify features without prior liability.
-            </p>
-          </section>
-
-          {/* 13 */}
-          <section id="intellectual-prop">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              13. Intellectual Property Rights
-            </h2>
-            <p>
-              All trademarks, software source code, design systems, visual styling, UX flows, animations, documentation, and original branding associated with AuraMind are the exclusive intellectual property of the operator or its licensors. You may not copy, reproduce, or distribute any part of AuraMind without prior written permission.
-            </p>
-          </section>
-
-          {/* 14 */}
-          <section id="termination">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              14. Account Closure &amp; Termination
-            </h2>
-            <p>
-              You may close your account at any time through your Account Settings or by emailing our support desk. Upon termination, your right to use the platform ceases immediately.
-            </p>
-            <p>
-              We reserve the right to suspend or terminate accounts that breach these Terms, engage in security attacks, or abuse platform resources.
-            </p>
-          </section>
-
-          {/* 15 */}
-          <section id="disclaimers">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              15. Disclaimers of Warranties
-            </h2>
-            <p style={{ textTransform: "uppercase", fontSize: "0.85rem", letterSpacing: "0.02em" }}>
-              TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW, AURAMIND EXPRESSLY DISCLAIMS ALL WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
-            </p>
-          </section>
-
-          {/* 16 */}
-          <section id="liability">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              16. Limitation of Liability
-            </h2>
-            <p>
-              To the maximum extent permitted by applicable law, in no event shall AuraMind or its developers be liable for any indirect, incidental, special, consequential, or punitive damages (including loss of profits, data, goodwill, or personal time) arising out of or related to your use of or inability to use the platform, even if advised of the possibility of such damages.
-            </p>
-          </section>
-
-          {/* 17 */}
-          <section id="privacy">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              17. Privacy &amp; Data Protection
-            </h2>
-            <p>
-              Your personal information is collected, processed, and safeguarded in accordance with our{" "}
-              <Link
-                href="/privacy-policy"
-                style={{
-                  color: "var(--accent-primary)",
-                  fontWeight: 700,
-                  textDecoration: "underline",
-                  textUnderlineOffset: "2px",
-                }}
-              >
-                Privacy Policy
-              </Link>
-              , which is incorporated by reference into these Terms.
-            </p>
-          </section>
-
-          {/* 18 */}
-          <section id="changes">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              18. Changes to These Terms
-            </h2>
-            <p>
-              We may revise these Terms to reflect legislative changes, security upgrades, or new features. When material modifications occur, we will update the version number (e.g. <code>2026-10-V1</code>) and post a notification. Continued use after the effective date of updated Terms constitutes your affirmative acceptance of the revised Terms.
-            </p>
-          </section>
-
-          {/* 19 */}
-          <section id="governing-law">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              19. Governing Law and Dispute Resolution
-            </h2>
-            <p>
-              These Terms shall be governed by and construed in accordance with applicable laws, without regard to conflict of law principles. Any legal inquiry, action, or proceeding arising out of or related to these Terms shall be instituted in competent courts of jurisdiction.
-            </p>
-          </section>
-
-          {/* 20 */}
-          <section id="contact">
-            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "12px" }}>
-              20. Contact Information
-            </h2>
-            <p>
-              For legal inquiries, terms clarification, or formal notifications, please contact:
-            </p>
-            <div style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)", borderRadius: "10px", padding: "18px 22px", fontSize: "0.9rem" }}>
-              <div>AuraMind Legal Department</div>
-              <div>Platform: <strong>AuraMind</strong> (https://auramind-vert.vercel.app)</div>
-              <div>Inquiries &amp; Support: <strong>ridhx02@gmail.com</strong></div>
-            </div>
           </section>
 
         </div>
 
         {/* BOTTOM NAVIGATION */}
-        <div style={{ marginTop: "60px", paddingTop: "24px", borderTop: "1px solid var(--border-default)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ marginTop: "60px", paddingTop: "24px", borderTop: "1px solid var(--border-default)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <Link href="/" className="btn btn-secondary btn-sm" style={{ borderRadius: "8px" }}>
             ← Back to Home
           </Link>
-          <Link href="/privacy-policy" className="btn btn-secondary btn-sm" style={{ borderRadius: "8px" }}>
-            Read Privacy Policy →
-          </Link>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <Link href="/refund-policy" className="btn btn-secondary btn-sm" style={{ borderRadius: "8px" }}>
+              Refund Policy →
+            </Link>
+            <Link href="/privacy-policy" className="btn btn-secondary btn-sm" style={{ borderRadius: "8px" }}>
+              Read Privacy Policy →
+            </Link>
+          </div>
         </div>
       </div>
     </div>
