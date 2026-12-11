@@ -1,6 +1,7 @@
 import { getAdminClient } from "@/lib/supabase/admin";
 import { SUBSCRIPTION_PLANS, AI_CALLING_CONFIG } from "./config";
 import { SubscriptionTier, SubscriptionStatus, BillingCycle, UserSubscription, PlatinumBetaRecord } from "./types";
+import { KV_CATEGORIES, kvGet, kvUpsert } from "@/lib/supabase/kv-fallback";
 
 // In-memory store for offline/testing/graceful fallback
 export const inMemorySubscriptions = new Map<string, {
@@ -36,13 +37,13 @@ export async function getPlatinumBetaRecord(userId: string): Promise<PlatinumBet
   // 2. Check Supabase platinum_beta_access table
   const admin = getAdminClient();
   try {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("platinum_beta_access")
       .select("*")
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (data) {
+    if (!error && data) {
       const isExpired = new Date(data.beta_expiry_date).getTime() <= now;
       const daysRemaining = Math.max(0, Math.ceil((new Date(data.beta_expiry_date).getTime() - now) / (24 * 60 * 60 * 1000)));
       const rec: PlatinumBetaRecord = {
@@ -69,6 +70,16 @@ export async function getPlatinumBetaRecord(userId: string): Promise<PlatinumBet
     }
   } catch (err) {
     console.warn("[subscription] Error reading platinum_beta_access from DB:", err);
+  }
+
+  // 3. Durable KV fallback
+  const kvBeta = await kvGet<PlatinumBetaRecord>(KV_CATEGORIES.PLATINUM_BETA, userId);
+  if (kvBeta) {
+    const isExpired = new Date(kvBeta.betaExpiryDate).getTime() <= now;
+    const daysRemaining = Math.max(0, Math.ceil((new Date(kvBeta.betaExpiryDate).getTime() - now) / (24 * 60 * 60 * 1000)));
+    const rec: PlatinumBetaRecord = { ...kvBeta, isExpired, daysRemaining };
+    inMemoryPlatinumBeta.set(userId, rec);
+    return rec;
   }
 
   return null;
@@ -113,7 +124,7 @@ export async function activatePlatinumBeta(
   // Update subscription to platinum_beta
   await updateUserSubscription(userId, "platinum_beta", "monthly");
 
-  // Save to DB table platinum_beta_access
+  // Save to DB table platinum_beta_access + durable KV fallback
   try {
     await admin.from("platinum_beta_access").upsert(
       {
@@ -140,6 +151,8 @@ export async function activatePlatinumBeta(
   } catch (err) {
     console.warn("[subscription] DB notice (persisted in memory):", err);
   }
+
+  await kvUpsert(KV_CATEGORIES.PLATINUM_BETA, userId, userId, record);
 
   return {
     success: true,
@@ -173,32 +186,45 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     aiCallsUsed = mem.aiCallsUsed;
   } else {
     // 2. Check database profile
+    let loadedFromProfile = false;
     try {
-      const { data: profile } = await admin
+      const { data: profile, error: profErr } = await admin
         .from("profiles")
         .select("subscription_tier, subscription_status, subscription_started_at, subscription_renews_at, ai_calls_used_this_month")
         .eq("id", userId)
         .maybeSingle();
 
-      if (profile) {
-        if (profile.subscription_tier && (profile.subscription_tier in SUBSCRIPTION_PLANS)) {
-          tier = profile.subscription_tier as SubscriptionTier;
-        }
-        if (profile.subscription_status) {
-          status = profile.subscription_status as SubscriptionStatus;
-        }
-        if (profile.subscription_started_at) {
-          startedAt = profile.subscription_started_at;
-        }
-        if (profile.subscription_renews_at) {
-          renewsAt = profile.subscription_renews_at;
-        }
-        if (typeof profile.ai_calls_used_this_month === "number") {
-          aiCallsUsed = profile.ai_calls_used_this_month;
-        }
+      if (!profErr && profile?.subscription_tier && profile.subscription_tier in SUBSCRIPTION_PLANS) {
+        loadedFromProfile = true;
+        tier = profile.subscription_tier as SubscriptionTier;
+        if (profile.subscription_status) status = profile.subscription_status as SubscriptionStatus;
+        if (profile.subscription_started_at) startedAt = profile.subscription_started_at;
+        if (profile.subscription_renews_at) renewsAt = profile.subscription_renews_at;
+        if (typeof profile.ai_calls_used_this_month === "number") aiCallsUsed = profile.ai_calls_used_this_month;
       }
     } catch (err) {
       console.warn("[subscription] Error fetching subscription from profile:", err);
+    }
+
+    // 3. Fallback to durable KV storage & auth metadata if profiles extension columns are not migrated
+    if (!loadedFromProfile) {
+      const kvSub = await kvGet<{
+        tier: SubscriptionTier;
+        status: SubscriptionStatus;
+        billingCycle: BillingCycle;
+        startedAt: string;
+        renewsAt: string;
+        aiCallsUsed: number;
+      }>(KV_CATEGORIES.SUBSCRIPTION, userId);
+
+      if (kvSub && kvSub.tier && kvSub.tier in SUBSCRIPTION_PLANS) {
+        tier = kvSub.tier;
+        status = kvSub.status || "active";
+        billingCycle = kvSub.billingCycle || "monthly";
+        startedAt = kvSub.startedAt || startedAt;
+        renewsAt = kvSub.renewsAt || renewsAt;
+        aiCallsUsed = typeof kvSub.aiCallsUsed === "number" ? kvSub.aiCallsUsed : 0;
+      }
     }
   }
 
@@ -247,7 +273,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
   let calendarConnected = false;
   try {
     const { data: cal } = await admin
-      .from("google_calendars")
+      .from("user_calendar_connections")
       .select("id")
       .eq("user_id", userId)
       .maybeSingle();
@@ -307,7 +333,7 @@ export async function updateUserSubscription(
     aiCallsUsed: 0,
   });
 
-  // Update database profile
+  // Update database profile & audit table + durable KV fallback
   try {
     await admin.from("profiles").upsert(
       {
@@ -322,7 +348,6 @@ export async function updateUserSubscription(
       { onConflict: "id" }
     );
 
-    // Record in subscription audit table
     await admin.from("user_subscriptions").insert({
       user_id: userId,
       tier,
@@ -332,8 +357,17 @@ export async function updateUserSubscription(
       renews_at: renewsAt,
     });
   } catch (err) {
-    console.warn("[subscription] DB notice (persisted in memory):", err);
+    console.warn("[subscription] DB notice (persisted in memory/KV):", err);
   }
+
+  await kvUpsert(KV_CATEGORIES.SUBSCRIPTION, userId, userId, {
+    tier,
+    status: "active",
+    billingCycle,
+    startedAt,
+    renewsAt,
+    aiCallsUsed: 0,
+  });
 
   const sub = await getUserSubscription(userId);
   const plan = SUBSCRIPTION_PLANS[tier];

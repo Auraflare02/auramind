@@ -22,12 +22,12 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => ({}));
     const tier = (body.tier || "").toLowerCase() as SubscriptionTier;
-    const cycle = (body.cycle || "monthly").toLowerCase() as BillingCycle;
+    const cycle = (body.cycle || body.billingCycle || "monthly").toLowerCase() as BillingCycle;
     const transactionId = (body.transactionId || "").trim();
     const amount = Number(body.amount) || undefined;
     const notes = body.notes ? String(body.notes).trim() : undefined;
 
-    if (!tier || !["gold", "platinum", "diamond", "beta"].includes(tier)) {
+    if (!tier || !["gold", "platinum", "diamond", "beta", "platinum_beta"].includes(tier)) {
       return NextResponse.json(
         { error: "Valid subscription tier (Gold, Platinum, Diamond, or Beta) is required." },
         { status: 400 }

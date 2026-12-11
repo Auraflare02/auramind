@@ -6,6 +6,7 @@ import {
   FeedbackStatus,
   FeedbackCategory,
 } from "./types";
+import { KV_CATEGORIES, kvGet, kvList, kvUpsert } from "@/lib/supabase/kv-fallback";
 
 // In-memory store for offline development, local tests, and graceful fallback
 export const inMemoryFeedback = new Map<string, FeedbackSubmission>();
@@ -74,6 +75,7 @@ export async function submitFeedback(
 
   inMemoryFeedback.set(generatedId, newSubmission);
 
+  let savedToPrimary = false;
   try {
     const { data, error } = await admin
       .from("feedback_submissions")
@@ -95,8 +97,9 @@ export async function submitFeedback(
       .maybeSingle();
 
     if (error) {
-      console.warn("[feedback] Database insert warning (using memory store):", error.message);
+      console.warn("[feedback] Database insert warning (using durable KV fallback):", error.message);
     } else if (data) {
+      savedToPrimary = true;
       const persisted: FeedbackSubmission = {
         id: data.id,
         userId: data.user_id,
@@ -121,7 +124,11 @@ export async function submitFeedback(
       };
     }
   } catch (err) {
-    console.warn("[feedback] Database exception (using memory store):", err);
+    console.warn("[feedback] Database exception (using durable KV fallback):", err);
+  }
+
+  if (!savedToPrimary) {
+    await kvUpsert(KV_CATEGORIES.FEEDBACK, generatedId, input.userId || input.userEmail, newSubmission);
   }
 
   return {
@@ -233,8 +240,9 @@ export async function getAllFeedback(filters?: {
     console.warn("[feedback] Error fetching all feedback:", err);
   }
 
-  // Merge in-memory items
-  for (const item of Array.from(inMemoryFeedback.values())) {
+  // Merge KV fallback + in-memory items
+  const kvRows = await kvList<FeedbackSubmission>(KV_CATEGORIES.FEEDBACK, { limit: 250 });
+  for (const item of [...kvRows, ...Array.from(inMemoryFeedback.values())]) {
     const matchPriority = !filters?.priority || filters.priority === "all" || item.priority === filters.priority;
     const matchStatus = !filters?.status || filters.status === "all" || item.status === filters.status;
     const matchCategory = !filters?.category || filters.category === "all" || item.category === filters.category;
@@ -308,6 +316,10 @@ export async function updateFeedbackStatus(
   }
 
   if (!item) {
+    item = (await kvGet<FeedbackSubmission>(KV_CATEGORIES.FEEDBACK, id)) || undefined;
+  }
+
+  if (!item) {
     throw new Error(`Feedback submission ${id} not found.`);
   }
 
@@ -335,6 +347,8 @@ export async function updateFeedbackStatus(
   } catch (err) {
     console.warn("[feedback] Database update error:", err);
   }
+
+  await kvUpsert(KV_CATEGORIES.FEEDBACK, id, item.userId || item.userEmail, item);
 
   return { ok: true, feedback: item };
 }

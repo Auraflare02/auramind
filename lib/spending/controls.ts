@@ -1,6 +1,7 @@
 import { getAdminClient } from "@/lib/supabase/admin";
 import { AI_CALLING_CONFIG } from "@/lib/subscription/config";
 import { getUserSubscription, recordAiCallUsage, recordCallUsage } from "@/lib/subscription/client";
+import { KV_CATEGORIES, kvGet, kvUpsert } from "@/lib/supabase/kv-fallback";
 
 export interface CallRecord {
   id: string;
@@ -64,14 +65,16 @@ export async function getSpendingState(): Promise<SystemSpendingState> {
   let callingKillSwitch = inMemorySpendingState.emergencyCallingKillSwitch;
   let waKillSwitch = inMemorySpendingState.emergencyWhatsappKillSwitch;
 
+  let loadedPrimary = false;
   try {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("system_spending_state")
       .select("*")
       .eq("id", "global_beta")
       .maybeSingle();
 
-    if (data) {
+    if (!error && data) {
+      loadedPrimary = true;
       ceiling = Number(data.budget_ceiling_inr) || ceiling;
       callCost = Math.max(callCost, Number(data.total_call_cost) || 0);
       waCost = Math.max(waCost, Number(data.total_whatsapp_cost) || 0);
@@ -79,8 +82,32 @@ export async function getSpendingState(): Promise<SystemSpendingState> {
       callingKillSwitch = data.emergency_calling_kill_switch ?? callingKillSwitch;
       waKillSwitch = data.emergency_whatsapp_kill_switch ?? waKillSwitch;
     }
-  } catch (err) {
-    // Non-blocking fallback to in-memory state
+  } catch {
+    // Non-blocking fallback
+  }
+
+  if (!loadedPrimary) {
+    const kvState = await kvGet<{
+      budgetCeilingInr?: number;
+      totalCallCost?: number;
+      totalWhatsappCost?: number;
+      totalAiCost?: number;
+      emergencyCallingKillSwitch?: boolean;
+      emergencyWhatsappKillSwitch?: boolean;
+    }>(KV_CATEGORIES.SPENDING_STATE, "global_beta");
+
+    if (kvState) {
+      ceiling = Number(kvState.budgetCeilingInr) || ceiling;
+      callCost = Math.max(callCost, Number(kvState.totalCallCost) || 0);
+      waCost = Math.max(waCost, Number(kvState.totalWhatsappCost) || 0);
+      aiCost = Math.max(aiCost, Number(kvState.totalAiCost) || 0);
+      if (typeof kvState.emergencyCallingKillSwitch === "boolean") {
+        callingKillSwitch = kvState.emergencyCallingKillSwitch;
+      }
+      if (typeof kvState.emergencyWhatsappKillSwitch === "boolean") {
+        waKillSwitch = kvState.emergencyWhatsappKillSwitch;
+      }
+    }
   }
 
   const totalSpent = callCost + waCost + aiCost;
@@ -372,9 +399,19 @@ export async function toggleEmergencyKillSwitch(
       emergency_whatsapp_kill_switch: inMemorySpendingState.emergencyWhatsappKillSwitch,
       updated_at: new Date().toISOString(),
     });
-  } catch (err) {
-    console.warn("[spending] DB kill switch notice (persisted in memory):", err);
+  } catch {
+    // Non-blocking
   }
+
+  await kvUpsert(KV_CATEGORIES.SPENDING_STATE, "global_beta", "system", {
+    budgetCeilingInr: inMemorySpendingState.budgetCeilingInr,
+    totalCallCost: inMemorySpendingState.totalCallCost,
+    totalWhatsappCost: inMemorySpendingState.totalWhatsappCost,
+    totalAiCost: inMemorySpendingState.totalAiCost,
+    emergencyCallingKillSwitch: inMemorySpendingState.emergencyCallingKillSwitch,
+    emergencyWhatsappKillSwitch: inMemorySpendingState.emergencyWhatsappKillSwitch,
+    updatedAt: new Date().toISOString(),
+  });
 
   const spending = await getSpendingState();
   return {

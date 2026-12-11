@@ -879,7 +879,7 @@ export default function PricingClient() {
                   <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
                     {!isAuthenticated ? (
                       <Link
-                        href={`/login?redirect=/pricing?plan=${selectedPlanModal}`}
+                        href={`/login?next=${encodeURIComponent(`/pricing?plan=${selectedPlanModal}`)}`}
                         className="btn btn-primary"
                         style={{ flex: 1, padding: "12px", fontWeight: 800, justifyContent: "center" }}
                       >
@@ -892,7 +892,7 @@ export default function PricingClient() {
                         className="btn btn-primary"
                         style={{ flex: 1, padding: "12px", fontWeight: 800, justifyContent: "center" }}
                       >
-                        {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID &rarr;"}
+                        {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID →"}
                       </button>
                     )}
                     <button
@@ -1142,7 +1142,7 @@ function PlanCard({
             boxShadow: featured ? "0 4px 18px rgba(255, 214, 0, 0.25)" : "none",
           }}
         >
-          {isCurrentPlan ? "✓ Current Active Plan" : `Choose ${plan.name} &rarr;`}
+          {isCurrentPlan ? "✓ Current Active Plan" : `Choose ${plan.name} →`}
         </button>
       </div>
     </div>

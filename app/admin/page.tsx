@@ -139,6 +139,7 @@ export default function AdminPage() {
       sessionStorage.setItem("auramind_admin_key", keyToUse);
       loadPayments(keyToUse);
       loadFeedback(keyToUse);
+      loadSpending(keyToUse);
 
       // Keep selected request in sync
       if (selectedId) {
@@ -659,6 +660,14 @@ export default function AdminPage() {
                 <option value="approved">Approved ({approvedPaymentsCount})</option>
                 <option value="rejected">Rejected ({payments.filter((p) => p.status === "rejected").length})</option>
               </select>
+              <button
+                type="button"
+                onClick={() => loadPayments(adminKey)}
+                className="btn btn-secondary btn-sm"
+                style={{ padding: "6px 12px", fontWeight: 700, fontSize: "0.8rem" }}
+              >
+                &#x21bb; Refresh
+              </button>
             </div>
           </div>
 

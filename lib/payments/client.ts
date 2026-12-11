@@ -2,6 +2,7 @@ import { getAdminClient } from "@/lib/supabase/admin";
 import { updateUserSubscription, activatePlatinumBeta } from "@/lib/subscription/client";
 import { SubscriptionTier, BillingCycle } from "@/lib/subscription/types";
 import { SUBSCRIPTION_PLANS } from "@/lib/subscription/config";
+import { KV_CATEGORIES, kvGet, kvList, kvUpsert } from "@/lib/supabase/kv-fallback";
 
 export interface PaymentRequest {
   id: string;
@@ -23,8 +24,52 @@ export interface PaymentRequest {
   updatedAt: string;
 }
 
-// In-memory store for offline development, automated tests, and graceful fallback
+// In-memory store for offline development, automated tests, and fast local reads
 export const inMemoryPaymentRequests = new Map<string, PaymentRequest>();
+
+function rowToPaymentRequest(row: any): PaymentRequest {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    userEmail: row.user_email,
+    userName: row.user_name || undefined,
+    username: row.username || undefined,
+    auramindId: row.auramind_id || undefined,
+    tier: row.tier,
+    billingCycle: row.billing_cycle || "monthly",
+    amount: Number(row.amount) || 0,
+    currency: row.currency || "INR",
+    transactionId: row.transaction_id,
+    status: row.status,
+    notes: row.notes || undefined,
+    reviewedBy: row.reviewed_by || undefined,
+    reviewedAt: row.reviewed_at || undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+  };
+}
+
+function mergePaymentRequests(lists: PaymentRequest[][]): PaymentRequest[] {
+  const byId = new Map<string, PaymentRequest>();
+  for (const list of lists) {
+    for (const item of list) {
+      if (!item?.id) continue;
+      const prev = byId.get(item.id);
+      if (!prev) {
+        byId.set(item.id, item);
+      } else {
+        const prevTime = Date.parse(prev.updatedAt || prev.createdAt) || 0;
+        const nextTime = Date.parse(item.updatedAt || item.createdAt) || 0;
+        if (nextTime >= prevTime) {
+          byId.set(item.id, item);
+        }
+      }
+    }
+  }
+  const merged = Array.from(byId.values());
+  merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return merged;
+}
 
 /**
  * Submits a new payment request with UPI transaction ID.
@@ -53,33 +98,21 @@ export async function submitPaymentRequest(params: {
   const plan = SUBSCRIPTION_PLANS[tier];
   const billingCycle = params.billingCycle || "monthly";
   const isBeta = tier === "beta" || tier === "platinum_beta";
-  const defaultAmount =
-    isBeta
-      ? 99
-      : billingCycle === "annual"
-      ? plan.annualPriceMonthly * 12
-      : plan.monthlyPriceIntro || plan.monthlyPriceRegular;
+  const defaultAmount = isBeta
+    ? 99
+    : billingCycle === "annual"
+    ? plan.annualPriceMonthly * 12
+    : plan.monthlyPriceIntro || plan.monthlyPriceRegular;
   const amount = params.amount && params.amount > 0 ? params.amount : defaultAmount;
 
   // Enforce server-side 100-user limit for Beta Programme
   if (isBeta) {
-    let betaCount = 0;
-    try {
-      const { count } = await admin
-        .from("payment_requests")
-        .select("id", { count: "exact", head: true })
-        .in("tier", ["beta", "platinum_beta"])
-        .in("status", ["pending", "approved"]);
-      betaCount = count || 0;
-    } catch {
-      betaCount = 0;
-    }
-
-    for (const item of Array.from(inMemoryPaymentRequests.values())) {
-      if ((item.tier === "beta" || item.tier === "platinum_beta") && (item.status === "pending" || item.status === "approved")) {
-        betaCount++;
-      }
-    }
+    const existingAll = await getAllPaymentRequests();
+    const betaCount = existingAll.filter(
+      (item) =>
+        (item.tier === "beta" || item.tier === "platinum_beta") &&
+        (item.status === "pending" || item.status === "approved")
+    ).length;
 
     const maxBetaUsers = 100;
     if (betaCount >= maxBetaUsers) {
@@ -89,22 +122,20 @@ export async function submitPaymentRequest(params: {
     }
   }
 
-  // Resolve user profile info
+  // Resolve user profile info safely (only select core columns guaranteed to exist)
   let userName = "";
-  let username = "";
-  let auramindId = "";
-
   try {
     const { data: profile } = await admin
       .from("profiles")
-      .select("full_name, username, auramind_id")
+      .select("full_name, email")
       .eq("id", params.userId)
       .maybeSingle();
 
-    if (profile) {
-      userName = profile.full_name || "";
-      username = profile.username || "";
-      auramindId = profile.auramind_id || "";
+    if (profile?.full_name) {
+      userName = profile.full_name;
+    } else {
+      const { data: authData } = await admin.auth.admin.getUserById(params.userId);
+      userName = authData?.user?.user_metadata?.full_name || authData?.user?.user_metadata?.name || "";
     }
   } catch (err) {
     console.warn("[payment] Error loading profile details:", err);
@@ -118,8 +149,6 @@ export async function submitPaymentRequest(params: {
     userId: params.userId,
     userEmail: params.userEmail,
     userName: userName || params.userEmail.split("@")[0],
-    username: username || undefined,
-    auramindId: auramindId || undefined,
     tier,
     billingCycle,
     amount,
@@ -131,10 +160,9 @@ export async function submitPaymentRequest(params: {
     updatedAt: nowIso,
   };
 
-  // Pre-seed in-memory store so it is immediately queryable
   inMemoryPaymentRequests.set(generatedId, newRequest);
 
-  // 1. Try to save to Supabase
+  let savedToPrimaryTable = false;
   try {
     const { data, error } = await admin
       .from("payment_requests")
@@ -143,8 +171,6 @@ export async function submitPaymentRequest(params: {
         user_id: params.userId,
         user_email: params.userEmail,
         user_name: newRequest.userName,
-        username: newRequest.username,
-        auramind_id: newRequest.auramindId,
         tier,
         billing_cycle: billingCycle,
         amount,
@@ -158,38 +184,22 @@ export async function submitPaymentRequest(params: {
       .select("*")
       .maybeSingle();
 
-    if (error) {
-      console.warn("[payment] Supabase insert warning (falling back to memory):", error.message);
-      inMemoryPaymentRequests.set(generatedId, newRequest);
-    } else if (data) {
-      inMemoryPaymentRequests.set(data.id, {
-        id: data.id,
-        userId: data.user_id,
-        userEmail: data.user_email,
-        userName: data.user_name,
-        username: data.username,
-        auramindId: data.auramind_id,
-        tier: data.tier,
-        billingCycle: data.billing_cycle,
-        amount: data.amount,
-        currency: data.currency,
-        transactionId: data.transaction_id,
-        status: data.status,
-        notes: data.notes,
-        reviewedBy: data.reviewed_by,
-        reviewedAt: data.reviewed_at,
-        createdAt: data.created_at,
-        updatedAt: data.updated_at,
-      });
+    if (!error && data) {
+      const mapped = rowToPaymentRequest(data);
+      inMemoryPaymentRequests.set(mapped.id, mapped);
+      savedToPrimaryTable = true;
       return {
         ok: true,
-        request: inMemoryPaymentRequests.get(data.id)!,
+        request: mapped,
         message: "Payment submitted successfully! Admin will verify and activate your plan within 6 hours.",
       };
     }
   } catch (err) {
-    console.warn("[payment] Database exception (using memory store):", err);
-    inMemoryPaymentRequests.set(generatedId, newRequest);
+    console.warn("[payment] Primary table insert notice, using durable Supabase fallback:", err);
+  }
+
+  if (!savedToPrimaryTable) {
+    await kvUpsert(KV_CATEGORIES.PAYMENT, generatedId, params.userId, newRequest);
   }
 
   return {
@@ -200,110 +210,80 @@ export async function submitPaymentRequest(params: {
 }
 
 /**
- * Retrieves payment requests for a specific user.
+ * Retrieves payment requests for a specific user across primary table, KV fallback, and memory.
  */
 export async function getUserPaymentRequests(userId: string): Promise<PaymentRequest[]> {
   const admin = getAdminClient();
-  const results: PaymentRequest[] = [];
+  const tableRows: PaymentRequest[] = [];
 
   try {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("payment_requests")
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
-    if (data && data.length > 0) {
-      for (const row of data) {
-        results.push({
-          id: row.id,
-          userId: row.user_id,
-          userEmail: row.user_email,
-          userName: row.user_name,
-          username: row.username,
-          auramindId: row.auramind_id,
-          tier: row.tier,
-          billingCycle: row.billing_cycle,
-          amount: row.amount,
-          currency: row.currency,
-          transactionId: row.transaction_id,
-          status: row.status,
-          notes: row.notes,
-          reviewedBy: row.reviewed_by,
-          reviewedAt: row.reviewed_at,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        });
-      }
+    if (!error && Array.isArray(data)) {
+      for (const row of data) tableRows.push(rowToPaymentRequest(row));
     }
   } catch (err) {
     console.warn("[payment] Error reading user requests from DB:", err);
   }
 
-  // Merge in-memory records
-  for (const item of Array.from(inMemoryPaymentRequests.values())) {
-    if (item.userId === userId && !results.some((r) => r.id === item.id)) {
-      results.push(item);
-    }
-  }
+  const kvRows = await kvList<PaymentRequest>(KV_CATEGORIES.PAYMENT, { source: userId });
+  const memRows = Array.from(inMemoryPaymentRequests.values()).filter((item) => item.userId === userId);
 
-  results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  return results;
+  return mergePaymentRequests([tableRows, kvRows, memRows]);
 }
 
 /**
- * Retrieves all payment requests (for Admin view).
+ * Retrieves all payment requests for Admin console across primary table, KV fallback, and memory.
  */
 export async function getAllPaymentRequests(filterStatus?: string): Promise<PaymentRequest[]> {
   const admin = getAdminClient();
-  const results: PaymentRequest[] = [];
+  const tableRows: PaymentRequest[] = [];
 
   try {
-    let query = admin.from("payment_requests").select("*").order("created_at", { ascending: false }).limit(150);
+    const { data, error } = await admin
+      .from("payment_requests")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
 
-    if (filterStatus && filterStatus !== "all") {
-      query = query.eq("status", filterStatus);
-    }
-
-    const { data } = await query;
-    if (data && data.length > 0) {
-      for (const row of data) {
-        results.push({
-          id: row.id,
-          userId: row.user_id,
-          userEmail: row.user_email,
-          userName: row.user_name,
-          username: row.username,
-          auramindId: row.auramind_id,
-          tier: row.tier,
-          billingCycle: row.billing_cycle,
-          amount: row.amount,
-          currency: row.currency,
-          transactionId: row.transaction_id,
-          status: row.status,
-          notes: row.notes,
-          reviewedBy: row.reviewed_by,
-          reviewedAt: row.reviewed_at,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        });
-      }
+    if (!error && Array.isArray(data)) {
+      for (const row of data) tableRows.push(rowToPaymentRequest(row));
     }
   } catch (err) {
     console.warn("[payment] Error reading all requests from DB:", err);
   }
 
-  // Merge in-memory items
-  for (const item of Array.from(inMemoryPaymentRequests.values())) {
-    if (!filterStatus || filterStatus === "all" || item.status === filterStatus) {
-      if (!results.some((r) => r.id === item.id)) {
-        results.push(item);
-      }
-    }
-  }
+  const kvRows = await kvList<PaymentRequest>(KV_CATEGORIES.PAYMENT, { limit: 300 });
+  const memRows = Array.from(inMemoryPaymentRequests.values());
+  const allMerged = mergePaymentRequests([tableRows, kvRows, memRows]);
 
-  results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  return results;
+  if (filterStatus && filterStatus !== "all") {
+    return allMerged.filter((item) => item.status === filterStatus);
+  }
+  return allMerged;
+}
+
+async function findPaymentRequestById(requestId: string): Promise<PaymentRequest | null> {
+  const mem = inMemoryPaymentRequests.get(requestId);
+  if (mem) return mem;
+
+  const admin = getAdminClient();
+  try {
+    const { data, error } = await admin
+      .from("payment_requests")
+      .select("*")
+      .eq("id", requestId)
+      .maybeSingle();
+
+    if (!error && data) return rowToPaymentRequest(data);
+  } catch {}
+
+  const kvItem = await kvGet<PaymentRequest>(KV_CATEGORIES.PAYMENT, requestId);
+  return kvItem;
 }
 
 /**
@@ -316,45 +296,12 @@ export async function approvePaymentRequest(
   const admin = getAdminClient();
   const nowIso = new Date().toISOString();
 
-  // Find the request
-  let req = inMemoryPaymentRequests.get(requestId);
-  if (!req) {
-    try {
-      const { data } = await admin
-        .from("payment_requests")
-        .select("*")
-        .eq("id", requestId)
-        .maybeSingle();
-
-      if (data) {
-        req = {
-          id: data.id,
-          userId: data.user_id,
-          userEmail: data.user_email,
-          userName: data.user_name,
-          username: data.username,
-          auramindId: data.auramind_id,
-          tier: data.tier,
-          billingCycle: data.billing_cycle,
-          amount: data.amount,
-          currency: data.currency,
-          transactionId: data.transaction_id,
-          status: data.status,
-          notes: data.notes,
-          reviewedBy: data.reviewed_by,
-          reviewedAt: data.reviewed_at,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        };
-      }
-    } catch (err) {
-      console.warn("[payment] Error fetching request for approval:", err);
-    }
-  }
-
-  if (!req) {
+  const existing = await findPaymentRequestById(requestId);
+  if (!existing) {
     throw new Error(`Payment request ${requestId} not found.`);
   }
+
+  const req: PaymentRequest = { ...existing };
 
   // 1. Activate the subscription for the user
   const isBeta = req.tier === "beta" || req.tier === "platinum_beta";
@@ -364,7 +311,7 @@ export async function approvePaymentRequest(
     await updateUserSubscription(req.userId, req.tier, req.billingCycle);
   }
 
-  // 2. Mark payment request as approved in database & memory
+  // 2. Mark payment request as approved in memory, primary table, and KV fallback
   req.status = "approved";
   req.reviewedBy = adminIdentifier;
   req.reviewedAt = nowIso;
@@ -381,9 +328,9 @@ export async function approvePaymentRequest(
         updated_at: nowIso,
       })
       .eq("id", requestId);
-  } catch (err) {
-    console.warn("[payment] Error updating payment status in DB:", err);
-  }
+  } catch {}
+
+  await kvUpsert(KV_CATEGORIES.PAYMENT, req.id, req.userId, req);
 
   const successMessage = isBeta
     ? `Platinum Beta activated! User ${req.userEmail} has 20 days of complete Platinum access (up to 3 goals, 15 friends, 20 AI calls capped at 90s, WhatsApp check-ins, and Google Calendar).`
@@ -407,50 +354,19 @@ export async function rejectPaymentRequest(
   const admin = getAdminClient();
   const nowIso = new Date().toISOString();
 
-  let req = inMemoryPaymentRequests.get(requestId);
-  if (!req) {
-    try {
-      const { data } = await admin
-        .from("payment_requests")
-        .select("*")
-        .eq("id", requestId)
-        .maybeSingle();
-
-      if (data) {
-        req = {
-          id: data.id,
-          userId: data.user_id,
-          userEmail: data.user_email,
-          userName: data.user_name,
-          username: data.username,
-          auramindId: data.auramind_id,
-          tier: data.tier,
-          billingCycle: data.billing_cycle,
-          amount: data.amount,
-          currency: data.currency,
-          transactionId: data.transaction_id,
-          status: data.status,
-          notes: data.notes,
-          reviewedBy: data.reviewed_by,
-          reviewedAt: data.reviewed_at,
-          createdAt: data.created_at,
-          updatedAt: data.updated_at,
-        };
-      }
-    } catch (err) {
-      console.warn("[payment] Error fetching request for rejection:", err);
-    }
-  }
-
-  if (!req) {
+  const existing = await findPaymentRequestById(requestId);
+  if (!existing) {
     throw new Error(`Payment request ${requestId} not found.`);
   }
 
-  req.status = "rejected";
-  req.notes = notes || req.notes || "Invalid transaction ID or payment not received.";
-  req.reviewedBy = adminIdentifier;
-  req.reviewedAt = nowIso;
-  req.updatedAt = nowIso;
+  const req: PaymentRequest = {
+    ...existing,
+    status: "rejected",
+    notes: notes || existing.notes || "Invalid transaction ID or payment not received.",
+    reviewedBy: adminIdentifier,
+    reviewedAt: nowIso,
+    updatedAt: nowIso,
+  };
   inMemoryPaymentRequests.set(req.id, req);
 
   try {
@@ -464,13 +380,13 @@ export async function rejectPaymentRequest(
         updated_at: nowIso,
       })
       .eq("id", requestId);
-  } catch (err) {
-    console.warn("[payment] Error updating payment status in DB:", err);
-  }
+  } catch {}
+
+  await kvUpsert(KV_CATEGORIES.PAYMENT, req.id, req.userId, req);
 
   return {
     ok: true,
     request: req,
-    message: `Payment request marked as rejected.`,
+    message: "Payment request marked as rejected.",
   };
 }
