@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { Badge, Button, Card, IconMessage, IconPhone } from "@/components/ui";
 
 interface CommPreferencesState {
   phoneNumber: string;
@@ -113,8 +114,8 @@ export default function AccountabilityChannelsCard() {
 
       setFeedback({ type: "success", text: "WhatsApp & Bolna.ai calling preferences saved." });
       await loadPreferences();
-    } catch (err: any) {
-      setFeedback({ type: "error", text: err.message || "Error saving communication preferences." });
+    } catch (error: unknown) {
+      setFeedback({ type: "error", text: error instanceof Error ? error.message : "Error saving communication preferences." });
     } finally {
       setSaving(false);
     }
@@ -137,8 +138,8 @@ export default function AccountabilityChannelsCard() {
 
       setFeedback({ type: "success", text: json.message || "WhatsApp check-in dispatched via Meta Cloud API." });
       await loadPreferences();
-    } catch (err: any) {
-      setFeedback({ type: "error", text: err.message || "Failed to trigger WhatsApp check-in." });
+    } catch (error: unknown) {
+      setFeedback({ type: "error", text: error instanceof Error ? error.message : "Failed to trigger WhatsApp check-in." });
     } finally {
       setSendingWa(false);
     }
@@ -162,8 +163,8 @@ export default function AccountabilityChannelsCard() {
 
       setFeedback({ type: "success", text: json.message || "Bolna.ai accountability call initiated." });
       await loadPreferences();
-    } catch (err: any) {
-      setFeedback({ type: "error", text: err.message || "Failed to trigger AI voice call." });
+    } catch (error: unknown) {
+      setFeedback({ type: "error", text: error instanceof Error ? error.message : "Failed to trigger AI voice call." });
     } finally {
       setTriggeringCall(false);
     }
@@ -174,40 +175,35 @@ export default function AccountabilityChannelsCard() {
   const callElig = data?.callEligibility;
 
   return (
-    <div id="accountability" className="card" style={{ marginBottom: "24px", padding: "28px" }}>
-      <div className="flex-between" style={{ marginBottom: "8px", alignItems: "flex-start", gap: "12px", flexWrap: "wrap" }}>
+    <Card id="accountability" variant="panel" padding="28px" style={{ marginBottom: "24px" }}>
+      <div className="flex-between" style={{ marginBottom: "10px", alignItems: "flex-start", flexWrap: "wrap", gap: "12px" }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "1.25rem" }}>📞</span>
-            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--text-primary)" }}>
-              Meta WhatsApp Check-ins &amp; Bolna.ai Voice Calling
+            <IconPhone size={18} />
+            <h2 style={{ fontSize: "1.25rem", margin: 0 }}>
+              Meta WhatsApp Check-ins &amp; Bolna.ai Calling
             </h2>
           </div>
           <p className="text-xs text-secondary" style={{ marginTop: "6px", marginBottom: 0, maxWidth: "600px" }}>
-            Connect your phone number and opt in to receive automated WhatsApp check-ins via Meta Cloud API and conversational accountability calls via Bolna.ai. Quiet hours (22:00–08:00) are enforced automatically.
+            Connect your phone number and opt in to automated Meta Cloud WhatsApp reminders and Bolna.ai Hindi/English calling. Quiet hours (22:00&ndash;08:00) are enforced automatically.
           </p>
         </div>
 
         {!loading && sub && (
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <span className={`badge ${sub.whatsAppEnabled ? "badge-yellow" : "badge-gray"}`} style={{ fontSize: "0.75rem" }}>
-              {sub.planName}
-            </span>
-            <span className={`badge ${providers?.whatsappConfigured ? "badge-yellow" : "badge-gray"}`} style={{ fontSize: "0.75rem" }}>
+            <Badge variant={sub.whatsAppEnabled ? "accent" : "glass"}>{sub.planName}</Badge>
+            <Badge variant={providers?.whatsappConfigured ? "success" : "glass"}>
               Meta WA: {providers?.whatsappConfigured ? "Ready" : "Env Pending"}
-            </span>
-            <span className={`badge ${providers?.bolnaConfigured ? "badge-yellow" : "badge-gray"}`} style={{ fontSize: "0.75rem" }}>
+            </Badge>
+            <Badge variant={providers?.bolnaConfigured ? "success" : "glass"}>
               Bolna.ai: {providers?.bolnaConfigured ? "Ready" : "Env Pending"}
-            </span>
+            </Badge>
           </div>
         )}
       </div>
 
       {feedback && (
-        <div
-          className={`alert ${feedback.type === "success" ? "alert-success" : "alert-error"}`}
-          style={{ margin: "16px 0", fontSize: "0.85rem" }}
-        >
+        <div className={`alert ${feedback.type === "success" ? "alert-success" : "alert-error"}`} style={{ margin: "16px 0" }}>
           {feedback.text}
         </div>
       )}
@@ -217,59 +213,43 @@ export default function AccountabilityChannelsCard() {
           <span className="text-xs text-muted">Loading accountability channel preferences...</span>
         </div>
       ) : (
-        <form onSubmit={handleSave} style={{ marginTop: "18px" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: "16px",
-              marginBottom: "18px",
-            }}
-          >
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="acc-phone" style={{ fontSize: "0.8rem" }}>
-                WhatsApp &amp; Calling Phone Number
-              </label>
+        <form onSubmit={handleSave} style={{ marginTop: "20px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginBottom: "18px" }}>
+            <div>
+              <label className="form-label" htmlFor="acc-phone">WhatsApp &amp; Calling Phone</label>
               <input
                 id="acc-phone"
                 type="tel"
                 placeholder="+91 98765 43210"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="form-input"
-                style={{ height: "40px", borderRadius: "8px" }}
+                className="am-input"
               />
               <span className="text-xs text-muted" style={{ display: "block", marginTop: "4px" }}>
                 10-digit Indian numbers default to +91.
               </span>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="acc-lang" style={{ fontSize: "0.8rem" }}>
-                Preferred AI Language
-              </label>
+            <div>
+              <label className="form-label" htmlFor="acc-lang">Preferred AI Language</label>
               <select
                 id="acc-lang"
                 value={preferredLanguage}
                 onChange={(e) => setPreferredLanguage(e.target.value === "en" ? "en" : "hi")}
-                className="form-input"
-                style={{ height: "40px", borderRadius: "8px" }}
+                className="am-select"
               >
-                <option value="hi">Hindi / Hinglish (हिंदी)</option>
+                <option value="hi">Hindi / Hinglish</option>
                 <option value="en">English</option>
               </select>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label" htmlFor="acc-tz" style={{ fontSize: "0.8rem" }}>
-                Your Timezone (Quiet Hours 22:00–08:00)
-              </label>
+            <div>
+              <label className="form-label" htmlFor="acc-tz">Timezone (Quiet 22:00&ndash;08:00)</label>
               <select
                 id="acc-tz"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="form-input"
-                style={{ height: "40px", borderRadius: "8px" }}
+                className="am-select"
               >
                 <option value="Asia/Kolkata">India (Asia/Kolkata, IST)</option>
                 <option value="Asia/Dubai">UAE (Asia/Dubai)</option>
@@ -281,113 +261,83 @@ export default function AccountabilityChannelsCard() {
             </div>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "16px",
-              marginBottom: "18px",
-            }}
-          >
-            {/* Meta WhatsApp Opt-in Box */}
-            <div
-              style={{
-                padding: "16px",
-                backgroundColor: "var(--bg-elevated)",
-                border: "1px solid var(--border-default)",
-                borderRadius: "10px",
-              }}
-            >
-              <div className="flex-between" style={{ gap: "10px", marginBottom: "8px" }}>
-                <strong style={{ fontSize: "0.92rem", color: "var(--text-primary)" }}>
-                  💬 Meta WhatsApp Check-ins
+          <div className="grid-2" style={{ marginBottom: "20px" }}>
+            <div className="am-card-glass" style={{ padding: "18px" }}>
+              <div className="flex-between" style={{ marginBottom: "8px" }}>
+                <strong style={{ fontSize: "0.94rem", color: "var(--text-display)", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                  <IconMessage size={16} />
+                  <span>Meta WhatsApp Check-ins</span>
                 </strong>
-                <button
-                  type="button"
+                <Button
+                  variant={whatsappOptIn ? "accent" : "glass"}
+                  size="sm"
                   onClick={() => setWhatsappOptIn((v) => !v)}
-                  className={`btn btn-sm ${whatsappOptIn ? "btn-primary" : "btn-secondary"}`}
-                  style={{ fontSize: "0.75rem", padding: "4px 12px" }}
                 >
                   {whatsappOptIn ? "Opted In" : "Opted Out"}
-                </button>
+                </Button>
               </div>
-              <p className="text-xs text-secondary" style={{ margin: "0 0 10px", lineHeight: 1.5 }}>
+              <p className="text-xs text-secondary" style={{ margin: "0 0 12px" }}>
                 {sub?.whatsAppEnabled
                   ? providers?.whatsappWindowOpen
-                    ? "24-hour Meta session window is OPEN for interactive check-in messages."
-                    : "Note: Send 'Hi' once to your Meta WhatsApp Business number (or configure an approved template) to open the 24h check-in window."
+                    ? "24-hour Meta session window is OPEN for check-ins."
+                    : "Send 'Hi' to your Meta Business number (or add an approved template) to open the 24h window."
                   : "Requires Platinum Beta, Platinum, or Diamond plan."}
               </p>
 
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="wa-template" style={{ fontSize: "0.75rem" }}>
-                  Optional Meta Template Name (outside 24h window)
+              <div>
+                <label className="form-label" htmlFor="wa-template" style={{ fontSize: "0.78rem" }}>
+                  Optional Meta Template Name
                 </label>
                 <input
                   id="wa-template"
                   type="text"
-                  placeholder="e.g. hello_world or auramind_checkin"
+                  placeholder="e.g. hello_world"
                   value={whatsappTemplateName}
                   onChange={(e) => setWhatsappTemplateName(e.target.value)}
-                  className="form-input"
-                  style={{ height: "36px", borderRadius: "6px", fontSize: "0.82rem" }}
+                  className="am-input"
                 />
               </div>
             </div>
 
-            {/* Bolna.ai Calling Opt-in Box */}
-            <div
-              style={{
-                padding: "16px",
-                backgroundColor: "var(--bg-elevated)",
-                border: "1px solid var(--border-default)",
-                borderRadius: "10px",
-              }}
-            >
-              <div className="flex-between" style={{ gap: "10px", marginBottom: "8px" }}>
-                <strong style={{ fontSize: "0.92rem", color: "var(--text-primary)" }}>
-                  📞 Bolna.ai Voice Calls
+            <div className="am-card-glass" style={{ padding: "18px" }}>
+              <div className="flex-between" style={{ marginBottom: "8px" }}>
+                <strong style={{ fontSize: "0.94rem", color: "var(--text-display)", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                  <IconPhone size={16} />
+                  <span>Bolna.ai Voice Calls</span>
                 </strong>
-                <button
-                  type="button"
+                <Button
+                  variant={callingOptIn ? "accent" : "glass"}
+                  size="sm"
                   onClick={() => setCallingOptIn((v) => !v)}
-                  className={`btn btn-sm ${callingOptIn ? "btn-primary" : "btn-secondary"}`}
-                  style={{ fontSize: "0.75rem", padding: "4px 12px" }}
                 >
                   {callingOptIn ? "Opted In" : "Opted Out"}
-                </button>
+                </Button>
               </div>
-              <p className="text-xs text-secondary" style={{ margin: "0 0 10px", lineHeight: 1.5 }}>
+              <p className="text-xs text-secondary" style={{ margin: "0 0 12px" }}>
                 {sub && sub.aiCallsAllowance > 0
-                  ? `Allowance: ${callElig?.callsRemaining ?? sub.aiCallsAllowance} / ${sub.aiCallsAllowance} calls left • Max ${callElig?.maxDurationSeconds || 90}s/call.`
+                  ? `Allowance: ${callElig?.callsRemaining ?? sub.aiCallsAllowance} / ${sub.aiCallsAllowance} left &bull; Max ${callElig?.maxDurationSeconds || 90}s/call.`
                   : "Requires Platinum Beta (20 calls), Platinum (15/mo), or Diamond (25/mo)."}
               </p>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <div className="grid-2" style={{ gap: "10px" }}>
                 <div>
-                  <label className="form-label" htmlFor="call-start" style={{ fontSize: "0.75rem" }}>
-                    Preferred Start
-                  </label>
+                  <label className="form-label" htmlFor="call-start" style={{ fontSize: "0.78rem" }}>Preferred Start</label>
                   <input
                     id="call-start"
                     type="time"
                     value={preferredCallingStart}
                     onChange={(e) => setPreferredCallingStart(e.target.value)}
-                    className="form-input"
-                    style={{ height: "36px", borderRadius: "6px", fontSize: "0.82rem" }}
+                    className="am-input"
                   />
                 </div>
                 <div>
-                  <label className="form-label" htmlFor="call-end" style={{ fontSize: "0.75rem" }}>
-                    Preferred End
-                  </label>
+                  <label className="form-label" htmlFor="call-end" style={{ fontSize: "0.78rem" }}>Preferred End</label>
                   <input
                     id="call-end"
                     type="time"
                     value={preferredCallingEnd}
                     onChange={(e) => setPreferredCallingEnd(e.target.value)}
-                    className="form-input"
-                    style={{ height: "36px", borderRadius: "6px", fontSize: "0.82rem" }}
+                    className="am-input"
                   />
                 </div>
               </div>
@@ -395,32 +345,18 @@ export default function AccountabilityChannelsCard() {
           </div>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-            <button type="submit" disabled={saving} className="btn btn-primary" style={{ borderRadius: "8px", fontWeight: 700 }}>
+            <Button type="submit" variant="primary" disabled={saving}>
               {saving ? "Saving..." : "Save Channel Preferences"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSendWhatsAppNow}
-              disabled={sendingWa || !phoneNumber.trim()}
-              className="btn btn-secondary"
-              style={{ borderRadius: "8px", fontWeight: 700 }}
-            >
-              {sendingWa ? "Sending WhatsApp..." : "💬 Send WhatsApp Check-in Now"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleTriggerBolnaCallNow}
-              disabled={triggeringCall || !phoneNumber.trim()}
-              className="btn btn-secondary"
-              style={{ borderRadius: "8px", fontWeight: 700 }}
-            >
-              {triggeringCall ? "Calling via Bolna..." : "📞 Trigger Bolna AI Call Now"}
-            </button>
+            </Button>
+            <Button variant="glass" onClick={handleSendWhatsAppNow} disabled={sendingWa || !phoneNumber.trim()}>
+              {sendingWa ? "Sending..." : "Send WhatsApp Check-in"}
+            </Button>
+            <Button variant="glass" onClick={handleTriggerBolnaCallNow} disabled={triggeringCall || !phoneNumber.trim()}>
+              {triggeringCall ? "Calling via Bolna..." : "Trigger Bolna AI Call"}
+            </Button>
 
             {!sub?.whatsAppEnabled && (
-              <Link href="/beta" className="text-xs" style={{ color: "var(--accent-primary)", fontWeight: 700 }}>
+              <Link href="/beta" className="text-xs" style={{ color: "var(--accent-primary)", fontWeight: 700, textDecoration: "none" }}>
                 Unlock in ₹99 Platinum Beta &rarr;
               </Link>
             )}
@@ -428,18 +364,9 @@ export default function AccountabilityChannelsCard() {
 
           {((data?.recentCalls && data.recentCalls.length > 0) ||
             (data?.recentWhatsapp && data.recentWhatsapp.length > 0)) && (
-            <div
-              style={{
-                marginTop: "20px",
-                paddingTop: "16px",
-                borderTop: "1px solid var(--border-subtle)",
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                gap: "16px",
-              }}
-            >
+            <div className="grid-2" style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1px solid var(--border-subtle)" }}>
               <div>
-                <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "8px" }}>
+                <div className="text-xs text-muted" style={{ fontWeight: 700, textTransform: "uppercase", marginBottom: "8px" }}>
                   Recent Bolna.ai Calls
                 </div>
                 {data.recentCalls.length === 0 ? (
@@ -447,11 +374,9 @@ export default function AccountabilityChannelsCard() {
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     {data.recentCalls.slice(0, 4).map((c: any) => (
-                      <div key={c.id} className="text-xs" style={{ color: "var(--text-secondary)", display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                      <div key={c.id} className="text-xs flex-between" style={{ color: "var(--text-secondary)" }}>
                         <span>{c.status} ({c.duration_seconds ?? c.durationSeconds ?? 0}s)</span>
-                        <span style={{ color: "var(--text-muted)" }}>
-                          {new Date(c.created_at || c.createdAt).toLocaleString()}
-                        </span>
+                        <span className="text-muted">{new Date(c.created_at || c.createdAt).toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -459,7 +384,7 @@ export default function AccountabilityChannelsCard() {
               </div>
 
               <div>
-                <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", marginBottom: "8px" }}>
+                <div className="text-xs text-muted" style={{ fontWeight: 700, textTransform: "uppercase", marginBottom: "8px" }}>
                   Recent Meta WhatsApp Check-ins
                 </div>
                 {data.recentWhatsapp.length === 0 ? (
@@ -467,11 +392,9 @@ export default function AccountabilityChannelsCard() {
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                     {data.recentWhatsapp.slice(0, 4).map((w: any) => (
-                      <div key={w.id} className="text-xs" style={{ color: "var(--text-secondary)", display: "flex", justifyContent: "space-between", gap: "8px" }}>
+                      <div key={w.id} className="text-xs flex-between" style={{ color: "var(--text-secondary)" }}>
                         <span>{w.delivery_status || w.status} ({w.message_type || w.messageType})</span>
-                        <span style={{ color: "var(--text-muted)" }}>
-                          {new Date(w.created_at || w.createdAt).toLocaleString()}
-                        </span>
+                        <span className="text-muted">{new Date(w.created_at || w.createdAt).toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -481,6 +404,6 @@ export default function AccountabilityChannelsCard() {
           )}
         </form>
       )}
-    </div>
+    </Card>
   );
 }
