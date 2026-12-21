@@ -463,12 +463,9 @@ export default function AdminPage() {
           💳 UPI Payments &amp; Plan Activations
           {pendingPaymentsCount > 0 && (
             <span
+              className="am-badge am-badge-error"
               style={{
                 marginLeft: "8px",
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                backgroundColor: "#EF4444",
-                color: "#FFFFFF",
                 fontSize: "0.75rem",
                 fontWeight: 800,
               }}
@@ -494,12 +491,9 @@ export default function AdminPage() {
           💬 Beta Feedback Triage ({feedbackList.length})
           {openFeedbackCount > 0 && (
             <span
+              className={criticalFeedbackCount > 0 ? "am-badge am-badge-error" : "am-badge am-badge-warning"}
               style={{
                 marginLeft: "8px",
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                backgroundColor: criticalFeedbackCount > 0 ? "#EF4444" : "#F59E0B",
-                color: criticalFeedbackCount > 0 ? "#FFFFFF" : "#000000",
                 fontSize: "0.75rem",
                 fontWeight: 800,
               }}
@@ -520,17 +514,15 @@ export default function AdminPage() {
           💰 Spending &amp; Budget Controls
           {spendingData && spendingData.spending && (
             <span
+              className={
+                spendingData.spending.thresholdState === "hard_stop_100"
+                  ? "am-badge am-badge-error"
+                  : spendingData.spending.thresholdState === "calling_suspended_90"
+                  ? "am-badge am-badge-warning"
+                  : "am-badge am-badge-success"
+              }
               style={{
                 marginLeft: "8px",
-                padding: "2px 8px",
-                borderRadius: "9999px",
-                backgroundColor:
-                  spendingData.spending.thresholdState === "hard_stop_100"
-                    ? "#EF4444"
-                    : spendingData.spending.thresholdState === "calling_suspended_90"
-                    ? "#F59E0B"
-                    : "#10B981",
-                color: "#FFFFFF",
                 fontSize: "0.75rem",
                 fontWeight: 800,
               }}
@@ -566,7 +558,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Pending Verifications
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: pendingPaymentsCount > 0 ? "#EF4444" : "var(--accent-primary)", marginTop: "4px" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: pendingPaymentsCount > 0 ? "var(--error)" : "var(--accent-primary)", marginTop: "4px" }}>
                 {pendingPaymentsCount}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "2px" }}>
@@ -578,7 +570,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Activated Plans
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#10B981", marginTop: "4px" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "var(--success)", marginTop: "4px" }}>
                 {approvedPaymentsCount}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "2px" }}>
@@ -602,7 +594,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Verification Protocol
               </div>
-              <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "#FFFFFF", marginTop: "8px" }}>
+              <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--text-display)", marginTop: "8px" }}>
                 UPI Bank Reconciliation
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "4px" }}>
@@ -623,19 +615,16 @@ export default function AdminPage() {
               gap: "12px",
             }}
           >
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", flex: 1, minWidth: "260px" }}>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center", flex: 1, minWidth: "240px" }}>
               <input
                 type="text"
                 placeholder="Search by UTR number, email, name, or AM-ID..."
                 value={paymentSearch}
                 onChange={(e) => setPaymentSearch(e.target.value)}
+                className="am-input"
                 style={{
                   width: "100%",
                   padding: "8px 14px",
-                  borderRadius: "8px",
-                  backgroundColor: "var(--bg-surface)",
-                  border: "1px solid var(--border-default)",
-                  color: "#FFFFFF",
                   fontSize: "0.85rem",
                 }}
               />
@@ -646,12 +635,9 @@ export default function AdminPage() {
               <select
                 value={paymentStatusFilter}
                 onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                className="am-select"
                 style={{
                   padding: "6px 12px",
-                  borderRadius: "8px",
-                  backgroundColor: "var(--bg-surface)",
-                  border: "1px solid var(--border-default)",
-                  color: "#FFFFFF",
                   fontSize: "0.82rem",
                 }}
               >
@@ -695,12 +681,11 @@ export default function AdminPage() {
                 return (
                   <div
                     key={p.id}
-                    className="card"
+                    className="am-card"
                     style={{
                       padding: "20px 24px",
-                      backgroundColor: isPending ? "#181818" : "var(--bg-card)",
-                      border: isPending ? "1px solid rgba(255, 214, 0, 0.4)" : "1px solid var(--border-default)",
-                      borderRadius: "14px",
+                      backgroundColor: isPending ? "var(--bg-elevated)" : "var(--bg-card)",
+                      border: isPending ? "1px solid var(--border-accent)" : "1px solid var(--border-subtle)",
                     }}
                   >
                     <div
@@ -715,14 +700,14 @@ export default function AdminPage() {
                     >
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "4px" }}>
-                          <span style={{ fontWeight: 800, fontSize: "1.1rem", color: "#FFFFFF" }}>
+                          <span style={{ fontWeight: 800, fontSize: "1.1rem", color: "var(--text-display)" }}>
                             {p.userName || p.userEmail.split("@")[0]}
                           </span>
-                          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                             {p.userEmail}
                           </span>
                           {p.auramindId && (
-                            <span className="badge badge-neutral" style={{ fontSize: "0.7rem", padding: "1px 6px" }}>
+                            <span className="am-badge am-badge-glass" style={{ fontSize: "0.7rem", padding: "1px 6px" }}>
                               {p.auramindId}
                             </span>
                           )}
@@ -733,44 +718,30 @@ export default function AdminPage() {
                       </div>
 
                       {/* BADGES */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                         <span
+                          className={
+                            p.tier === "beta" || p.tier === "platinum_beta"
+                              ? "am-badge am-badge-success"
+                              : p.tier === "diamond" || p.tier === "platinum"
+                              ? "am-badge am-badge-glass"
+                              : "am-badge am-badge-accent"
+                          }
                           style={{
                             fontSize: "0.78rem",
                             fontWeight: 800,
-                            padding: "4px 10px",
-                            borderRadius: "6px",
-                            backgroundColor:
-                              p.tier === "beta" || p.tier === "platinum_beta"
-                                ? "rgba(16, 185, 129, 0.15)"
-                                : p.tier === "diamond"
-                                ? "rgba(168, 85, 247, 0.15)"
-                                : p.tier === "platinum"
-                                ? "rgba(59, 130, 246, 0.15)"
-                                : "rgba(255, 214, 0, 0.15)",
-                            color:
-                              p.tier === "beta" || p.tier === "platinum_beta"
-                                ? "#34D399"
-                                : p.tier === "diamond"
-                                ? "#C084FC"
-                                : p.tier === "platinum"
-                                ? "#60A5FA"
-                                : "var(--accent-primary)",
-                            border: "1px solid currentColor",
                           }}
                         >
                           {p.tier === "beta" || p.tier === "platinum_beta" ? "PLATINUM BETA (20 DAYS)" : `${p.tier.toUpperCase()} PLAN`} &bull; ₹{p.amount}
                         </span>
 
                         <span
+                          className={
+                            isPending ? "am-badge am-badge-accent" : isApproved ? "am-badge am-badge-success" : "am-badge am-badge-error"
+                          }
                           style={{
                             fontSize: "0.75rem",
                             fontWeight: 800,
-                            padding: "4px 10px",
-                            borderRadius: "6px",
-                            backgroundColor: isPending ? "rgba(255, 214, 0, 0.15)" : isApproved ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
-                            color: isPending ? "var(--accent-primary)" : isApproved ? "#10B981" : "#EF4444",
-                            border: `1px solid ${isPending ? "rgba(255, 214, 0, 0.3)" : isApproved ? "rgba(16, 185, 129, 0.3)" : "rgba(239, 68, 68, 0.3)"}`,
                           }}
                         >
                           {isPending ? "⏳ PENDING VERIFICATION" : isApproved ? "✓ PLAN ACTIVE" : "✕ REJECTED"}
@@ -781,9 +752,9 @@ export default function AdminPage() {
                     {/* TRANSACTION ID & TIMESTAMPS */}
                     <div
                       style={{
-                        backgroundColor: "#111111",
+                        backgroundColor: "var(--bg-secondary)",
                         padding: "14px 18px",
-                        borderRadius: "10px",
+                        borderRadius: "var(--radius-sm)",
                         border: "1px solid var(--border-subtle)",
                         display: "flex",
                         alignItems: "center",
@@ -798,7 +769,7 @@ export default function AdminPage() {
                           Submitted UPI UTR / Transaction ID
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
-                          <span style={{ fontSize: "1.1rem", fontWeight: 900, color: "#FFFFFF", fontFamily: "monospace", letterSpacing: "0.05em" }}>
+                          <span style={{ fontSize: "1.1rem", fontWeight: 900, color: "var(--text-display)", fontFamily: "var(--font-mono)", letterSpacing: "0.05em" }}>
                             {p.transactionId}
                           </span>
                           <button
@@ -808,8 +779,8 @@ export default function AdminPage() {
                               setCopiedTxId(p.transactionId);
                               setTimeout(() => setCopiedTxId(null), 2000);
                             }}
-                            className="btn btn-secondary btn-sm"
-                            style={{ padding: "2px 8px", fontSize: "0.72rem" }}
+                            className="am-btn am-btn-glass am-btn-sm"
+                            style={{ padding: "2px 10px", fontSize: "0.72rem", minHeight: "30px" }}
                           >
                             {copiedTxId === p.transactionId ? "Copied ✓" : "Copy UTR"}
                           </button>
@@ -821,12 +792,12 @@ export default function AdminPage() {
                           Submitted: {new Date(p.createdAt).toLocaleDateString()} {new Date(p.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </div>
                         {isPending && (
-                          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: remMs <= 0 ? "#EF4444" : remHours < 2 ? "#F59E0B" : "var(--accent-primary)", marginTop: "2px" }}>
+                          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: remMs <= 0 ? "var(--error)" : remHours < 2 ? "var(--warning)" : "var(--accent-primary)", marginTop: "2px" }}>
                             {remMs <= 0 ? "⚠ 6h SLA Exceeded" : `⏳ ${remHours}h ${remMins}m remaining in 6h SLA`}
                           </div>
                         )}
                         {isApproved && (
-                          <div style={{ fontSize: "0.75rem", color: "#10B981", marginTop: "2px" }}>
+                          <div style={{ fontSize: "0.75rem", color: "var(--success)", marginTop: "2px" }}>
                             Approved by {p.reviewedBy || "Admin"}
                           </div>
                         )}
@@ -841,20 +812,13 @@ export default function AdminPage() {
 
                     {/* ACTION BUTTONS */}
                     {isPending && (
-                      <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+                      <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", flexWrap: "wrap" }}>
                         <button
                           type="button"
                           onClick={() => handleApprovePayment(p.id)}
                           disabled={processingPaymentId === p.id}
-                          className="btn btn-primary"
-                          style={{
-                            backgroundColor: "#10B981",
-                            borderColor: "#10B981",
-                            color: "#000000",
-                            fontWeight: 800,
-                            padding: "8px 18px",
-                            fontSize: "0.85rem",
-                          }}
+                          className="am-btn am-btn-accent am-btn-sm"
+                          style={{ fontWeight: 800 }}
                         >
                           {processingPaymentId === p.id
                             ? "Activating Plan..."
@@ -864,13 +828,7 @@ export default function AdminPage() {
                           type="button"
                           onClick={() => handleRejectPayment(p.id)}
                           disabled={processingPaymentId === p.id}
-                          className="btn btn-secondary"
-                          style={{
-                            color: "#EF4444",
-                            borderColor: "rgba(239, 68, 68, 0.4)",
-                            padding: "8px 14px",
-                            fontSize: "0.85rem",
-                          }}
+                          className="am-btn am-btn-danger am-btn-sm"
                         >
                           ✕ Reject
                         </button>
@@ -1312,7 +1270,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Critical Issues
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: criticalFeedbackCount > 0 ? "#EF4444" : "#FFFFFF", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: criticalFeedbackCount > 0 ? "var(--error)" : "var(--text-display)", margin: "4px 0" }}>
                 {criticalFeedbackCount}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
@@ -1324,14 +1282,14 @@ export default function AdminPage() {
               className="card"
               style={{
                 padding: "18px 20px",
-                backgroundColor: highFeedbackCount > 0 ? "rgba(249, 115, 22, 0.08)" : "var(--bg-card)",
-                border: highFeedbackCount > 0 ? "1px solid rgba(249, 115, 22, 0.3)" : "1px solid var(--border-default)",
+                backgroundColor: highFeedbackCount > 0 ? "var(--warning-bg)" : "var(--bg-card)",
+                border: highFeedbackCount > 0 ? "1px solid var(--warning-border)" : "1px solid var(--border-subtle)",
               }}
             >
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 High Priority
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: highFeedbackCount > 0 ? "#F97316" : "#FFFFFF", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: highFeedbackCount > 0 ? "var(--warning)" : "var(--text-display)", margin: "4px 0" }}>
                 {highFeedbackCount}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
@@ -1355,7 +1313,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Resolved Items
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#10B981", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "var(--success)", margin: "4px 0" }}>
                 {feedbackList.filter((f) => f.status === "resolved").length}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
@@ -1400,11 +1358,8 @@ export default function AdminPage() {
               <select
                 value={feedbackStatusFilter}
                 onChange={(e) => setFeedbackStatusFilter(e.target.value)}
+                className="am-select"
                 style={{
-                  backgroundColor: "#181818",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "8px",
-                  color: "#FFFFFF",
                   padding: "6px 12px",
                   fontSize: "0.82rem",
                 }}
@@ -1438,17 +1393,20 @@ export default function AdminPage() {
                 const isInReview = f.status === "in_review";
                 const isResolved = f.status === "resolved";
 
-                const priorityColor = isCritical ? "#EF4444" : isHigh ? "#F97316" : f.priority === "medium" ? "#EAB308" : "#10B981";
+                const priorityBadgeClass = isCritical
+                  ? "am-badge am-badge-error"
+                  : isHigh || f.priority === "medium"
+                  ? "am-badge am-badge-warning"
+                  : "am-badge am-badge-success";
 
                 return (
                   <div
                     key={f.id}
-                    className="card"
+                    className="am-card"
                     style={{
                       padding: "20px 24px",
-                      backgroundColor: isCritical ? "rgba(239, 68, 68, 0.05)" : "var(--bg-card)",
-                      border: isCritical ? "1px solid rgba(239, 68, 68, 0.4)" : "1px solid var(--border-default)",
-                      borderRadius: "14px",
+                      backgroundColor: isCritical ? "var(--error-bg)" : "var(--bg-card)",
+                      border: isCritical ? "1px solid var(--error-border)" : "1px solid var(--border-subtle)",
                     }}
                   >
                     <div
@@ -1463,10 +1421,10 @@ export default function AdminPage() {
                     >
                       <div>
                         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginBottom: "4px" }}>
-                          <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "#FFFFFF" }}>
+                          <span style={{ fontWeight: 800, fontSize: "1.05rem", color: "var(--text-display)" }}>
                             {f.userName || f.userEmail.split("@")[0]}
                           </span>
-                          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                             {f.userEmail}
                           </span>
                           {f.satisfactionRating && (
@@ -1483,14 +1441,10 @@ export default function AdminPage() {
                       {/* BADGES */}
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                         <span
+                          className={priorityBadgeClass}
                           style={{
                             fontSize: "0.72rem",
                             fontWeight: 800,
-                            padding: "3px 8px",
-                            borderRadius: "6px",
-                            backgroundColor: `${priorityColor}22`,
-                            color: priorityColor,
-                            border: `1px solid ${priorityColor}66`,
                             textTransform: "uppercase",
                           }}
                         >
@@ -1498,33 +1452,25 @@ export default function AdminPage() {
                         </span>
 
                         <span
-                          className="badge badge-neutral"
-                          style={{ fontSize: "0.72rem", padding: "3px 8px", textTransform: "uppercase" }}
+                          className="am-badge am-badge-glass"
+                          style={{ fontSize: "0.72rem", textTransform: "uppercase" }}
                         >
                           {f.category.replace("_", " ")}
                         </span>
 
                         <span
+                          className={
+                            isOpen
+                              ? "am-badge am-badge-warning"
+                              : isInReview
+                              ? "am-badge am-badge-accent"
+                              : isResolved
+                              ? "am-badge am-badge-success"
+                              : "am-badge am-badge-glass"
+                          }
                           style={{
                             fontSize: "0.72rem",
                             fontWeight: 800,
-                            padding: "3px 8px",
-                            borderRadius: "6px",
-                            backgroundColor: isOpen
-                              ? "rgba(234, 179, 8, 0.15)"
-                              : isInReview
-                              ? "rgba(59, 130, 246, 0.15)"
-                              : isResolved
-                              ? "rgba(16, 185, 129, 0.15)"
-                              : "rgba(107, 114, 128, 0.15)",
-                            color: isOpen
-                              ? "#EAB308"
-                              : isInReview
-                              ? "#60A5FA"
-                              : isResolved
-                              ? "#10B981"
-                              : "#9CA3AF",
-                            border: "1px solid currentColor",
                           }}
                         >
                           {f.status.replace("_", " ").toUpperCase()}
@@ -1544,10 +1490,10 @@ export default function AdminPage() {
                     {/* DESCRIPTION */}
                     <div
                       style={{
-                        backgroundColor: "#101010",
+                        backgroundColor: "var(--bg-secondary)",
                         padding: "14px 16px",
-                        borderRadius: "8px",
-                        border: "1px solid var(--border-default)",
+                        borderRadius: "var(--radius-sm)",
+                        border: "1px solid var(--border-subtle)",
                         fontSize: "0.9rem",
                         color: "var(--text-secondary)",
                         lineHeight: 1.6,
@@ -1567,11 +1513,11 @@ export default function AdminPage() {
                         flexWrap: "wrap",
                         gap: "12px",
                         paddingTop: "10px",
-                        borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                        borderTop: "1px solid var(--border-subtle)",
                       }}
                     >
                       {/* ADMIN NOTE INPUT */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1, minWidth: "260px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1, minWidth: "240px" }}>
                         <input
                           type="text"
                           placeholder={f.adminNotes ? `Note: ${f.adminNotes}` : "Add triage note or resolution fix..."}
@@ -1579,13 +1525,11 @@ export default function AdminPage() {
                           onChange={(e) =>
                             setFeedbackAdminNotes((prev) => ({ ...prev, [f.id]: e.target.value }))
                           }
+                          className="am-input"
                           style={{
                             flex: 1,
                             padding: "6px 10px",
-                            backgroundColor: "#161616",
-                            border: "1px solid var(--border-default)",
-                            borderRadius: "6px",
-                            color: "#FFFFFF",
+                            minHeight: "36px",
                             fontSize: "0.8rem",
                           }}
                         />
@@ -1667,21 +1611,18 @@ export default function AdminPage() {
                   Telephony &amp; Cloud Spending Controls
                 </h2>
                 <span
+                  className={
+                    spendingData?.spending?.thresholdState === "hard_stop_100"
+                      ? "am-badge am-badge-error"
+                      : spendingData?.spending?.thresholdState === "calling_suspended_90" ||
+                        spendingData?.spending?.thresholdState === "warning_70"
+                      ? "am-badge am-badge-warning"
+                      : "am-badge am-badge-success"
+                  }
                   style={{
-                    padding: "3px 10px",
-                    borderRadius: "9999px",
                     fontSize: "0.75rem",
                     fontWeight: 800,
                     textTransform: "uppercase",
-                    backgroundColor:
-                      spendingData?.spending?.thresholdState === "hard_stop_100"
-                        ? "#EF4444"
-                        : spendingData?.spending?.thresholdState === "calling_suspended_90"
-                        ? "#F59E0B"
-                        : spendingData?.spending?.thresholdState === "warning_70"
-                        ? "#FBBF24"
-                        : "#10B981",
-                    color: spendingData?.spending?.thresholdState === "warning_70" ? "#000000" : "#FFFFFF",
                   }}
                 >
                   {spendingData?.spending?.thresholdState || "NORMAL (<70%)"}
@@ -1730,7 +1671,7 @@ export default function AdminPage() {
                 style={{
                   width: "100%",
                   height: "8px",
-                  backgroundColor: "#222222",
+                  backgroundColor: "var(--glass-3)",
                   borderRadius: "9999px",
                   overflow: "hidden",
                 }}
@@ -1741,10 +1682,10 @@ export default function AdminPage() {
                     height: "100%",
                     backgroundColor:
                       (spendingData?.spending?.percentSpent || 0) >= 90
-                        ? "#EF4444"
+                        ? "var(--error)"
                         : (spendingData?.spending?.percentSpent || 0) >= 70
-                        ? "#F59E0B"
-                        : "#10B981",
+                        ? "var(--warning)"
+                        : "var(--success)",
                     transition: "width 0.4s ease",
                   }}
                 />
@@ -1756,13 +1697,13 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 AI Calling (Bolna.ai)
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#FFFFFF", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "var(--text-display)", margin: "4px 0" }}>
                 ₹{Math.round(spendingData?.spending?.totalCallCost || 0).toLocaleString()}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                 {spendingData?.callsCount || 0} calls &bull; {spendingData?.avgCallDurationSeconds || 0}s avg
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#10B981", marginTop: "4px", fontWeight: 600 }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--success)", marginTop: "4px", fontWeight: 600 }}>
                 ✓ Max 90s auto-cutoff &bull; 20 calls cap
               </div>
             </div>
@@ -1772,13 +1713,13 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 WhatsApp Check-ins
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#FFFFFF", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "var(--text-display)", margin: "4px 0" }}>
                 ₹{Math.round(spendingData?.spending?.totalWhatsappCost || 0).toLocaleString()}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
                 {spendingData?.whatsappCount || 0} outbound messages
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#10B981", marginTop: "4px", fontWeight: 600 }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--success)", marginTop: "4px", fontWeight: 600 }}>
                 ✓ Quiet hours (22:00-08:00) enforced
               </div>
             </div>
@@ -1788,7 +1729,7 @@ export default function AdminPage() {
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
                 Cost Per Beta User
               </div>
-              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "#FFFFFF", margin: "4px 0" }}>
+              <div style={{ fontSize: "1.8rem", fontWeight: 900, color: "var(--text-display)", margin: "4px 0" }}>
                 ₹{spendingData?.costPerParticipant || 0}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
@@ -1797,7 +1738,7 @@ export default function AdminPage() {
               <div
                 style={{
                   fontSize: "0.72rem",
-                  color: (spendingData?.costPerParticipant || 0) <= 300 ? "#10B981" : "#EF4444",
+                  color: (spendingData?.costPerParticipant || 0) <= 300 ? "var(--success)" : "var(--error)",
                   marginTop: "4px",
                   fontWeight: 600,
                 }}
@@ -1809,17 +1750,16 @@ export default function AdminPage() {
 
           {/* EMERGENCY KILL SWITCHES CONTROL CARD */}
           <div
-            className="card"
+            className="am-card"
             style={{
               padding: "24px",
-              backgroundColor: "#111111",
-              border: "1px solid rgba(239, 68, 68, 0.3)",
-              borderRadius: "14px",
+              backgroundColor: "var(--bg-secondary)",
+              border: "1px solid var(--error-border)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
               <span style={{ fontSize: "1.3rem" }}>🚨</span>
-              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, margin: 0, color: "#F87171" }}>
+              <h3 style={{ fontSize: "1.15rem", fontWeight: 800, margin: 0, color: "var(--error)" }}>
                 Emergency Integration Kill Switches
               </h3>
             </div>
@@ -1830,20 +1770,22 @@ export default function AdminPage() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
                 gap: "20px",
               }}
             >
               {/* SWITCH 1: AI CALLING */}
               <div
                 style={{
-                  backgroundColor: "#181818",
+                  backgroundColor: "var(--bg-elevated)",
                   padding: "18px 20px",
-                  borderRadius: "10px",
-                  border: "1px solid var(--border-default)",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-subtle)",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  gap: "12px",
+                  flexWrap: "wrap",
                 }}
               >
                 <div>
@@ -1854,7 +1796,7 @@ export default function AdminPage() {
                     Status:{" "}
                     <strong
                       style={{
-                        color: spendingData?.spending?.callingKillSwitchActive ? "#EF4444" : "#10B981",
+                        color: spendingData?.spending?.callingKillSwitchActive ? "var(--error)" : "var(--success)",
                       }}
                     >
                       {spendingData?.spending?.callingKillSwitchActive
@@ -1875,16 +1817,10 @@ export default function AdminPage() {
                   }
                   className={
                     spendingData?.spending?.callingKillSwitchActive
-                      ? "btn btn-secondary btn-sm"
-                      : "btn btn-danger btn-sm"
+                      ? "am-btn am-btn-glass am-btn-sm"
+                      : "am-btn am-btn-danger am-btn-sm"
                   }
-                  style={{
-                    fontWeight: 800,
-                    fontSize: "0.8rem",
-                    padding: "8px 14px",
-                    backgroundColor: spendingData?.spending?.callingKillSwitchActive ? "#222222" : "#DC2626",
-                    color: "#FFFFFF",
-                  }}
+                  style={{ fontWeight: 800 }}
                 >
                   {isTogglingKillSwitch === "calling"
                     ? "Updating..."
@@ -1897,13 +1833,15 @@ export default function AdminPage() {
               {/* SWITCH 2: WHATSAPP */}
               <div
                 style={{
-                  backgroundColor: "#181818",
+                  backgroundColor: "var(--bg-elevated)",
                   padding: "18px 20px",
-                  borderRadius: "10px",
-                  border: "1px solid var(--border-default)",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-subtle)",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  gap: "12px",
+                  flexWrap: "wrap",
                 }}
               >
                 <div>
@@ -1914,7 +1852,7 @@ export default function AdminPage() {
                     Status:{" "}
                     <strong
                       style={{
-                        color: spendingData?.spending?.whatsappKillSwitchActive ? "#EF4444" : "#10B981",
+                        color: spendingData?.spending?.whatsappKillSwitchActive ? "var(--error)" : "var(--success)",
                       }}
                     >
                       {spendingData?.spending?.whatsappKillSwitchActive
@@ -1935,16 +1873,10 @@ export default function AdminPage() {
                   }
                   className={
                     spendingData?.spending?.whatsappKillSwitchActive
-                      ? "btn btn-secondary btn-sm"
-                      : "btn btn-danger btn-sm"
+                      ? "am-btn am-btn-glass am-btn-sm"
+                      : "am-btn am-btn-danger am-btn-sm"
                   }
-                  style={{
-                    fontWeight: 800,
-                    fontSize: "0.8rem",
-                    padding: "8px 14px",
-                    backgroundColor: spendingData?.spending?.whatsappKillSwitchActive ? "#222222" : "#DC2626",
-                    color: "#FFFFFF",
-                  }}
+                  style={{ fontWeight: 800 }}
                 >
                   {isTogglingKillSwitch === "whatsapp"
                     ? "Updating..."
@@ -1958,7 +1890,7 @@ export default function AdminPage() {
 
           {/* BOLNA.AI & META WHATSAPP INTEGRATION STATUS */}
           {spendingData?.integrations && (
-            <div className="card" style={{ padding: "24px", border: "1px solid var(--border-accent)" }}>
+            <div className="am-card" style={{ padding: "24px", border: "1px solid var(--border-accent)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
                 <span style={{ fontSize: "1.25rem" }}>🔌</span>
                 <h3 style={{ fontSize: "1.1rem", fontWeight: 800, margin: 0 }}>
@@ -1966,8 +1898,8 @@ export default function AdminPage() {
                 </h3>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
-                <div style={{ backgroundColor: "#141414", padding: "16px", borderRadius: "10px", border: "1px solid var(--border-default)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
+                <div style={{ backgroundColor: "var(--bg-secondary)", padding: "16px", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-subtle)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                     <strong style={{ fontSize: "0.95rem" }}>Bolna.ai Voice Agent</strong>
                     <span className={`badge ${spendingData.integrations.bolna.configured ? "badge-yellow" : "badge-gray"}`}>
@@ -1975,7 +1907,7 @@ export default function AdminPage() {
                     </span>
                   </div>
                   {!spendingData.integrations.bolna.configured && (
-                    <div style={{ fontSize: "0.78rem", color: "#F59E0B", marginBottom: "6px" }}>
+                    <div style={{ fontSize: "0.78rem", color: "var(--warning)", marginBottom: "6px" }}>
                       Add in Vercel: {spendingData.integrations.bolna.missing.join(", ")}
                     </div>
                   )}
@@ -1984,7 +1916,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div style={{ backgroundColor: "#141414", padding: "16px", borderRadius: "10px", border: "1px solid var(--border-default)" }}>
+                <div style={{ backgroundColor: "var(--bg-secondary)", padding: "16px", borderRadius: "var(--radius-sm)", border: "1px solid var(--border-subtle)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                     <strong style={{ fontSize: "0.95rem" }}>Meta WhatsApp Cloud API</strong>
                     <span className={`badge ${spendingData.integrations.whatsapp.configured ? "badge-yellow" : "badge-gray"}`}>
@@ -1992,7 +1924,7 @@ export default function AdminPage() {
                     </span>
                   </div>
                   {!spendingData.integrations.whatsapp.configured && (
-                    <div style={{ fontSize: "0.78rem", color: "#F59E0B", marginBottom: "6px" }}>
+                    <div style={{ fontSize: "0.78rem", color: "var(--warning)", marginBottom: "6px" }}>
                       Add in Vercel: {spendingData.integrations.whatsapp.missing.join(", ")}
                     </div>
                   )}
@@ -2141,9 +2073,9 @@ export default function AdminPage() {
                   </thead>
                   <tbody>
                     {spendingData.participants.map((p: any, idx: number) => (
-                      <tr key={idx} style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                      <tr key={idx} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                         <td style={{ padding: "10px 12px" }}>
-                          <div style={{ fontWeight: 700, color: "#FFFFFF" }}>{p.fullName || "Beta User"}</div>
+                          <div style={{ fontWeight: 700, color: "var(--text-display)" }}>{p.fullName || "Beta User"}</div>
                           <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>{p.email}</div>
                         </td>
                         <td style={{ padding: "10px 12px" }}>
