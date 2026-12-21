@@ -266,7 +266,7 @@ export default function PrivacyPolicyPage() {
               <div style={{ fontWeight: 700, color: "var(--accent-primary)", marginBottom: "8px", fontSize: "1rem" }}>
                 Google API Services User Data Policy Compliance Statement
               </div>
-              <p style={{ margin: "0 0 10px", lineHeight: 1.6, color: "#FFFFFF" }}>
+              <p style={{ margin: "0 0 10px", lineHeight: 1.6, color: "var(--text-display)" }}>
                 AuraMind&rsquo;s use and transfer to any other app of information received from Google APIs will adhere to the{" "}
                 <a
                   href="https://developers.google.com/terms/api-services-user-data-policy"
@@ -529,7 +529,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* BOTTOM BACK TO HOME */}
-        <div style={{ marginTop: "60px", paddingTop: "24px", borderTop: "1px solid var(--border-default)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ marginTop: "60px", paddingTop: "24px", borderTop: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <Link href="/" className="btn btn-secondary btn-sm" style={{ borderRadius: "8px" }}>
             ← Back to Home
           </Link>

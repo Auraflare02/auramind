@@ -232,27 +232,28 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* 1. HERO SECTION */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "56px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.09) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
+            <span className="am-badge am-badge-accent">
               AuraMind Platform Architecture
             </span>
           </div>
 
-          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginBottom: "20px" }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginBottom: "20px", color: "var(--text-display)" }}>
             AuraMind Features – AI Goal Planning, Productivity &amp; Accountability
           </h1>
 
@@ -261,10 +262,10 @@ export default function FeaturesPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/beta" className="btn btn-primary btn-lg">
-              🚀 JOIN THE ₹99 BETA
+            <Link href="/beta" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+              JOIN THE ₹99 BETA &rarr;
             </Link>
-            <Link href="/pricing" className="btn btn-secondary btn-lg">
+            <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">
               View Subscription Plans
             </Link>
           </div>
@@ -278,11 +279,11 @@ export default function FeaturesPage() {
             <div key={sIdx} style={{ marginBottom: sIdx === featureSuites.length - 1 ? 0 : "80px" }}>
               <div style={{ marginBottom: "32px", borderBottom: "1px solid var(--border-subtle)", paddingBottom: "20px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span className="badge badge-yellow" style={{ fontSize: "0.75rem" }}>
+                  <span className="am-badge am-badge-accent" style={{ fontSize: "0.75rem" }}>
                     {suite.suiteBadge}
                   </span>
                 </div>
-                <h2 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "8px" }}>
+                <h2 style={{ fontSize: "1.8rem", fontWeight: 800, color: "var(--text-display)", marginBottom: "8px" }}>
                   {suite.suiteTitle}
                 </h2>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", maxWidth: "700px", margin: 0 }}>
@@ -293,7 +294,7 @@ export default function FeaturesPage() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
                   gap: "24px",
                 }}
               >
@@ -301,16 +302,12 @@ export default function FeaturesPage() {
                   <div
                     key={feat.id}
                     id={feat.id}
-                    className="surface-card"
+                    className="am-card am-card-interactive"
                     style={{
                       padding: "28px",
-                      borderRadius: "14px",
-                      backgroundColor: "var(--bg-card)",
-                      border: "1px solid var(--border-default)",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "space-between",
-                      transition: "transform 0.2s ease, border-color 0.2s ease",
                     }}
                   >
                     <div>
@@ -324,19 +321,12 @@ export default function FeaturesPage() {
                           flexWrap: "wrap",
                         }}
                       >
-                        <h3 style={{ fontSize: "1.25rem", fontWeight: 700, margin: 0, color: "#FFFFFF" }}>
+                        <h3 style={{ fontSize: "1.25rem", fontWeight: 700, margin: 0, color: "var(--text-display)" }}>
                           {feat.title}
                         </h3>
                         <span
-                          style={{
-                            fontSize: "0.7rem",
-                            fontWeight: 800,
-                            padding: "3px 8px",
-                            borderRadius: "6px",
-                            backgroundColor: "rgba(255, 214, 0, 0.12)",
-                            color: "var(--accent-primary)",
-                            border: "1px solid rgba(255, 214, 0, 0.3)",
-                          }}
+                          className="am-badge am-badge-accent"
+                          style={{ fontSize: "0.7rem" }}
                         >
                           {feat.badge}
                         </span>
@@ -373,23 +363,23 @@ export default function FeaturesPage() {
       <section
         style={{
           padding: "72px 0",
-          borderTop: "1px solid var(--border-default)",
+          borderTop: "1px solid var(--border-subtle)",
           backgroundColor: "var(--bg-secondary)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "700px" }}>
-          <h2 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "16px", color: "var(--text-display)" }}>
             Ready to Build an Unshakeable Execution System?
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "1rem", marginBottom: "32px" }}>
             Set your target skill, generate your custom 30-day timetable, and let AuraMind&rsquo;s proactive accountability keep you consistent every single hour.
           </p>
           <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="btn btn-primary btn-lg">
+            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Generate Your 30-Day Plan
             </Link>
-            <Link href="/pricing" className="btn btn-secondary btn-lg">
+            <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">
               Explore Subscription Tiers
             </Link>
           </div>

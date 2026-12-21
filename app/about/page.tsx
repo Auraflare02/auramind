@@ -26,27 +26,28 @@ export default function AboutPage() {
   ]);
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* 1. HERO HEADER */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "56px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.09) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
+            <span className="am-badge am-badge-accent">
               Our Story &bull; Behavioral Philosophy
             </span>
           </div>
 
-          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px" }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px", color: "var(--text-display)" }}>
             About AuraMind – Building a Smarter AI Productivity Platform
           </h1>
 
@@ -55,10 +56,10 @@ export default function AboutPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="btn btn-primary btn-lg">
+            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Start Your First Goal
             </Link>
-            <Link href="/features" className="btn btn-secondary btn-lg">
+            <Link href="/features" className="am-btn am-btn-glass am-btn-lg">
               See How It Works
             </Link>
           </div>
@@ -69,10 +70,10 @@ export default function AboutPage() {
       <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="container" style={{ maxWidth: "840px" }}>
           <div style={{ marginBottom: "40px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "12px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "12px" }}>
               The Problem We Saw
             </span>
-            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "16px" }}>
+            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, color: "var(--text-display)", marginBottom: "16px" }}>
               The Flaw of the &ldquo;Perfect Day&rdquo; Trap
             </h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: "20px" }}>
@@ -87,11 +88,9 @@ export default function AboutPage() {
           </div>
 
           <div
+            className="am-card am-card-featured"
             style={{
               padding: "32px",
-              borderRadius: "14px",
-              backgroundColor: "rgba(255, 214, 0, 0.05)",
-              border: "1px solid rgba(255, 214, 0, 0.3)",
               textAlign: "center",
               marginBottom: "56px",
             }}
@@ -105,10 +104,10 @@ export default function AboutPage() {
           </div>
 
           <div>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "12px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "12px" }}>
               Our Approach
             </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "16px" }}>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, color: "var(--text-display)", marginBottom: "16px" }}>
               Proactive Behavioral Architecture
             </h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: "20px" }}>
@@ -128,10 +127,10 @@ export default function AboutPage() {
       <section style={{ padding: "80px 0", backgroundColor: "var(--bg-secondary)" }}>
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ textAlign: "center", marginBottom: "40px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "8px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "8px" }}>
               What AuraMind Is &bull; And What It Isn&rsquo;t
             </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px" }}>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px", color: "var(--text-display)" }}>
               A Dedicated AI Productivity &amp; Accountability Platform
             </h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "680px", margin: "12px auto 0" }}>
@@ -139,9 +138,9 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
-            <div style={{ padding: "28px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)" }}>
-              <div style={{ color: "#10B981", fontWeight: 700, fontSize: "1.1rem", marginBottom: "12px" }}>
+          <div className="grid-2">
+            <div className="am-card" style={{ padding: "28px" }}>
+              <div style={{ color: "var(--success)", fontWeight: 700, fontSize: "1.1rem", marginBottom: "12px" }}>
                 ✓ What AuraMind Is
               </div>
               <ul style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.8, paddingLeft: "18px", margin: 0 }}>
@@ -153,7 +152,7 @@ export default function AboutPage() {
               </ul>
             </div>
 
-            <div style={{ padding: "28px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)" }}>
+            <div className="am-card" style={{ padding: "28px" }}>
               <div style={{ color: "var(--text-muted)", fontWeight: 700, fontSize: "1.1rem", marginBottom: "12px" }}>
                 ✕ What AuraMind Is Not
               </div>
@@ -171,10 +170,10 @@ export default function AboutPage() {
       {/* 4. OUR LONG-TERM VISION */}
       <section style={{ padding: "80px 0" }}>
         <div className="container" style={{ maxWidth: "840px", textAlign: "center" }}>
-          <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "12px" }}>
+          <span className="am-badge am-badge-accent" style={{ marginBottom: "12px" }}>
             The Horizon
           </span>
-          <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginBottom: "16px", color: "var(--text-display)" }}>
             Our Long-Term Vision
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.8, marginBottom: "36px" }}>
@@ -182,10 +181,10 @@ export default function AboutPage() {
           </p>
 
           <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="btn btn-primary btn-lg">
+            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Start Your Goal Today
             </Link>
-            <Link href="/pricing" className="btn btn-secondary btn-lg">
+            <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">
               View Subscription Tiers
             </Link>
           </div>

@@ -79,27 +79,28 @@ export default function FaqPage() {
   ];
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* HERO SECTION */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "56px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.09) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
+            <span className="am-badge am-badge-accent">
               Help &amp; Answers
             </span>
           </div>
 
-          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px" }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px", color: "var(--text-display)" }}>
             Frequently Asked Questions
           </h1>
 
@@ -108,84 +109,69 @@ export default function FaqPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/pricing" className="btn btn-primary btn-lg">
+            <Link href="/pricing" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               View Subscription Plans
             </Link>
-            <Link href="/checkout" className="btn btn-secondary btn-lg">
+            <Link href="/checkout" className="am-btn am-btn-glass am-btn-lg">
               Go to Checkout
             </Link>
           </div>
         </div>
       </section>
 
-      {/* FAQ CONTENT LIST */}
+      {/* STICKY 2-COLUMN FAQ CONTENT */}
       <section style={{ padding: "72px 0 96px" }}>
-        <div className="container" style={{ maxWidth: "840px" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            {faqItems.map((item, idx) => (
-              <div
-                key={idx}
-                className="card"
-                style={{
-                  padding: "24px 28px",
-                  backgroundColor: "var(--bg-card)",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "14px",
-                  transition: "border-color var(--transition-fast)",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span
-                    style={{
-                      fontSize: "0.7rem",
-                      fontWeight: 800,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      color: "var(--accent-primary)",
-                      backgroundColor: "rgba(255, 214, 0, 0.1)",
-                      padding: "2px 8px",
-                      borderRadius: "9999px",
-                      border: "1px solid rgba(255, 214, 0, 0.2)",
-                    }}
-                  >
-                    {item.category}
-                  </span>
-                </div>
-                <h2 style={{ fontSize: "1.18rem", fontWeight: 700, margin: "0 0 10px", color: "#FFFFFF" }}>
-                  {item.q}
-                </h2>
-                <p style={{ margin: 0, fontSize: "0.925rem", color: "var(--text-secondary)", lineHeight: 1.65 }}>
-                  {item.a}
-                </p>
-              </div>
-            ))}
-          </div>
+        <div className="container-wide">
+          <div className="am-split-12">
+            {/* LEFT (7fr): ACCORDION LIST */}
+            <div style={{ minWidth: 0 }}>
+              {faqItems.map((item, idx) => (
+                <details
+                  key={idx}
+                  open={idx === 0}
+                  className="am-faq-item"
+                >
+                  <summary style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
+                    <div>
+                      <div style={{ marginBottom: "8px" }}>
+                        <span className="am-badge am-badge-accent" style={{ fontSize: "0.7rem" }}>
+                          {item.category}
+                        </span>
+                      </div>
+                      <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "var(--text-display)" }}>
+                        {item.q}
+                      </h2>
+                    </div>
+                    <span className="am-faq-toggle" aria-hidden="true">+</span>
+                  </summary>
+                  <p style={{ margin: "14px 0 0", fontSize: "0.94rem", color: "var(--text-secondary)", lineHeight: 1.7 }}>
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
 
-          {/* CONTACT ASSISTANCE CALLOUT */}
-          <div
-            className="card"
-            style={{
-              marginTop: "48px",
-              padding: "32px",
-              textAlign: "center",
-              backgroundColor: "#111111",
-              border: "1px solid rgba(255, 214, 0, 0.3)",
-              borderRadius: "16px",
-            }}
-          >
-            <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "8px" }}>
-              Still have questions?
-            </h3>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", margin: "0 auto 20px", maxWidth: "520px" }}>
-              Our support team is always here to assist with billing inquiries, timetable questions, or AI calling configuration.
-            </p>
-            <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-              <Link href="/contact" className="btn btn-primary">
-                Contact Support
-              </Link>
-              <Link href="/refund-policy" className="btn btn-secondary">
-                Read Refund Policy
-              </Link>
+            {/* RIGHT (5fr): STICKY CLARITY + SUPPORT CARD */}
+            <div className="am-sticky-col" style={{ minWidth: 0 }}>
+              <div className="am-card am-card-featured" style={{ padding: "28px" }}>
+                <span className="am-eyebrow" style={{ marginBottom: "10px", display: "inline-flex" }}>
+                  Good to know
+                </span>
+                <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-display)", marginBottom: "10px" }}>
+                  Still have questions?
+                </h2>
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", lineHeight: 1.65, margin: "0 0 22px" }}>
+                  Our support team is always here to assist with billing inquiries, timetable questions, or AI calling configuration.
+                </p>
+                <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                  <Link href="/contact" className="am-btn am-btn-primary am-btn-sm">
+                    Contact Support
+                  </Link>
+                  <Link href="/refund-policy" className="am-btn am-btn-glass am-btn-sm">
+                    Read Refund Policy
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>

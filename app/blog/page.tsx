@@ -26,27 +26,28 @@ export default function BlogIndexPage() {
   ]);
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* 1. HERO HEADER */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "56px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.08) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
+            <span className="am-badge am-badge-accent">
               Behavioral Science &bull; Execution Playbooks
             </span>
           </div>
 
-          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginBottom: "20px" }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", marginBottom: "20px", color: "var(--text-display)" }}>
             AuraMind Blog &bull; Productivity, AI &amp; Accountability
           </h1>
 
@@ -62,23 +63,20 @@ export default function BlogIndexPage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-              gap: "32px",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+              gap: "24px",
             }}
           >
             {BLOG_POSTS.map((post) => (
               <article
                 key={post.slug}
-                className="surface-card"
+                className="am-card am-card-interactive"
                 style={{
-                  borderRadius: "14px",
-                  backgroundColor: "var(--bg-card)",
-                  border: "1px solid var(--border-default)",
+                  borderRadius: "var(--radius-xl)",
                   overflow: "hidden",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
-                  transition: "transform 0.2s ease, border-color 0.2s ease",
                 }}
               >
                 <div style={{ padding: "28px" }}>
@@ -86,14 +84,10 @@ export default function BlogIndexPage() {
                     {post.tags.slice(0, 2).map((t, idx) => (
                       <span
                         key={idx}
+                        className="am-badge am-badge-glass"
                         style={{
                           fontSize: "0.7rem",
-                          fontWeight: 700,
-                          padding: "2px 8px",
-                          borderRadius: "4px",
-                          backgroundColor: "var(--bg-surface)",
                           color: "var(--accent-primary)",
-                          border: "1px solid var(--border-subtle)",
                         }}
                       >
                         {t}
@@ -107,7 +101,7 @@ export default function BlogIndexPage() {
                   <h2 style={{ fontSize: "1.35rem", fontWeight: 700, lineHeight: 1.4, marginBottom: "12px" }}>
                     <Link
                       href={`/blog/${post.slug}`}
-                      style={{ color: "#FFFFFF", textDecoration: "none", transition: "color 0.2s ease" }}
+                      style={{ color: "var(--text-display)", textDecoration: "none", transition: "color 0.2s ease" }}
                     >
                       {post.title}
                     </Link>
@@ -122,7 +116,7 @@ export default function BlogIndexPage() {
                   style={{
                     padding: "16px 28px",
                     borderTop: "1px solid var(--border-subtle)",
-                    backgroundColor: "var(--bg-secondary)",
+                    backgroundColor: "var(--glass-1)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -160,19 +154,19 @@ export default function BlogIndexPage() {
       <section
         style={{
           padding: "64px 0",
-          borderTop: "1px solid var(--border-default)",
+          borderTop: "1px solid var(--border-subtle)",
           backgroundColor: "var(--bg-secondary)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "680px" }}>
-          <h2 style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "12px" }}>
+          <h2 style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "12px", color: "var(--text-display)" }}>
             Ready to Put These Principles into Practice?
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", marginBottom: "28px" }}>
             Create your first goal and let AuraMind build a personalized 30-day execution timetable.
           </p>
-          <Link href="/#create-goal" className="btn btn-primary btn-lg">
+          <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
             Start Your 30-Day Goal Now &rarr;
           </Link>
         </div>

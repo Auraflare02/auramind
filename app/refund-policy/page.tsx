@@ -24,16 +24,17 @@ export default function RefundPolicyPage() {
   ]);
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* HERO SECTION */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "48px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.08) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
         }}
       >
         <div className="container" style={{ maxWidth: "860px", textAlign: "center" }}>
@@ -89,15 +90,15 @@ export default function RefundPolicyPage() {
               Direct UPI QR payments (via Google Pay, PhonePe, Paytm, BHIM, or any bank UPI app) require manual or semi-automated bank reconciliation against your submitted 12-digit UPI Transaction ID / UTR reference number.
             </p>
             <div
+              className="am-card"
               style={{
-                backgroundColor: "var(--bg-elevated)",
                 borderLeft: "3px solid var(--accent-primary)",
                 padding: "16px 20px",
-                borderRadius: "0 10px 10px 0",
+                borderRadius: "var(--radius-md)",
                 margin: "14px 0",
               }}
             >
-              <strong style={{ color: "#FFFFFF" }}>Our 6-Hour Activation Guarantee:</strong>
+              <strong style={{ color: "var(--text-display)" }}>Our 6-Hour Activation Guarantee:</strong>
               <div style={{ marginTop: "4px" }}>
                 Once your payment proof is submitted with a valid UTR, our verification desk reconciles incoming bank credits and activates your tier features within <strong>6 hours</strong>. If your payment is received but activation exceeds 6 hours, you may request an immediate refund or receive a 7-day complimentary extension on your subscription.
               </div>
@@ -171,15 +172,13 @@ export default function RefundPolicyPage() {
               6. Billing Inquiries &amp; Support Contact
             </h2>
             <div
+              className="am-card"
               style={{
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                borderRadius: "12px",
                 padding: "20px 24px",
                 marginTop: "12px",
               }}
             >
-              <div style={{ fontWeight: 800, color: "#FFFFFF", marginBottom: "8px" }}>
+              <div style={{ fontWeight: 800, color: "var(--text-display)", marginBottom: "8px" }}>
                 AuraMind Billing &amp; Consumer Support
               </div>
               <div style={{ fontSize: "0.9rem" }}>Application: <strong>AuraMind</strong> (https://auramind-vert.vercel.app)</div>

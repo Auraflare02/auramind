@@ -26,27 +26,28 @@ export default function AiGoalPlannerPage() {
   ]);
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={breadcrumbs} />
 
       {/* 1. HERO HEADER */}
       <section
+        className="am-section-glow"
         style={{
           paddingTop: "72px",
           paddingBottom: "56px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.09) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
           textAlign: "center",
         }}
       >
         <div className="container" style={{ maxWidth: "860px" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
+            <span className="am-badge am-badge-accent">
               AI Goal Planning &bull; 30-Day Step-by-Step Timetable
             </span>
           </div>
 
-          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px" }}>
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "20px", color: "var(--text-display)" }}>
             AI Goal Planner – Create Personalised Goal Plans with AuraMind
           </h1>
 
@@ -55,10 +56,10 @@ export default function AiGoalPlannerPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="btn btn-primary btn-lg">
+            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Generate 30-Day Timetable &rarr;
             </Link>
-            <Link href="/features" className="btn btn-secondary btn-lg">
+            <Link href="/features" className="am-btn am-btn-glass am-btn-lg">
               Explore All Features
             </Link>
           </div>
@@ -69,10 +70,10 @@ export default function AiGoalPlannerPage() {
       <section style={{ padding: "72px 0", borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="container" style={{ maxWidth: "920px" }}>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "8px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "8px" }}>
               The Problem with Traditional Planning
             </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px" }}>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px", color: "var(--text-display)" }}>
               Why 92% of Goals Fail Before Day 14
             </h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "680px", margin: "12px auto 0" }}>
@@ -80,24 +81,10 @@ export default function AiGoalPlannerPage() {
             </p>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "24px",
-            }}
-          >
-            <div
-              className="surface-card"
-              style={{
-                padding: "24px",
-                borderRadius: "12px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-              }}
-            >
-              <div style={{ fontSize: "1.8rem", marginBottom: "12px" }}>🌫️</div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+          <div className="grid-3">
+            <div className="am-card" style={{ padding: "24px" }}>
+              <span className="am-badge am-badge-glass" style={{ marginBottom: "12px" }}>01</span>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                 Cognitive Ambiguity
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
@@ -105,17 +92,9 @@ export default function AiGoalPlannerPage() {
               </p>
             </div>
 
-            <div
-              className="surface-card"
-              style={{
-                padding: "24px",
-                borderRadius: "12px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-              }}
-            >
-              <div style={{ fontSize: "1.8rem", marginBottom: "12px" }}>⚖️</div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+            <div className="am-card" style={{ padding: "24px" }}>
+              <span className="am-badge am-badge-glass" style={{ marginBottom: "12px" }}>02</span>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                 Unrealistic Scheduling
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
@@ -123,17 +102,9 @@ export default function AiGoalPlannerPage() {
               </p>
             </div>
 
-            <div
-              className="surface-card"
-              style={{
-                padding: "24px",
-                borderRadius: "12px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-              }}
-            >
-              <div style={{ fontSize: "1.8rem", marginBottom: "12px" }}>💥</div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+            <div className="am-card" style={{ padding: "24px" }}>
+              <span className="am-badge am-badge-glass" style={{ marginBottom: "12px" }}>03</span>
+              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                 Brittle Rigidity
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
@@ -148,10 +119,10 @@ export default function AiGoalPlannerPage() {
       <section style={{ padding: "80px 0" }}>
         <div className="container" style={{ maxWidth: "980px" }}>
           <div style={{ textAlign: "center", marginBottom: "56px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "8px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "8px" }}>
               The 5-Step Architecture
             </span>
-            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginTop: "8px" }}>
+            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginTop: "8px", color: "var(--text-display)" }}>
               How AuraMind Builds Your 30-Day Execution System
             </h2>
             <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "700px", margin: "12px auto 0" }}>
@@ -159,40 +130,38 @@ export default function AiGoalPlannerPage() {
             </p>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             {/* STEP 1 */}
             <div
-              className="surface-card"
+              className="am-card"
               style={{
                 padding: "32px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                display: "grid",
-                gridTemplateColumns: "80px 1fr",
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "24px",
                 alignItems: "flex-start",
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "var(--accent-muted)",
                   color: "var(--accent-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
-                  fontSize: "1.6rem",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
+                  fontSize: "1.4rem",
+                  border: "1px solid var(--accent-border)",
+                  flexShrink: 0,
                 }}
               >
                 01
               </div>
-              <div>
-                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                   Multi-Factor Goal Ingestion &amp; Constraint Mapping
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "16px" }}>
@@ -210,56 +179,54 @@ export default function AiGoalPlannerPage() {
 
             {/* STEP 2 */}
             <div
-              className="surface-card"
+              className="am-card"
               style={{
                 padding: "32px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                display: "grid",
-                gridTemplateColumns: "80px 1fr",
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "24px",
                 alignItems: "flex-start",
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "var(--accent-muted)",
                   color: "var(--accent-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
-                  fontSize: "1.6rem",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
+                  fontSize: "1.4rem",
+                  border: "1px solid var(--accent-border)",
+                  flexShrink: 0,
                 }}
               >
                 02
               </div>
-              <div>
-                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                   Hierarchical Task Decomposition (Deliberate Practice)
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "16px" }}>
                   AuraMind utilizes advanced language models (Google Gemini) instructed with deliberate practice pedagogy. The AI decomposes your overarching goal into a 4-week progressive scaffold:
                 </p>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px" }}>
-                  <div style={{ padding: "12px 16px", borderRadius: "8px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "14px" }}>
+                  <div style={{ padding: "12px 16px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--glass-1)", border: "1px solid var(--border-subtle)" }}>
                     <div style={{ fontWeight: 700, color: "var(--accent-primary)", fontSize: "0.85rem" }}>Week 1: Setup &amp; Core Concepts</div>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>Environment setup, syntax fundamentals, basic exercises.</div>
                   </div>
-                  <div style={{ padding: "12px 16px", borderRadius: "8px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                  <div style={{ padding: "12px 16px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--glass-1)", border: "1px solid var(--border-subtle)" }}>
                     <div style={{ fontWeight: 700, color: "var(--accent-primary)", fontSize: "0.85rem" }}>Week 2: Deep Mechanics</div>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>Intermediate patterns, algorithm challenges, error handling.</div>
                   </div>
-                  <div style={{ padding: "12px 16px", borderRadius: "8px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                  <div style={{ padding: "12px 16px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--glass-1)", border: "1px solid var(--border-subtle)" }}>
                     <div style={{ fontWeight: 700, color: "var(--accent-primary)", fontSize: "0.85rem" }}>Week 3: Practical Synthesis</div>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>Building real prototypes, end-to-end integration, mock tests.</div>
                   </div>
-                  <div style={{ padding: "12px 16px", borderRadius: "8px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                  <div style={{ padding: "12px 16px", borderRadius: "var(--radius-sm)", backgroundColor: "var(--glass-1)", border: "1px solid var(--border-subtle)" }}>
                     <div style={{ fontWeight: 700, color: "var(--accent-primary)", fontSize: "0.85rem" }}>Week 4: Polishing &amp; Mastery</div>
                     <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>Performance audits, deployment, edge cases, final review.</div>
                   </div>
@@ -269,84 +236,80 @@ export default function AiGoalPlannerPage() {
 
             {/* STEP 3 */}
             <div
-              className="surface-card"
+              className="am-card"
               style={{
                 padding: "32px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                display: "grid",
-                gridTemplateColumns: "80px 1fr",
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "24px",
                 alignItems: "flex-start",
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "var(--accent-muted)",
                   color: "var(--accent-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
-                  fontSize: "1.6rem",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
+                  fontSize: "1.4rem",
+                  border: "1px solid var(--accent-border)",
+                  flexShrink: 0,
                 }}
               >
                 03
               </div>
-              <div>
-                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                   Generation of the 30-Day Timetable
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "16px" }}>
                   Each day is populated with concrete, unambiguous instructions. Instead of vague reminders, every entry includes:
                 </p>
-                <div style={{ padding: "16px", borderRadius: "10px", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-default)", fontFamily: "monospace", fontSize: "0.85rem" }}>
-                  <div style={{ color: "var(--accent-primary)", fontWeight: 700, marginBottom: "6px" }}>DAY 7 • FOCUS: RESTful API Architecture</div>
-                  <div style={{ color: "#FFFFFF", marginBottom: "4px" }}>• Task 1 (45m): Construct 3 CRUD endpoints in Express using TypeScript types.</div>
-                  <div style={{ color: "#FFFFFF", marginBottom: "4px" }}>• Task 2 (45m): Write unit tests covering 400 Bad Request and 404 Not Found errors.</div>
-                  <div style={{ color: "var(--text-muted)" }}>• Deliverable: Push working repository commit with passing npm test suite.</div>
+                <div style={{ padding: "16px", borderRadius: "var(--radius-md)", backgroundColor: "var(--bg-secondary)", border: "1px solid var(--border-subtle)", fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}>
+                  <div style={{ color: "var(--accent-primary)", fontWeight: 700, marginBottom: "6px" }}>DAY 7 &bull; FOCUS: RESTful API Architecture</div>
+                  <div style={{ color: "var(--text-display)", marginBottom: "4px" }}>&bull; Task 1 (45m): Construct 3 CRUD endpoints in Express using TypeScript types.</div>
+                  <div style={{ color: "var(--text-display)", marginBottom: "4px" }}>&bull; Task 2 (45m): Write unit tests covering 400 Bad Request and 404 Not Found errors.</div>
+                  <div style={{ color: "var(--text-muted)" }}>&bull; Deliverable: Push working repository commit with passing npm test suite.</div>
                 </div>
               </div>
             </div>
 
             {/* STEP 4 */}
             <div
-              className="surface-card"
+              className="am-card"
               style={{
                 padding: "32px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                display: "grid",
-                gridTemplateColumns: "80px 1fr",
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "24px",
                 alignItems: "flex-start",
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "var(--accent-muted)",
                   color: "var(--accent-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
-                  fontSize: "1.6rem",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
+                  fontSize: "1.4rem",
+                  border: "1px solid var(--accent-border)",
+                  flexShrink: 0,
                 }}
               >
                 04
               </div>
-              <div>
-                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                   Day 1 Immediate-Launch &amp; Progress Monitoring
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "12px" }}>
@@ -363,37 +326,35 @@ export default function AiGoalPlannerPage() {
 
             {/* STEP 5 */}
             <div
-              className="surface-card"
+              className="am-card"
               style={{
                 padding: "32px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                display: "grid",
-                gridTemplateColumns: "80px 1fr",
+                display: "flex",
+                flexWrap: "wrap",
                 gap: "24px",
                 alignItems: "flex-start",
               }}
             >
               <div
                 style={{
-                  width: "64px",
-                  height: "64px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "var(--radius-md)",
+                  backgroundColor: "var(--accent-muted)",
                   color: "var(--accent-primary)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontWeight: 800,
-                  fontSize: "1.6rem",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
+                  fontSize: "1.4rem",
+                  border: "1px solid var(--accent-border)",
+                  flexShrink: 0,
                 }}
               >
                 05
               </div>
-              <div>
-                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <h3 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "8px", color: "var(--text-display)" }}>
                   Adaptive Rescheduling Without Guilt
                 </h3>
                 <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, margin: 0 }}>
@@ -406,23 +367,23 @@ export default function AiGoalPlannerPage() {
       </section>
 
       {/* 4. REAL-WORLD EXAMPLE BLUEPRINTS */}
-      <section style={{ padding: "72px 0", backgroundColor: "var(--bg-secondary)", borderTop: "1px solid var(--border-default)" }}>
+      <section style={{ padding: "72px 0", backgroundColor: "var(--bg-secondary)", borderTop: "1px solid var(--border-subtle)" }}>
         <div className="container" style={{ maxWidth: "980px" }}>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.75rem", marginBottom: "8px" }}>
+            <span className="am-badge am-badge-accent" style={{ marginBottom: "8px" }}>
               Original Examples
             </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px" }}>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginTop: "8px", color: "var(--text-display)" }}>
               See How AuraMind Structures Diverse Goals
             </h2>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
-            <div className="surface-card" style={{ padding: "28px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)" }}>
+          <div className="grid-2">
+            <div className="am-card" style={{ padding: "28px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-                <span className="badge badge-yellow" style={{ fontSize: "0.7rem" }}>Coding &amp; Software</span>
+                <span className="am-badge am-badge-accent" style={{ fontSize: "0.7rem" }}>Coding &amp; Software</span>
               </div>
-              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "10px", color: "#FFFFFF" }}>
+              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "10px", color: "var(--text-display)" }}>
                 Full-Stack Next.js Developer
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "14px" }}>
@@ -433,11 +394,11 @@ export default function AiGoalPlannerPage() {
               </div>
             </div>
 
-            <div className="surface-card" style={{ padding: "28px", borderRadius: "12px", backgroundColor: "var(--bg-card)", border: "1px solid var(--border-default)" }}>
+            <div className="am-card" style={{ padding: "28px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-                <span className="badge badge-yellow" style={{ fontSize: "0.7rem" }}>Academics &amp; Exams</span>
+                <span className="am-badge am-badge-accent" style={{ fontSize: "0.7rem" }}>Academics &amp; Exams</span>
               </div>
-              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "10px", color: "#FFFFFF" }}>
+              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, marginBottom: "10px", color: "var(--text-display)" }}>
                 Data Structures &amp; Algorithms Mastery
               </h3>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "14px" }}>
@@ -454,17 +415,17 @@ export default function AiGoalPlannerPage() {
       {/* 5. CTA */}
       <section style={{ padding: "72px 0", textAlign: "center" }}>
         <div className="container" style={{ maxWidth: "700px" }}>
-          <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginBottom: "16px" }}>
+          <h2 style={{ fontSize: "2.2rem", fontWeight: 800, marginBottom: "16px", color: "var(--text-display)" }}>
             Ready to Generate Your 30-Day Timetable?
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "1rem", marginBottom: "32px" }}>
             Build a system that fits your real schedule. Input your goal and generate an actionable daily execution plan in seconds.
           </p>
           <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/beta" className="btn btn-primary btn-lg">
-              🚀 JOIN THE ₹99 BETA
+            <Link href="/beta" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+              JOIN THE ₹99 BETA &rarr;
             </Link>
-            <Link href="/pricing" className="btn btn-secondary btn-lg">
+            <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">
               Compare Subscription Plans
             </Link>
           </div>

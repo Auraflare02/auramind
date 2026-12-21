@@ -57,16 +57,17 @@ export default function BlogPostPage({ params }: Props) {
   const otherPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "var(--bg-primary)", color: "var(--text-primary)", minHeight: "100vh" }}>
       <JsonLd data={[breadcrumbs, articleSchema]} />
 
       {/* ARTICLE HEADER */}
       <header
+        className="am-section-glow"
         style={{
           paddingTop: "64px",
           paddingBottom: "48px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.08) 0%, rgba(8, 8, 8, 0) 70%)",
+          borderBottom: "1px solid var(--border-subtle)",
+          background: "radial-gradient(ellipse at 50% 0%, var(--accent-muted) 0%, transparent 70%)",
         }}
       >
         <div className="container" style={{ maxWidth: "820px" }}>
@@ -87,15 +88,8 @@ export default function BlogPostPage({ params }: Props) {
             {post.tags.map((tag, idx) => (
               <span
                 key={idx}
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  padding: "3px 10px",
-                  borderRadius: "6px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
-                  color: "var(--accent-primary)",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
-                }}
+                className="am-badge am-badge-accent"
+                style={{ fontSize: "0.75rem" }}
               >
                 {tag}
               </span>
@@ -108,7 +102,7 @@ export default function BlogPostPage({ params }: Props) {
               fontSize: "clamp(2rem, 3.8vw, 3rem)",
               lineHeight: 1.25,
               marginBottom: "20px",
-              color: "#FFFFFF",
+              color: "var(--text-display)",
             }}
           >
             {post.title}
@@ -135,7 +129,7 @@ export default function BlogPostPage({ params }: Props) {
               <span style={{ margin: "0 8px" }}>&bull;</span>
               <span>{post.author.role}</span>
             </div>
-            <div style={{ marginLeft: "auto", display: "flex", gap: "12px" }}>
+            <div style={{ marginLeft: "auto", display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <span>Published: {new Date(post.datePublished).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
               <span>&bull;</span>
               <span>{post.readTime}</span>
@@ -152,7 +146,7 @@ export default function BlogPostPage({ params }: Props) {
             style={{
               fontSize: "1.05rem",
               lineHeight: 1.85,
-              color: "#E2E8F0",
+              color: "var(--text-secondary)",
             }}
           >
             {/* Simple Markdown Parser for clean headings, lists, bold, and links */}
@@ -168,7 +162,7 @@ export default function BlogPostPage({ params }: Props) {
                       style={{
                         fontSize: "1.75rem",
                         fontWeight: 800,
-                        color: "#FFFFFF",
+                        color: "var(--text-display)",
                         marginTop: "48px",
                         marginBottom: "18px",
                         letterSpacing: "-0.02em",
@@ -209,7 +203,7 @@ export default function BlogPostPage({ params }: Props) {
                             style={{ marginBottom: "10px" }}
                             dangerouslySetInnerHTML={{
                               __html: cleanItem
-                                .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#FFFFFF'>$1</strong>")
+                                .replace(/\*\*(.*?)\*\*/g, "<strong style='color:var(--text-display)'>$1</strong>")
                                 .replace(/\*(.*?)\*/g, "<em>$1</em>")
                                 .replace(/\[(.*?)\]\((.*?)\)/g, "<a href='$2' style='color:var(--accent-primary);text-decoration:underline;'>$1</a>"),
                             }}
@@ -225,7 +219,7 @@ export default function BlogPostPage({ params }: Props) {
                     style={{ marginBottom: "22px" }}
                     dangerouslySetInnerHTML={{
                       __html: trimmed
-                        .replace(/\*\*(.*?)\*\*/g, "<strong style='color:#FFFFFF'>$1</strong>")
+                        .replace(/\*\*(.*?)\*\*/g, "<strong style='color:var(--text-display)'>$1</strong>")
                         .replace(/\*(.*?)\*/g, "<em>$1</em>")
                         .replace(/\[(.*?)\]\((.*?)\)/g, "<a href='$2' style='color:var(--accent-primary);text-decoration:underline;'>$1</a>"),
                     }}
@@ -236,26 +230,24 @@ export default function BlogPostPage({ params }: Props) {
 
           {/* IN-ARTICLE CONTEXTUAL CALLOUT */}
           <div
+            className="am-card am-card-featured"
             style={{
               margin: "56px 0 40px",
               padding: "32px",
-              borderRadius: "14px",
-              backgroundColor: "var(--bg-card)",
-              border: "1px solid rgba(255, 214, 0, 0.35)",
               textAlign: "center",
             }}
           >
-            <h3 style={{ fontSize: "1.4rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "8px" }}>
+            <h3 style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--text-display)", marginBottom: "8px" }}>
               Put This Strategy Into Practice in 60 Seconds
             </h3>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", maxWidth: "600px", margin: "0 auto 20px" }}>
               AuraMind transforms these behavioral insights into your personal 30-day timetable with hourly check-ins.
             </p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-              <Link href="/#create-goal" className="btn btn-primary">
+              <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-glow">
                 Generate 30-Day Plan &rarr;
               </Link>
-              <Link href="/pricing" className="btn btn-secondary">
+              <Link href="/pricing" className="am-btn am-btn-glass">
                 View Subscription Plans
               </Link>
             </div>
@@ -263,29 +255,26 @@ export default function BlogPostPage({ params }: Props) {
 
           {/* RELATED GUIDES */}
           {otherPosts.length > 0 && (
-            <div style={{ marginTop: "64px", paddingTop: "40px", borderTop: "1px solid var(--border-default)" }}>
-              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#FFFFFF", marginBottom: "20px" }}>
+            <div style={{ marginTop: "64px", paddingTop: "40px", borderTop: "1px solid var(--border-subtle)" }}>
+              <h3 style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--text-display)", marginBottom: "20px" }}>
                 Related Productivity Guides
               </h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "18px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "18px" }}>
                 {otherPosts.map((related) => (
                   <Link
                     key={related.slug}
                     href={`/blog/${related.slug}`}
+                    className="am-card am-card-interactive"
                     style={{
-                      padding: "18px",
-                      borderRadius: "10px",
-                      backgroundColor: "var(--bg-card)",
-                      border: "1px solid var(--border-subtle)",
+                      padding: "20px",
                       textDecoration: "none",
                       display: "block",
-                      transition: "border-color 0.2s ease",
                     }}
                   >
                     <div style={{ fontSize: "0.75rem", color: "var(--accent-primary)", fontWeight: 700, marginBottom: "6px" }}>
                       {related.tags[0]}
                     </div>
-                    <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#FFFFFF", lineHeight: 1.4 }}>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-display)", lineHeight: 1.4 }}>
                       {related.title}
                     </div>
                   </Link>
