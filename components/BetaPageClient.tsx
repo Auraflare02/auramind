@@ -1,513 +1,396 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { AuraMindLogo, AuraMindSymbol } from "@/components/AuraMindBrand";
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  IconBarChart,
+  IconCalendar,
+  IconClock,
+  IconMessage,
+  IconPhone,
+  IconPlus,
+  IconShield,
+  IconTarget,
+  IconUsers,
+  IconZap,
+  SectionHeader,
+} from "@/components/ui";
+
+const BETA_FAQS = [
+  {
+    q: "What features are included in the ₹99 Beta Programme?",
+    a: "Every approved beta participant receives the complete AuraMind Platinum experience for 20 days: up to 3 concurrent active goals, up to 15 accountability friends, hourly WhatsApp check-ins, AI voice calling agent (up to 20 calls in Hindi/English, max 90s each), basic Google Calendar scheduling, focus timer with distraction logging, XP levels, and advanced weekly reports. Access does not include Diamond-level quotas (25 goals, 50 friends, 25 calls).",
+  },
+  {
+    q: "What happens after the 20 days are over?",
+    a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically while your goal history, check-in logs, and records stay safely saved in your account. You can choose Gold (₹199/mo), Platinum (₹399/mo), or Diamond (₹1,299/mo) anytime.",
+  },
+  {
+    q: "How does payment verification work?",
+    a: "You scan our official Google Pay UPI QR code for ₹99 and submit your 12-digit UPI Transaction ID (UTR). Our team verifies the bank transaction within 6 hours and activates your 20-day Platinum Beta access.",
+  },
+  {
+    q: "What is the status of AI voice calling and WhatsApp check-ins?",
+    a: "WhatsApp check-ins activate for beta participants with valid numbers and explicit opt-in during active hours (08:00–22:00). AI voice calling is capped at 20 calls per beta user with an automatic 90-second cutoff.",
+  },
+  {
+    q: "What if I encounter a bug or confusing screen?",
+    a: "Use the integrated Feedback dialog right inside your Dashboard. Submissions go directly to engineering with priority triage.",
+  },
+];
 
 export default function BetaPageClient() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
+    <div style={{ minHeight: "100vh" }}>
       {/* 1. HERO SECTION */}
       <section
+        className="am-section-glow"
         style={{
-          paddingTop: "72px",
-          paddingBottom: "64px",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.12) 0%, rgba(8, 8, 8, 0) 70%)",
-          textAlign: "center",
+          paddingTop: "76px",
+          paddingBottom: "72px",
+          borderBottom: "1px solid var(--border-subtle)",
         }}
       >
-        <div className="container" style={{ maxWidth: "860px" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "18px" }}>
-            <span
-              className="badge badge-yellow"
-              style={{ fontSize: "0.85rem", padding: "6px 14px", fontWeight: 800, letterSpacing: "0.04em" }}
-            >
-              🚀 LIMITED TO FIRST 100 BETA USERS • 20 DAYS PLATINUM ACCESS
-            </span>
+        <div className="container-wide" style={{ maxWidth: "1020px", textAlign: "center" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap", justifyContent: "center" }}>
+            <Badge variant="urgent">100 Users Max</Badge>
+            <Badge variant="accent" dot>
+              20 Days Full Platinum Experience
+            </Badge>
           </div>
 
           <h1
             className="display-title"
-            style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", fontWeight: 900, marginBottom: "20px", lineHeight: 1.15 }}
+            style={{
+              fontSize: "clamp(2.4rem, 5.8vw, 4.75rem)",
+              marginBottom: "22px",
+            }}
           >
-            GET 20 DAYS OF AURAMIND PLATINUM FOR JUST ₹99.
+            <span style={{ color: "var(--text-display)" }}>Get 20 days of Platinum</span>{" "}
+            <span style={{ color: "var(--accent-primary)" }}>for just ₹99.</span>
           </h1>
 
           <p
             className="lead"
-            style={{ maxWidth: "760px", margin: "0 auto 32px", color: "var(--text-secondary)", fontSize: "1.15rem", lineHeight: 1.6 }}
-          >
-            Unlock the complete AuraMind Platinum experience for 20 days: manage up to 3 concurrent goals, connect with 15 friends, receive hourly WhatsApp check-ins, beta AI calling agent (up to 20 calls, max 90s per call, preview), Google Calendar integration, and advanced productivity reports.
-          </p>
-
-          {/* Pricing Highlight Box */}
-          <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "20px",
-              backgroundColor: "rgba(255, 214, 0, 0.08)",
-              border: "1px solid var(--accent-primary)",
-              borderRadius: "16px",
-              padding: "16px 28px",
-              marginBottom: "36px",
-              flexWrap: "wrap",
-              justifyContent: "center",
+              maxWidth: "740px",
+              margin: "0 auto 36px",
+              color: "var(--text-secondary)",
             }}
           >
-            <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
-                One-Time Beta Fee
-              </div>
-              <div style={{ fontSize: "2rem", fontWeight: 900, color: "var(--accent-primary)", lineHeight: 1.1 }}>
-                ₹99 <span style={{ fontSize: "0.9rem", color: "var(--text-secondary)", fontWeight: 500 }}>for 20 Days</span>
-              </div>
-            </div>
-            <div style={{ height: "36px", width: "1px", backgroundColor: "var(--border-default)" }} />
-            <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
-                Included Plan Tier
-              </div>
-              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#FFFFFF" }}>
-                Full Platinum Tier
-              </div>
-            </div>
-            <div style={{ height: "36px", width: "1px", backgroundColor: "var(--border-default)" }} />
-            <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
-                Cohort Cap
-              </div>
-              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#FFFFFF" }}>
-                100 Users Maximum
-              </div>
-            </div>
-            <div style={{ height: "36px", width: "1px", backgroundColor: "var(--border-default)" }} />
-            <div style={{ textAlign: "left" }}>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", fontWeight: 700 }}>
-                Renewal Policy
-              </div>
-              <div style={{ fontSize: "1.1rem", fontWeight: 800, color: "#10B981" }}>
-                Zero Auto-Renewals
-              </div>
-            </div>
-          </div>
+            Experience the full AuraMind Platinum workflow: up to 3 active goals, 15 accountability friends, hourly WhatsApp check-ins, up to 20 Hindi &amp; English AI voice calls (90s max), Google Calendar sync, and weekly progress reports.
+          </p>
 
-          <div>
-            <Link
-              href="/beta/checkout"
-              className="btn btn-primary btn-lg"
-              style={{
-                fontSize: "1.1rem",
-                fontWeight: 900,
-                padding: "16px 36px",
-                borderRadius: "9999px",
-                boxShadow: "0 4px 20px rgba(255, 214, 0, 0.35)",
-              }}
-            >
-              JOIN THE ₹99 BETA NOW &rarr;
-            </Link>
+          {/* Architectural Summary Bar */}
+          <Card
+            variant="featured"
+            padding="20px 28px"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+              gap: "20px",
+              textAlign: "left",
+              marginBottom: "36px",
+            }}
+          >
+            <div>
+              <div className="text-xs text-muted" style={{ textTransform: "uppercase", fontWeight: 700 }}>
+                One-Time Fee
+              </div>
+              <div className="font-display" style={{ fontSize: "1.95rem", fontWeight: 800, color: "var(--accent-primary)" }}>
+                ₹99
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted" style={{ textTransform: "uppercase", fontWeight: 700 }}>
+                Duration
+              </div>
+              <div style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--text-display)", marginTop: "6px" }}>
+                20 Days Access
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted" style={{ textTransform: "uppercase", fontWeight: 700 }}>
+                Cohort Limit
+              </div>
+              <div style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--text-display)", marginTop: "6px" }}>
+                100 Participants
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted" style={{ textTransform: "uppercase", fontWeight: 700 }}>
+                Auto-Renewal
+              </div>
+              <div style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--success)", marginTop: "6px" }}>
+                None (One-Time)
+              </div>
+            </div>
+          </Card>
+
+          <div style={{ display: "flex", justifyContent: "center", gap: "14px", flexWrap: "wrap" }}>
+            <ButtonLink href="/beta/checkout" variant="primary" size="lg" arrowBadge>
+              Claim Your ₹99 Beta Pass
+            </ButtonLink>
+            <ButtonLink href="/pricing" variant="glass" size="lg">
+              Compare All Tiers
+            </ButtonLink>
           </div>
-          <div style={{ marginTop: "12px", fontSize: "0.825rem", color: "var(--text-muted)" }}>
-            Instant access workflow • UPI QR payment verification within 6 hours
+          <div style={{ marginTop: "14px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            Manual UPI verification within 6 hours &bull; Zero hidden billing
           </div>
         </div>
       </section>
 
-      {/* 2. WHAT IS AURAMIND & HOW IT WORKS */}
-      <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-default)" }}>
-        <div className="container" style={{ maxWidth: "1000px" }}>
-          <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>
-              How It Works
-            </span>
-            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, margin: "0 0 12px" }}>
-              A System That Learns Your Real Schedule
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "640px", margin: "0 auto" }}>
-              Traditional apps give you a static to-do list that fails the moment life gets busy. AuraMind helps you plan realistic days and recover when you miss a task.
-            </p>
-          </div>
+      {/* 2. HOW IT WORKS */}
+      <section style={{ padding: "84px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="How It Works"
+            titlePrimary="A system built for"
+            titleHighlight="real schedules."
+            description="Static checklists fail the moment a workday shifts. AuraMind adjusts around your energy and keeps you progressing."
+          />
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "24px",
-            }}
-          >
-            {/* Step 1 */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#121212",
-                border: "1px solid var(--border-default)",
-                padding: "28px",
-                borderRadius: "16px",
-              }}
-            >
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "var(--accent-primary)",
-                  fontWeight: 900,
-                  fontSize: "1.2rem",
-                  marginBottom: "16px",
-                }}
-              >
-                1
+          <div className="grid-3">
+            {[
+              {
+                num: "01",
+                title: "AI Goal Planning",
+                desc: "Submit exams, coding sprints, career transitions, or fitness habits. The AI decomposes your target against your daily free hours.",
+              },
+              {
+                num: "02",
+                title: "30-Day Daily Timetable",
+                desc: "Every day receives scheduled sessions with realistic durations, priorities, and clear expected deliverables.",
+              },
+              {
+                num: "03",
+                title: "Check-Ins & Recovery",
+                desc: "Respond during your scheduled hours. When life interrupts, AuraMind rebalances upcoming days cleanly without guilt.",
+              },
+            ].map((step) => (
+              <div key={step.num} className="am-pillar-card" style={{ paddingTop: "8px" }}>
+                <div className="am-pillar-rule" />
+                <div className="font-mono text-xs" style={{ color: "var(--accent-primary)", fontWeight: 700, marginBottom: "8px" }}>
+                  STEP {step.num}
+                </div>
+                <h3 style={{ fontSize: "1.35rem", marginBottom: "10px", color: "var(--text-display)" }}>
+                  {step.title}
+                </h3>
+                <p style={{ margin: 0 }}>{step.desc}</p>
               </div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
-                AI Goal Planning
-              </h3>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
-                Submit any target: learning programming, preparing for exams, or mastering a skill. The AI analyzes your available daily hours and experience level to generate a realistic plan.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#121212",
-                border: "1px solid var(--border-default)",
-                padding: "28px",
-                borderRadius: "16px",
-              }}
-            >
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "var(--accent-primary)",
-                  fontWeight: 900,
-                  fontSize: "1.2rem",
-                  marginBottom: "16px",
-                }}
-              >
-                2
-              </div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
-                30-Day Daily Timetable
-              </h3>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
-                Every single day has concrete scheduled activities, estimated duration, priorities, and expected outcomes. The timetable is saved securely to the database.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#121212",
-                border: "1px solid var(--border-default)",
-                padding: "28px",
-                borderRadius: "16px",
-              }}
-            >
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "12px",
-                  backgroundColor: "rgba(255, 214, 0, 0.12)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "var(--accent-primary)",
-                  fontWeight: 900,
-                  fontSize: "1.2rem",
-                  marginBottom: "16px",
-                }}
-              >
-                3
-              </div>
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "8px", color: "#FFFFFF" }}>
-                Hourly Check-ins &amp; Recovery
-              </h3>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
-                AuraMind prompts you during scheduled tasks: Did you complete it? If you miss a task, it diagnoses what happened and updates future days to keep you on track without guilt.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* 3. WHAT'S INCLUDED IN THE ₹99 BETA */}
-      <section style={{ padding: "80px 0", backgroundColor: "#0C0C0C", borderBottom: "1px solid var(--border-default)" }}>
-        <div className="container" style={{ maxWidth: "900px" }}>
-          <div style={{ textAlign: "center", marginBottom: "40px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>
-              Beta Deliverables
-            </span>
-            <h2 style={{ fontSize: "2.2rem", fontWeight: 800, margin: "0 0 12px" }}>
-              What You Receive for ₹99
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-              Complete access to AuraMind&rsquo;s core productivity suite for 20 days.
-            </p>
-          </div>
+      <section style={{ padding: "84px 0", backgroundColor: "var(--bg-secondary)", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Platinum Deliverables"
+            titlePrimary="What you unlock"
+            titleHighlight="for 20 days."
+            description="Full Platinum productivity and accountability stack capped safely for our initial 100-user beta cohort."
+          />
 
-          <div
-            style={{
-              backgroundColor: "#141414",
-              border: "1px solid var(--border-default)",
-              borderRadius: "16px",
-              padding: "36px",
-            }}
-          >
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "20px" }}>
-              {[
-                {
-                  icon: "🎯",
-                  title: "Up to 3 Active Goals with Deep AI Research",
-                  desc: "Deconstruct up to 3 projects or skills into structured phases with daily task breakdown and milestone checkpoints.",
-                },
-                {
-                  icon: "📅",
-                  title: "Personalised 30-Day Daily Timetables",
-                  desc: "Daily activities with start/end allocations, task descriptions, and clear deliverables saved securely to Supabase.",
-                },
-                {
-                  icon: "💬",
-                  title: "Hourly WhatsApp Check-ins & Alerts",
-                  desc: "Proactive WhatsApp messages delivered during scheduled focus blocks to track task execution and prompt check-ins.",
-                },
-                {
-                  icon: "📞",
-                  title: "AI Calling Agent (Up to 20 Calls, Max 90s Each)",
-                  desc: "Up to 20 conversational AI accountability calls (hard capped at 90 seconds per call with automatic termination) in Hindi & English to verify completed tasks and next steps.",
-                },
-                {
-                  icon: "📅",
-                  title: "Basic Google Calendar Integration",
-                  desc: "Sync your 30-day goal timetable activities directly to Google Calendar so you never miss scheduled focus blocks.",
-                },
-                {
-                  icon: "🤝",
-                  title: "Up to 15 Accountability Friends & World Chat",
-                  desc: "Connect with up to 15 friends, exchange private messages, and participate in World Chat with AuraSentinel security moderation.",
-                },
-                {
-                  icon: "⏱️",
-                  title: "Focus Timer with Distraction Logging",
-                  desc: "Integrated Pomodoro timer (25m, 50m, 90m) that tracks verified focus minutes, logs distractions, and earns progression XP.",
-                },
-                {
-                  icon: "🔄",
-                  title: "Missed-Task Adaptive Timetable Recovery",
-                  desc: "Life happens. If you miss days, AI dynamically recalculates upcoming days to keep you moving forward without backlog guilt.",
-                },
-                {
-                  icon: "📊",
-                  title: "Daily & Advanced Weekly Productivity Reports",
-                  desc: "Verified database-backed summaries of focus minutes, task completion percentages, and personalized next-step suggestions.",
-                },
-                {
-                  icon: "🔒",
-                  title: "Platinum Limits (Beta vs Diamond Notice)",
-                  desc: "Beta includes full Platinum feature set with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive limits (25 goals, 50 friends, 25 calls) are not unlocked.",
-                },
-                {
-                  icon: "🛡️",
-                  title: "Zero Hidden Charges & Automatic 20-Day Expiry",
-                  desc: "One-time ₹99 payment with zero recurring billing. Your beta access expires automatically after 20 days.",
-                },
-              ].map((item, idx) => (
-                <div key={idx} style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
-                  <span style={{ fontSize: "1.4rem", lineHeight: 1.2 }}>{item.icon}</span>
-                  <div>
-                    <h4 style={{ fontSize: "1rem", fontWeight: 700, margin: "0 0 4px", color: "#FFFFFF" }}>
-                      {item.title}
-                    </h4>
-                    <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
-                      {item.desc}
-                    </p>
-                  </div>
+          <div className="grid-2">
+            {[
+              {
+                icon: <IconTarget size={18} />,
+                title: "Up to 3 Active Goals + Deep AI Research",
+                desc: "Break down 3 concurrent targets into structured learning phases with milestone checkpoints.",
+              },
+              {
+                icon: <IconCalendar size={18} />,
+                title: "Personalised 30-Day Timetables + Calendar Sync",
+                desc: "Saved to Supabase with Google Calendar event scheduling so every session is visible.",
+              },
+              {
+                icon: <IconMessage size={18} />,
+                title: "Hourly WhatsApp Check-Ins & Prompts",
+                desc: "Opt-in WhatsApp prompts during your focus hours to log completion or distraction blockers.",
+              },
+              {
+                icon: <IconPhone size={18} />,
+                title: "AI Calling Agent (20 Calls, 90s Cutoff)",
+                desc: "Conversational Hindi & English check-in calls capped strictly at 20 calls and 90 seconds per call.",
+              },
+              {
+                icon: <IconUsers size={18} />,
+                title: "15 Accountability Friends & Live Community",
+                desc: "Private friend DMs plus World Chat safeguarded by automated moderation.",
+              },
+              {
+                icon: <IconClock size={18} />,
+                title: "Focus Timer, XP & Adaptive Recovery",
+                desc: "Track verified focus blocks, log distractions, earn XP, and regenerate missed-task schedules.",
+              },
+              {
+                icon: <IconBarChart size={18} />,
+                title: "Daily & Advanced Weekly Reports",
+                desc: "Real metrics calculated directly from completed tasks and logged focus duration.",
+              },
+              {
+                icon: <IconShield size={18} />,
+                title: "Strict Cost Safety & Zero Auto-Renewal",
+                desc: "Explicit opt-ins, quiet hours respected, and automatic 20-day expiry with zero surprise bills.",
+              },
+            ].map((item) => (
+              <Card key={item.title} variant="interactive" padding="24px" style={{ display: "flex", gap: "16px", alignItems: "flex-start" }}>
+                <div className="bento-card-icon">{item.icon}</div>
+                <div>
+                  <h4 style={{ fontSize: "1.05rem", marginBottom: "6px", color: "var(--text-display)" }}>
+                    {item.title}
+                  </h4>
+                  <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+                    {item.desc}
+                  </p>
                 </div>
-              ))}
-            </div>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3.5 TARGET AUDIENCE COHORTS */}
-      <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-default)", backgroundColor: "#0A0A0A" }}>
-        <div className="container" style={{ maxWidth: "1000px" }}>
-          <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "12px" }}>
-              Target Cohorts
-            </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "16px" }}>
-              Who Is AuraMind Beta Built For?
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "680px", margin: "0 auto" }}>
-              AuraMind is engineered specifically for individuals who have clear ambition but struggle with follow-through, procrastination, and lack of daily accountability.
-            </p>
-          </div>
+      {/* 4. TARGET COHORTS & EXPECTATIONS */}
+      <section style={{ padding: "84px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Built For"
+            titlePrimary="Focused students,"
+            titleHighlight="builders & learners."
+          />
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "24px",
-            }}
-          >
+          <div className="grid-3" style={{ marginBottom: "48px" }}>
             {[
               {
-                icon: "📚",
+                icon: <IconTarget size={18} />,
                 title: "Competitive Exam Aspirants",
-                subtitle: "UPSC CSE, JEE Advanced, NEET, GATE & CA Final",
-                desc: "Follow rigid 8-to-12 hour daily revision timetables. Replace distraction with hourly check-ins and AI voice accountability to ensure full syllabus coverage without burnout.",
+                subtitle: "UPSC, JEE, NEET, GATE & CA",
+                desc: "Maintain 8–12h revision structure with calm hourly check-ins and recovery buffers.",
               },
               {
-                icon: "💻",
+                icon: <IconZap size={18} />,
                 title: "Engineers & Self-Taught Devs",
-                subtitle: "Full-Stack, AI Systems, Cloud & DSA Sprints",
-                desc: "Turn vague 'learn AI' goals into structured 30-day technical milestones with daily coding blocks, verified focus minutes, and adaptive timetable recovery when work gets busy.",
+                subtitle: "Full-Stack, AI Systems & DSA",
+                desc: "Turn long roadmaps into daily focused build sessions and verified shipping consistency.",
               },
               {
-                icon: "🚀",
-                title: "Founders & Working Professionals",
-                subtitle: "MVP Launches, Writing, Fitness & Skill-Building",
-                desc: "Execute consistent early-morning or late-evening deep work blocks. Get actionable accountability calls and progress metrics that keep you shipping week after week.",
+                icon: <IconUsers size={18} />,
+                title: "Founders & Working Learners",
+                subtitle: "Morning & Evening Deep Work",
+                desc: "Protect early mornings or post-work hours and hold streaks with peers.",
               },
-            ].map((cohort, idx) => (
-              <div
-                key={idx}
-                style={{
-                  backgroundColor: "#121212",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "14px",
-                  padding: "28px 24px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
-              >
-                <div style={{ fontSize: "2rem" }}>{cohort.icon}</div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 800, margin: 0, color: "#FFFFFF" }}>
+            ].map((cohort) => (
+              <Card key={cohort.title} variant="panel" padding="28px">
+                <div className="bento-card-icon" style={{ marginBottom: "18px" }}>
+                  {cohort.icon}
+                </div>
+                <h3 style={{ fontSize: "1.2rem", marginBottom: "6px", color: "var(--text-display)" }}>
                   {cohort.title}
                 </h3>
-                <div style={{ fontSize: "0.8rem", color: "var(--accent-primary)", fontWeight: 700 }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--accent-primary)", fontWeight: 700, marginBottom: "10px" }}>
                   {cohort.subtitle}
                 </div>
-                <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.6 }}>
-                  {cohort.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. BETA PARTICIPANT EXPECTATIONS */}
-      <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-default)" }}>
-        <div className="container" style={{ maxWidth: "800px", textAlign: "center" }}>
-          <span className="badge badge-yellow" style={{ marginBottom: "12px" }}>
-            Beta Expectations
-          </span>
-          <h2 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "16px" }}>
-            Why We Are Running a Paid 100-User Beta
-          </h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", lineHeight: 1.7, marginBottom: "28px" }}>
-            We want serious learners who genuinely want to build consistency on a real goal. The ₹99 fee covers our server and AI infrastructure while ensuring every participant is committed to using the system daily and providing honest feedback.
-          </p>
-
-          <div
-            style={{
-              backgroundColor: "#161616",
-              border: "1px solid var(--border-default)",
-              borderRadius: "12px",
-              padding: "24px",
-              textAlign: "left",
-              marginBottom: "36px",
-            }}
-          >
-            <h4 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--accent-primary)", marginBottom: "12px" }}>
-              What We Ask From Beta Testers:
-            </h4>
-            <ul style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.8, paddingLeft: "20px", margin: 0 }}>
-              <li>Pick 1 real goal you genuinely want to accomplish over the next 20 to 30 days.</li>
-              <li>Log your daily focus blocks and respond honestly to hourly check-ins.</li>
-              <li>Report any bugs, incorrect timetables, or confusing UI using the built-in feedback button.</li>
-              <li>Give us your honest feedback so we can refine the product before public launch.</li>
-            </ul>
-          </div>
-
-          <Link
-            href="/beta/checkout"
-            className="btn btn-primary btn-lg"
-            style={{ fontSize: "1.05rem", fontWeight: 800, padding: "14px 32px" }}
-          >
-            CLAIM YOUR BETA SLOT NOW (₹99) &rarr;
-          </Link>
-        </div>
-      </section>
-
-      {/* 5. FAQ FOR BETA */}
-      <section style={{ padding: "72px 0" }}>
-        <div className="container" style={{ maxWidth: "760px" }}>
-          <h2 style={{ fontSize: "1.8rem", fontWeight: 800, textAlign: "center", marginBottom: "36px" }}>
-            Beta Programme FAQ
-          </h2>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {[
-              {
-                q: "What features are included in the ₹99 Beta Programme?",
-                a: "Every approved beta participant receives the complete AuraMind Platinum experience for 20 days: up to 3 concurrent active goals, up to 15 accountability friends, hourly WhatsApp check-ins, AI voice calling agent (up to 20 calls in Hindi/English, max 90s each, preview), basic Google Calendar scheduling, focus timer with distraction logging, XP levels, and advanced weekly reports. Access does not include Diamond-level quotas (25 goals, 50 friends, 25 calls).",
-              },
-              {
-                q: "What happens after the 20 days are over?",
-                a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically. Your goal history, check-in logs, and progression records remain safely stored in your account. You can choose to upgrade to Gold (₹199/mo), Platinum (₹399/mo), or Diamond (₹1,299/mo) whenever you are ready.",
-              },
-              {
-                q: "How does payment verification work?",
-                a: "You scan our official Google Pay UPI QR code for ₹99 and submit your 12-digit UPI Transaction ID (UTR). Our administrative team verifies the bank credit within 6 hours and immediately activates your 20-day Platinum Beta access.",
-              },
-              {
-                q: "What is the status of AI voice calling and WhatsApp check-ins?",
-                a: "WhatsApp check-in integration is operational for beta cohorts with connected phone numbers and explicit opt-in during active hours (08:00–22:00). AI Voice Calling is capped at 20 calls per user for the 20-day programme with an automatic 90-second duration hard cutoff and Hindi/English support.",
-              },
-              {
-                q: "What if I encounter an error or confusing feature?",
-                a: "A dedicated Beta Feedback button is present on your dashboard. Submissions go directly to our engineering team with critical, high, medium, and low priority triage.",
-              },
-            ].map((faq, idx) => (
-              <div
-                key={idx}
-                style={{
-                  backgroundColor: "#121212",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "12px",
-                  padding: "20px 24px",
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#FFFFFF", marginBottom: "8px" }}>
-                  {faq.q}
-                </div>
-                <div style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-                  {faq.a}
-                </div>
-              </div>
+                <p style={{ margin: 0, fontSize: "0.88rem" }}>{cohort.desc}</p>
+              </Card>
             ))}
           </div>
 
-          <div style={{ textAlign: "center", marginTop: "48px" }}>
-            <Link href="/beta/checkout" className="btn btn-primary btn-lg" style={{ fontWeight: 800 }}>
-              JOIN THE ₹99 BETA &rarr;
-            </Link>
+          <Card variant="glass" padding="28px" style={{ maxWidth: "820px", margin: "0 auto", textAlign: "center" }}>
+            <h3 style={{ fontSize: "1.25rem", marginBottom: "10px" }}>
+              What we ask from our 100 beta participants
+            </h3>
+            <p style={{ marginBottom: "22px", fontSize: "0.92rem" }}>
+              Pick one genuine 20–30 day goal, log daily sessions honestly, and submit bug reports using the Feedback button so we make the final public launch bulletproof.
+            </p>
+            <ButtonLink href="/beta/checkout" variant="primary" size="lg" arrowBadge>
+              Reserve Your ₹99 Beta Spot
+            </ButtonLink>
+          </Card>
+        </div>
+      </section>
+
+      {/* 5. BETA FAQ (Kaze Sticky Split Accordion) */}
+      <section style={{ padding: "84px 0" }}>
+        <div className="container-wide">
+          <div className="am-split-12" style={{ gap: "48px" }}>
+            <div className="am-sticky-col">
+              <div className="am-eyebrow" style={{ marginBottom: "14px" }}>
+                <span className="am-pulse-dot" />
+                <span>Beta Questions</span>
+              </div>
+              <h2 style={{ fontSize: "clamp(2rem, 4vw, 3.2rem)", lineHeight: 0.96, marginBottom: "16px" }}>
+                <span style={{ color: "var(--text-display)" }}>Everything about</span>{" "}
+                <span style={{ color: "var(--accent-primary)" }}>the beta.</span>
+              </h2>
+              <p style={{ marginBottom: "24px" }}>
+                Clear pricing, transparent calling caps, and no automatic renewals.
+              </p>
+              <Link href="/beta/checkout" className="am-btn am-btn-primary am-btn-glow">
+                Proceed to ₹99 Checkout &rarr;
+              </Link>
+            </div>
+
+            <div>
+              {BETA_FAQS.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className={`am-faq-item ${isOpen ? "open" : ""}`}
+                    style={
+                      idx === BETA_FAQS.length - 1
+                        ? { borderBottom: "1px solid var(--border-subtle)" }
+                        : undefined
+                    }
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "16px",
+                        background: "transparent",
+                        border: "none",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        padding: 0,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          fontSize: "1.12rem",
+                          fontWeight: 700,
+                          color: "var(--text-display)",
+                        }}
+                      >
+                        {faq.q}
+                      </span>
+                      <span className="am-faq-toggle" aria-hidden="true">
+                        <IconPlus size={15} />
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p style={{ marginTop: "12px", marginBottom: 0, fontSize: "0.92rem", paddingRight: "48px" }}>
+                        {faq.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

@@ -50,6 +50,7 @@ html.dark {
   --drawer-bg: rgba(10, 10, 11, 0.96);
   --backdrop-overlay: rgba(10, 10, 11, 0.76);
   --code-bg: #141416;
+  --qr-paper: #ffffff;
 
   /* Ambient Rings & Shadows */
   --bento-ring-color: rgba(255, 214, 0, 0.045);

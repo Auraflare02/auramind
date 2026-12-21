@@ -4,6 +4,26 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GOAL_CATEGORIES, getCategoryConfig, formatLevel } from "@/lib/categories";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  IconArrowRight,
+  IconBarChart,
+  IconCalendar,
+  IconCheck,
+  IconClock,
+  IconMessage,
+  IconPhone,
+  IconPlus,
+  IconShield,
+  IconSparkles,
+  IconTarget,
+  IconZap,
+  PricingCard,
+  SectionHeader,
+} from "@/components/ui";
 
 const WIZARD_STEPS = [
   { id: 1, label: "Goal" },
@@ -45,14 +65,13 @@ const GOAL_QUICK_PRESETS: Array<{
 const FOCUS_WINDOWS: Array<{
   id: "morning" | "afternoon" | "evening" | "night";
   label: string;
-  icon: string;
   time: string;
   hint: string;
 }> = [
-  { id: "morning", label: "Morning", icon: "🌅", time: "06:00 – 11:00", hint: "Peak clarity before distractions" },
-  { id: "afternoon", label: "Afternoon", icon: "☀️", time: "12:00 – 17:00", hint: "Steady structured execution" },
-  { id: "evening", label: "Evening", icon: "🌆", time: "17:00 – 21:00", hint: "Post-work or classes momentum" },
-  { id: "night", label: "Night", icon: "🌙", time: "21:00 – 01:00", hint: "Quiet late-night deep work" },
+  { id: "morning", label: "Morning", time: "06:00 – 11:00", hint: "Peak clarity before distractions" },
+  { id: "afternoon", label: "Afternoon", time: "12:00 – 17:00", hint: "Steady structured execution" },
+  { id: "evening", label: "Evening", time: "17:00 – 21:00", hint: "Post-work or classes momentum" },
+  { id: "night", label: "Night", time: "21:00 – 01:00", hint: "Quiet late-night deep work" },
 ];
 
 const COMMITMENT_QUICK_TAGS = [
@@ -67,6 +86,25 @@ const DISTRACTION_QUICK_TAGS = [
   "Social media",
   "Afternoon fatigue",
   "Procrastinating hard tasks",
+];
+
+const HOME_FAQS = [
+  {
+    q: "How does AuraMind keep me accountable after generating my plan?",
+    a: "Instead of leaving you with a static checklist, AuraMind runs hourly in-app check-ins, optional WhatsApp prompts, Hindi & English AI calling reminders (Platinum/Diamond & Beta), and missed-task recovery rebalancing whenever life gets busy.",
+  },
+  {
+    q: "What makes the 30-day timetable realistic for Indian schedules?",
+    a: "Every plan calibrates to your exact daily free hours, fixed commitments (classes, commute, work), and preferred focus window (morning, afternoon, evening, or night) instead of unrealistic textbook expectations.",
+  },
+  {
+    q: "What do I unlock with the ₹99 Beta Programme?",
+    a: "A one-time ₹99 pass gives you 20 days of full Platinum-level access — up to 3 concurrent goals, 15 accountability friends, hourly WhatsApp check-ins, up to 20 AI calls (90s max), Google Calendar sync, Focus Timer, and daily reports — with zero auto-renewals.",
+  },
+  {
+    q: "Can I use AuraMind only with email login and Google Sign-In?",
+    a: "Yes. Your goals, 30-day timetables, check-ins, focus sessions, and messages are stored privately under your authenticated account via Google Sign-In or Email, backed by database Row Level Security.",
+  },
 ];
 
 function toggleTagInCommaList(currentValue: string, tag: string): string {
@@ -112,7 +150,6 @@ export default function HomePageClient() {
   const [constraints, setConstraints] = useState("");
   const [timezone, setTimezone] = useState("UTC");
 
-  // Multi-step onboarding state (Steps 1 to 5)
   const [formStep, setFormStep] = useState(1);
 
   // Interactive Product Preview Tab State
@@ -120,10 +157,10 @@ export default function HomePageClient() {
   const [previewTimerSec, setPreviewTimerSec] = useState(25 * 60);
   const [previewTimerActive, setPreviewTimerActive] = useState(false);
 
-  // Request lookup state
-  const [lookupCode, setLookupCode] = useState("");
+  // FAQ interactive state
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  // Submission state & AI Synthesis state
+  // Submission state
   const [busy, setBusy] = useState(false);
   const [generationStep, setGenerationStep] = useState(0);
   const [err, setErr] = useState("");
@@ -136,17 +173,15 @@ export default function HomePageClient() {
   const [isStartingDirectly, setIsStartingDirectly] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Auto-detect timezone
   useEffect(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (tz) setTimezone(tz);
     } catch {
-      // Default to UTC
+      // Fallback UTC
     }
   }, []);
 
-  // Check user authentication status
   useEffect(() => {
     async function checkAuth() {
       try {
@@ -166,18 +201,18 @@ export default function HomePageClient() {
     checkAuth();
   }, []);
 
-  // Mini timer runner for interactive hero preview
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (previewTimerActive) {
       interval = setInterval(() => {
         setPreviewTimerSec((prev) => (prev > 0 ? prev - 1 : 25 * 60));
       }, 1000);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [previewTimerActive]);
 
-  // Animate generation steps while busy
   useEffect(() => {
     if (!busy) {
       setGenerationStep(0);
@@ -189,7 +224,6 @@ export default function HomePageClient() {
     return () => clearInterval(interval);
   }, [busy]);
 
-  // Update level defaults when category changes
   const activeCategoryConfig = getCategoryConfig(category);
 
   const handleCategoryChange = (newCat: string) => {
@@ -252,8 +286,10 @@ export default function HomePageClient() {
         plan: data.plan,
         researchData: data.research_data,
       });
-    } catch (e: any) {
-      setErr(e.message || "An unexpected error occurred. Please check your connection.");
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "An unexpected error occurred. Please check your connection.";
+      setErr(message);
     } finally {
       setBusy(false);
     }
@@ -285,10 +321,22 @@ export default function HomePageClient() {
   };
 
   const GEN_STEPS = [
-    { title: "Analyzing Your Goal & Schedule", desc: `Calibrating ${hours}h daily budget inside your peak ${focus} window.` },
-    { title: "Synthesizing Goal Intelligence Blueprint", desc: "Isolating key milestones, required skills, and practical checkpoints." },
-    { title: "Building 30-Day Execution Timetable", desc: "Constructing daily focus blocks with clear, actionable criteria." },
-    { title: "Running Quality & Feasibility Check", desc: "Ensuring tasks are realistic, personalized, and structured for daily consistency." },
+    {
+      title: "Analyzing Your Goal & Schedule",
+      desc: `Calibrating ${hours}h daily budget inside your peak ${focus} window.`,
+    },
+    {
+      title: "Synthesizing Goal Intelligence Blueprint",
+      desc: "Isolating key milestones, required skills, and practical checkpoints.",
+    },
+    {
+      title: "Building 30-Day Execution Timetable",
+      desc: "Constructing daily focus blocks with clear, actionable criteria.",
+    },
+    {
+      title: "Running Quality & Feasibility Check",
+      desc: "Ensuring tasks are realistic, personalized, and structured for daily consistency.",
+    },
   ];
 
   const formatTimerDigits = (sec: number) => {
@@ -299,649 +347,549 @@ export default function HomePageClient() {
 
   return (
     <div>
-      {/* 1. HERO SECTION */}
-      <section className="futuristic-rings-container" style={{ paddingTop: "80px", paddingBottom: "72px" }}>
-        <div className="futuristic-rings" style={{ top: "25%", left: "75%", opacity: 0.6 }} aria-hidden="true" />
-        <div className="container" style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ maxWidth: "820px", marginBottom: "48px" }}>
-            <div
-              className="badge badge-yellow"
-              style={{
-                marginBottom: "20px",
-                padding: "6px 14px",
-                fontSize: "0.82rem",
-                fontWeight: 700,
-              }}
-            >
-              <span className="badge-dot" />
-              <span>AuraMind &bull; Your Personal AI Accountability Assistant</span>
-            </div>
-
-            <h1 className="display-title" style={{ marginBottom: "16px" }}>
-              Your Personal AI Accountability Assistant.
-            </h1>
-
-            <p style={{ maxWidth: "760px", marginBottom: "18px", fontSize: "1.35rem", color: "#FFFFFF", fontWeight: 700, lineHeight: 1.4 }}>
-              &ldquo;Stop setting goals and abandoning them. Start following through with AI-powered accountability.&rdquo;
-            </p>
-
-            <p className="lead" style={{ maxWidth: "700px", marginBottom: "32px", fontSize: "1.05rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-              Most productivity apps are just passive to-do lists. AuraMind doesn&apos;t just help you create goals — it researches your goal with AI, builds a personalized 30-day timetable, sends scheduled hourly check-ins, tracks your focus time, and helps you recover whenever you fall behind.
-            </p>
-
-            <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", alignItems: "center" }}>
-              <Link href="/beta" className="btn btn-primary btn-lg" style={{ fontWeight: 800 }}>
-                🚀 JOIN THE ₹99 BETA
-              </Link>
-              <a href="#how-it-works" className="btn btn-secondary btn-lg">
-                See How It Works &darr;
-              </a>
-              <a href="#create-goal" className="btn btn-secondary btn-lg">
-                Create 30-Day Plan &rarr;
-              </a>
-              <Link href="/pricing" className="btn btn-secondary btn-lg">
-                View Pricing
-              </Link>
-            </div>
-          </div>
-
-          {/* REAL APPLICATION DEMONSTRATION WORKSPACE */}
-          <div id="product-preview" className="surface-elevated" style={{ padding: "0", overflow: "hidden" }}>
-            {/* Top Workspace Bar */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 20px",
-                borderBottom: "1px solid var(--border-default)",
-                backgroundColor: "var(--bg-secondary)",
-                flexWrap: "wrap",
-                gap: "10px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span className="badge badge-yellow">Live Preview</span>
-                <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)" }}>
-                  Goal: Full-Stack Cloud Architecture &amp; Python Services
-                </span>
-                <span className="text-xs text-muted" style={{ display: "inline-block" }}>
-                  Day 1 of 30 &bull; Foundation Phase
-                </span>
+      {/* 1. NOCTURNAL HERO (Kaze Two-Column Architecture + Interactive Studio Console) */}
+      <section
+        className="am-section-glow futuristic-rings-container"
+        style={{
+          paddingTop: "68px",
+          paddingBottom: "72px",
+          position: "relative",
+        }}
+      >
+        <div
+          className="futuristic-rings"
+          style={{ top: "18%", left: "82%", opacity: 0.5 }}
+          aria-hidden="true"
+        />
+        <div className="container-wide" style={{ position: "relative", zIndex: 1 }}>
+          <div className="am-split-12" style={{ alignItems: "center", marginBottom: "56px" }}>
+            {/* Left Copy & CTAs */}
+            <div>
+              <div className="am-eyebrow" style={{ marginBottom: "22px", flexWrap: "wrap" }}>
+                <span className="am-pulse-dot" />
+                <span style={{ color: "var(--accent-primary)" }}>Beta cohort</span>
+                <span style={{ color: "var(--text-dim)" }}>/</span>
+                <span>30-day adaptive plans</span>
+                <span style={{ color: "var(--text-dim)" }}>/</span>
+                <span>India-first AI accountability</span>
               </div>
 
-              {/* Workspace Navigation Tabs */}
-              <div className="tabs-nav" style={{ margin: 0 }}>
-                <button
-                  type="button"
-                  className={`tabs-nav-btn ${previewTab === "timetable" ? "active" : ""}`}
-                  onClick={() => setPreviewTab("timetable")}
+              <h1
+                className="display-title"
+                style={{
+                  fontSize: "clamp(2.65rem, 6vw, 5.15rem)",
+                  lineHeight: 0.96,
+                  letterSpacing: "-0.038em",
+                  marginBottom: "24px",
+                }}
+              >
+                <span style={{ display: "block", color: "var(--text-display)" }}>
+                  Stop setting goals.
+                </span>
+                <span style={{ display: "block", color: "var(--text-dim)" }}>
+                  Follow through daily.
+                </span>
+              </h1>
+
+              <p
+                className="lead"
+                style={{
+                  maxWidth: "560px",
+                  marginBottom: "32px",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                AuraMind researches your goal, builds a personalized 30-day timetable around your real schedule, checks in via WhatsApp and Hindi AI phone calls, and rebalances your week whenever you fall behind.
+              </p>
+
+              {/* Primary Bone Pill CTA + Glass Secondary CTA */}
+              <div
+                style={{
+                  display: "flex",
+                  gap: "16px",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  marginBottom: "28px",
+                }}
+              >
+                <ButtonLink href="/beta" variant="primary" size="lg" arrowBadge>
+                  Join ₹99 Beta Pass
+                </ButtonLink>
+                <ButtonLink href="#create-goal" variant="glass" size="lg">
+                  Create 30-Day Plan
+                </ButtonLink>
+                <Link
+                  href="/pricing"
+                  style={{
+                    fontSize: "0.9rem",
+                    fontWeight: 600,
+                    color: "var(--text-display)",
+                    textDecoration: "none",
+                    padding: "6px 4px",
+                  }}
                 >
-                  Timetable
-                </button>
-                <button
-                  type="button"
-                  className={`tabs-nav-btn ${previewTab === "timer" ? "active" : ""}`}
-                  onClick={() => setPreviewTab("timer")}
-                >
-                  Focus Timer
-                </button>
-                <button
-                  type="button"
-                  className={`tabs-nav-btn ${previewTab === "checkin" ? "active" : ""}`}
-                  onClick={() => setPreviewTab("checkin")}
-                >
-                  Hourly Check-in
-                </button>
-                <button
-                  type="button"
-                  className={`tabs-nav-btn ${previewTab === "ai" ? "active" : ""}`}
-                  onClick={() => setPreviewTab("ai")}
-                >
-                  Ask AuraMind
-                </button>
+                  Compare Plans &rarr;
+                </Link>
               </div>
-            </div>
 
-            {/* Preview Tab Contents */}
-            <div style={{ padding: "24px" }}>
-              {previewTab === "timetable" && (
-                <div>
-                  <div className="flex-between" style={{ marginBottom: "16px" }}>
-                    <div>
-                      <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Today&rsquo;s Scheduled Blocks &bull; Day 1</h3>
-                      <p style={{ margin: "2px 0 0", fontSize: "0.825rem" }}>
-                        Scheduled during your preferred 07:00 &ndash; 11:00 morning focus window.
-                      </p>
-                    </div>
-                    <span className="badge badge-neutral">3 Blocks &bull; 2.5h Total</span>
-                  </div>
-
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div className="task-item active-current priority-high">
-                      <div className="flex-between" style={{ marginBottom: "4px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span className="font-mono text-xs text-yellow font-bold">07:00 &ndash; 07:50</span>
-                          <span className="badge badge-yellow">Learn &bull; High Priority</span>
-                          <span className="badge badge-success" style={{ fontSize: "0.7rem", padding: "2px 6px" }}>In Progress</span>
-                        </div>
-                        <span className="text-xs text-muted">50m duration</span>
-                      </div>
-                      <strong style={{ fontSize: "0.95rem", color: "var(--text-primary)" }}>
-                        Core Runtime Mechanics: Event Loops &amp; Memory Models
-                      </strong>
-                      <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
-                        Goal: Understand core async execution and build confidence with clean, working code.
-                      </div>
-                    </div>
-
-                    <div className="task-item priority-medium">
-                      <div className="flex-between" style={{ marginBottom: "4px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span className="font-mono text-xs text-secondary font-bold">08:00 &ndash; 08:50</span>
-                          <span className="badge badge-neutral">Practice &bull; Medium Priority</span>
-                        </div>
-                        <span className="text-xs text-muted">50m duration</span>
-                      </div>
-                      <strong style={{ fontSize: "0.95rem", color: "var(--text-primary)" }}>
-                        Guided Implementation Drills: Concurrency Benchmarking
-                      </strong>
-                      <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
-                        Goal: Hands-on exercises and practical drills to apply what you learned.
-                      </div>
-                    </div>
-
-                    <div className="task-item priority-low">
-                      <div className="flex-between" style={{ marginBottom: "4px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span className="font-mono text-xs text-muted font-bold">09:00 &ndash; 09:30</span>
-                          <span className="badge badge-neutral">Review &bull; Low Priority</span>
-                        </div>
-                        <span className="text-xs text-muted">30m duration</span>
-                      </div>
-                      <strong style={{ fontSize: "0.95rem", color: "var(--text-primary)" }}>
-                        Active Retrieval &amp; Check-In Reflection
-                      </strong>
-                      <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
-                        Goal: Quick review and hourly check-in to confirm today&apos;s progress.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {previewTab === "timer" && (
-                <div style={{ textAlign: "center", padding: "16px 0" }}>
-                  <span className="badge badge-yellow" style={{ marginBottom: "12px" }}>
-                    Active Sprint: Core Runtime Mechanics
+              {/* Kaze-Inspired Compact Featured Promo Pill */}
+              <Link
+                href="/beta"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "14px",
+                  padding: "10px 18px",
+                  borderRadius: "9999px",
+                  backgroundColor: "var(--glass-2)",
+                  border: "1px solid var(--border-subtle)",
+                  textDecoration: "none",
+                  transition: "all var(--transition-fast)",
+                  maxWidth: "100%",
+                }}
+              >
+                <span
+                  style={{
+                    width: "34px",
+                    height: "34px",
+                    borderRadius: "50%",
+                    backgroundColor: "var(--accent-muted)",
+                    border: "1px solid var(--accent-border)",
+                    color: "var(--accent-primary)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <IconSparkles size={15} />
+                </span>
+                <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                  <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent-primary)", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <span className="am-pulse-dot" style={{ width: "5px", height: "5px" }} />
+                    <span>Featured Cohort Pass</span>
                   </span>
-                  <div
-                    className="font-mono font-bold"
+                  <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text-display)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    20 Days AuraMind Platinum &bull; No Auto-Renewal
+                  </span>
+                </span>
+                <span className="font-mono" style={{ fontWeight: 800, color: "var(--text-display)", fontSize: "0.92rem", paddingLeft: "6px" }}>
+                  ₹99
+                </span>
+                <span style={{ color: "var(--text-muted)" }}>
+                  <IconArrowRight size={14} />
+                </span>
+              </Link>
+            </div>
+
+            {/* Right Visual Focal Block: Live Obsidian Focus Preview Console */}
+            <Card
+              id="product-preview"
+              variant="featured"
+              padding="0"
+              style={{ overflow: "hidden" }}
+            >
+              {/* Window Top Bar */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "16px 20px",
+                  borderBottom: "1px solid var(--border-subtle)",
+                  backgroundColor: "var(--bg-secondary)",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                  <Badge variant="accent" dot>
+                    Live Workspace
+                  </Badge>
+                  <span
                     style={{
-                      fontSize: "4.2rem",
-                      letterSpacing: "-0.04em",
-                      color: previewTimerActive ? "var(--accent-primary)" : "var(--text-primary)",
-                      marginBottom: "16px",
-                      lineHeight: 1,
+                      fontSize: "0.82rem",
+                      fontWeight: 600,
+                      color: "var(--text-display)",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
-                    {formatTimerDigits(previewTimerSec)}
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "16px" }}>
+                    Day 1 &bull; Full-Stack &amp; Python Track
+                  </span>
+                </div>
+
+                <div className="tabs-nav">
+                  {(
+                    [
+                      { id: "timetable", label: "Timetable" },
+                      { id: "timer", label: "Focus Timer" },
+                      { id: "checkin", label: "Check-in" },
+                      { id: "ai", label: "AI Coach" },
+                    ] as const
+                  ).map((tab) => (
                     <button
+                      key={tab.id}
                       type="button"
-                      className="btn btn-primary"
-                      onClick={() => setPreviewTimerActive(!previewTimerActive)}
+                      className={`tabs-nav-btn ${previewTab === tab.id ? "active" : ""}`}
+                      onClick={() => setPreviewTab(tab.id)}
                     >
-                      {previewTimerActive ? "Pause Sprint" : "Start Sprint"}
+                      {tab.label}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => {
-                        setPreviewTimerActive(false);
-                        setPreviewTimerSec(25 * 60);
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ padding: "24px" }}>
+                {previewTab === "timetable" && (
+                  <div>
+                    <div className="flex-between" style={{ marginBottom: "16px", flexWrap: "wrap" }}>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Today&rsquo;s Morning Window</h3>
+                        <p style={{ margin: "4px 0 0", fontSize: "0.82rem" }}>
+                          Calibrated to your 07:00 &ndash; 11:00 high-clarity hours.
+                        </p>
+                      </div>
+                      <Badge variant="glass">3 Blocks &bull; 2.5h</Badge>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <div className="task-item active-current priority-high">
+                        <div className="flex-between" style={{ marginBottom: "6px", flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                            <span className="font-mono text-xs text-yellow font-bold">07:00 &ndash; 07:50</span>
+                            <Badge variant="accent">High Priority</Badge>
+                            <Badge variant="success">Active</Badge>
+                          </div>
+                          <span className="text-xs text-muted">50 min</span>
+                        </div>
+                        <strong style={{ fontSize: "0.94rem", color: "var(--text-display)" }}>
+                          Core Runtime Mechanics: Event Loops &amp; Memory
+                        </strong>
+                        <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
+                          Expected outcome: Build clean async patterns with zero blocking I/O.
+                        </div>
+                      </div>
+
+                      <div className="task-item priority-medium">
+                        <div className="flex-between" style={{ marginBottom: "6px", flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span className="font-mono text-xs text-secondary font-bold">08:00 &ndash; 08:50</span>
+                            <Badge variant="glass">Practice Drill</Badge>
+                          </div>
+                          <span className="text-xs text-muted">50 min</span>
+                        </div>
+                        <strong style={{ fontSize: "0.94rem", color: "var(--text-display)" }}>
+                          Concurrency Implementation Drills
+                        </strong>
+                        <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
+                          Apply core concepts inside timed benchmark tasks.
+                        </div>
+                      </div>
+
+                      <div className="task-item priority-low" style={{ marginBottom: 0 }}>
+                        <div className="flex-between" style={{ marginBottom: "6px", flexWrap: "wrap" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            <span className="font-mono text-xs text-muted font-bold">09:00 &ndash; 09:30</span>
+                            <Badge variant="glass">Review</Badge>
+                          </div>
+                          <span className="text-xs text-muted">30 min</span>
+                        </div>
+                        <strong style={{ fontSize: "0.94rem", color: "var(--text-display)" }}>
+                          Active Recall &amp; Check-In Reflection
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {previewTab === "timer" && (
+                  <div style={{ textAlign: "center", padding: "20px 0" }}>
+                    <div style={{ marginBottom: "14px" }}>
+                      <Badge variant="accent">Deep Work Sprint &bull; 25m</Badge>
+                    </div>
+                    <div
+                      className="font-mono font-bold"
+                      style={{
+                        fontSize: "clamp(3rem, 7vw, 4.4rem)",
+                        letterSpacing: "-0.04em",
+                        color: previewTimerActive ? "var(--accent-primary)" : "var(--text-display)",
+                        marginBottom: "20px",
+                        lineHeight: 1,
                       }}
                     >
-                      Reset
-                    </button>
+                      {formatTimerDigits(previewTimerSec)}
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "16px", flexWrap: "wrap" }}>
+                      <Button
+                        variant={previewTimerActive ? "accent" : "primary"}
+                        onClick={() => setPreviewTimerActive(!previewTimerActive)}
+                      >
+                        {previewTimerActive ? "Pause Sprint" : "Start Sprint"}
+                      </Button>
+                      <Button
+                        variant="glass"
+                        onClick={() => {
+                          setPreviewTimerActive(false);
+                          setPreviewTimerSec(25 * 60);
+                        }}
+                      >
+                        Reset
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted" style={{ margin: 0 }}>
+                      Completed sprints award XP and update your verified daily focus report.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted" style={{ margin: 0 }}>
-                    Distraction-free focus sprint. Completed sessions automatically award XP and update daily metrics.
-                  </p>
-                </div>
-              )}
+                )}
 
-              {previewTab === "checkin" && (
-                <div>
-                  <div className="flex-between" style={{ marginBottom: "14px" }}>
-                    <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Hourly Check-in &bull; Session Verification</h3>
-                    <span className="badge badge-neutral">Signal, Not Shame</span>
-                  </div>
-                  <div className="surface" style={{ padding: "16px", backgroundColor: "var(--bg-secondary)" }}>
-                    <div className="grid-2" style={{ marginBottom: "12px" }}>
-                      <div>
-                        <div className="text-xs text-muted">Planned Task</div>
-                        <strong style={{ fontSize: "0.875rem" }}>07:00 &ndash; 07:50: Core Runtime Mechanics</strong>
+                {previewTab === "checkin" && (
+                  <div>
+                    <div className="flex-between" style={{ marginBottom: "16px", flexWrap: "wrap" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Hourly Check-in Verification</h3>
+                      <Badge variant="success">Signal, Not Shame</Badge>
+                    </div>
+                    <div className="am-card-glass" style={{ padding: "18px" }}>
+                      <div className="grid-2" style={{ marginBottom: "14px" }}>
+                        <div>
+                          <div className="text-xs text-muted">Scheduled Block</div>
+                          <strong style={{ fontSize: "0.9rem", color: "var(--text-display)" }}>
+                            07:00 &ndash; 07:50 Runtime Mechanics
+                          </strong>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted">Status Log</div>
+                          <Badge variant="success">45m Focused / 5m Break</Badge>
+                        </div>
                       </div>
-                      <div>
-                        <div className="text-xs text-muted">Verified Execution</div>
-                        <span className="badge badge-success">Completed &bull; 45m Focused / 5m Friction</span>
+                      <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "12px" }}>
+                        <div className="text-xs" style={{ fontWeight: 700, color: "var(--accent-primary)", marginBottom: "4px" }}>
+                          AI Coach Adjustment:
+                        </div>
+                        <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                          &ldquo;Strong focus rhythm. Keeping short breaks between deep coding sprints preserves recall cleanly.&rdquo;
+                        </p>
                       </div>
                     </div>
-                    <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "10px" }}>
-                      <div className="text-xs text-yellow" style={{ fontWeight: 600, marginBottom: "2px" }}>
-                        AuraMind AI Feedback:
+                  </div>
+                )}
+
+                {previewTab === "ai" && (
+                  <div>
+                    <div className="flex-between" style={{ marginBottom: "16px", flexWrap: "wrap" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Ask AuraMind Tutor</h3>
+                      <Badge variant="accent">Context-Aware</Badge>
+                    </div>
+                    <div className="am-card-glass" style={{ padding: "18px", marginBottom: "12px" }}>
+                      <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--accent-primary)", marginBottom: "6px" }}>
+                        AuraMind AI
                       </div>
-                      <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                        &ldquo;High retention observed. The 5-minute break prevented fatigue accumulation before Block 2.&rdquo;
+                      <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-primary)" }}>
+                        &ldquo;For Block 1 on Python decorators, preserve the wrapped function metadata with <code>@functools.wraps</code> and forward <code>*args, **kwargs</code> cleanly.&rdquo;
                       </p>
                     </div>
-                  </div>
-                </div>
-              )}
-
-              {previewTab === "ai" && (
-                <div>
-                  <div className="flex-between" style={{ marginBottom: "12px" }}>
-                    <h3 style={{ margin: 0, fontSize: "1.05rem" }}>Ask AuraMind &bull; Live Technical Tutor</h3>
-                    <span className="badge badge-yellow">Context-Aware AI</span>
-                  </div>
-                  <div className="surface" style={{ padding: "16px", backgroundColor: "var(--bg-secondary)", marginBottom: "10px" }}>
-                    <div style={{ display: "flex", gap: "10px", marginBottom: "8px" }}>
-                      <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--accent-primary)" }}>AuraMind AI:</span>
-                      <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-primary)" }}>
-                        &ldquo;For today&rsquo;s Block 1 on Python decorators, remember the golden rule: a decorator is a function returning another callable. Avoid modifying internal function signatures unless you preserve <code>*args, **kwargs</code> with <code>@functools.wraps</code>.&rdquo;
-                      </p>
+                    <div className="text-xs text-muted">
+                      Connected to Google Gemini models with awareness of your live 30-day timetable.
                     </div>
                   </div>
-                  <div className="text-xs text-muted">
-                    Connected to Google Gemini learning-science models. Integrated with your live schedule and check-in history.
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* 2. THE 6-STEP ACCOUNTABILITY USER JOURNEY */}
-      <section id="how-it-works" style={{ padding: "80px 0", borderTop: "1px solid var(--border-default)", backgroundColor: "#0C0C0C" }}>
-        <div className="container" style={{ maxWidth: "1080px" }}>
-          <div style={{ textAlign: "center", maxWidth: "760px", margin: "0 auto 52px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "12px" }}>
-              HOW AURAMIND WORKS
-            </span>
-            <h2 style={{ fontSize: "2.4rem", fontWeight: 800, margin: "0 0 14px", letterSpacing: "-0.02em" }}>
-              The 6-Step Daily Accountability Loop
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.6, margin: 0 }}>
-              AuraMind doesn&apos;t just help you create goals. It keeps you accountable every single day until you finish them.
-            </p>
+      {/* 2. KAZE-INSPIRED DIAGONAL ELECTRIC YELLOW MARQUEE RIBBON */}
+      <section className="am-marquee-section" aria-hidden="true">
+        <div className="am-marquee-band">
+          <div className="am-marquee-track">
+            <span>AI Goal Research</span>
+            <span>&bull;</span>
+            <span>30-Day Timetable</span>
+            <span>&bull;</span>
+            <span>WhatsApp Check-Ins</span>
+            <span>&bull;</span>
+            <span>Hindi AI Calling</span>
+            <span>&bull;</span>
+            <span>Missed-Task Recovery</span>
+            <span>&bull;</span>
+            <span>AI Goal Research</span>
+            <span>&bull;</span>
+            <span>30-Day Timetable</span>
+            <span>&bull;</span>
+            <span>WhatsApp Check-Ins</span>
+            <span>&bull;</span>
+            <span>Hindi AI Calling</span>
+            <span>&bull;</span>
+            <span>Missed-Task Recovery</span>
+            <span>&bull;</span>
           </div>
+        </div>
+      </section>
+
+      {/* 3. ARCHITECTURAL PLATFORM STRIP (Factual Metrics Only) */}
+      <section style={{ padding: "48px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <dl className="grid-4" style={{ textAlign: "left" }}>
+            {[
+              { value: "30 Days", label: "Structured Daily Timetable" },
+              { value: "₹99", label: "One-Time 20-Day Platinum Beta" },
+              { value: "100", label: "Strict Beta Cohort Capacity" },
+              { value: "24/7", label: "Gemini Tutor & Progress Insights" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                style={{
+                  padding: "16px 20px",
+                  borderLeft: "1px solid var(--border-subtle)",
+                }}
+              >
+                <dd
+                  className="font-display"
+                  style={{
+                    fontSize: "clamp(1.85rem, 3.4vw, 2.75rem)",
+                    fontWeight: 800,
+                    color: "var(--text-display)",
+                    letterSpacing: "-0.04em",
+                    marginBottom: "6px",
+                  }}
+                >
+                  {stat.value}
+                </dd>
+                <dt style={{ fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 500 }}>
+                  {stat.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 4. WHY AURAMIND STATEMENT + 3 HOVER-RULE PILLARS */}
+      <section className="am-section-glow" style={{ padding: "88px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Why AuraMind"
+            titlePrimary="Built to keep"
+            titleHighlight="you consistent."
+            description="Traditional apps hand you a blank checklist that collapses the moment one day gets hectic. AuraMind actively adjusts around your real life."
+            actionHref="/features"
+            actionLabel="Explore all features"
+          />
 
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
-              gap: "24px",
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(1.6rem, 3.6vw, 3rem)",
+              fontWeight: 700,
+              lineHeight: 1.15,
+              letterSpacing: "-0.028em",
+              color: "var(--text-display)",
+              maxWidth: "980px",
+              marginBottom: "56px",
             }}
           >
+            &ldquo;Don&rsquo;t plan a perfect day. Build an intelligent accountability system that{' '}
+            <span style={{ color: "var(--accent-primary)" }}>learns your real one</span>.&rdquo;
+          </div>
+
+          <div className="grid-3">
             {[
               {
-                step: "01",
-                title: "Submit Your Goal",
-                desc: "Tell AuraMind what you want to achieve, your current experience level, and how much daily time you have.",
-                icon: "🎯",
+                title: "Adapts when life happens",
+                desc: "Missed a morning study block? Log what interrupted you and let AuraMind rebalance upcoming sessions cleanly without guilt.",
               },
               {
-                step: "02",
-                title: "Get a Personalised 30-Day Plan",
-                desc: "Our AI breaks down your goal into achievable, step-by-step daily activities calibrated to your schedule.",
-                icon: "📅",
+                title: "Real check-ins, not noise",
+                desc: "Respects quiet hours and preferred schedules with focused in-app reminders, hourly WhatsApp prompts, and Hindi/English AI calls.",
               },
               {
-                step: "03",
-                title: "Start Your Goal",
-                desc: "Activate your plan with one click to initialize progress tracking and open your Day 1 schedule.",
-                icon: "🚀",
+                title: "Verified daily execution",
+                desc: "Every completed focus sprint, check-in reflection, and weekly report is backed directly by your saved progress records.",
               },
-              {
-                step: "04",
-                title: "Receive Scheduled Check-ins",
-                desc: "In-app notifications and scheduled reminders prompt you during your focus window so you never lose momentum.",
-                icon: "⏰",
-              },
-              {
-                step: "05",
-                title: "Track Your Focus Time",
-                desc: "Use the built-in focus timer, log completed blocks, earn XP, and review your daily consistency reports.",
-                icon: "⚡",
-              },
-              {
-                step: "06",
-                title: "Recover When You Miss a Task",
-                desc: "Life happens. When you fall behind, AuraMind suggests a recovery plan and rebalances future days without guilt.",
-                icon: "🔄",
-              },
-            ].map((s) => (
-              <div
-                key={s.step}
-                className="card"
-                style={{
-                  padding: "28px",
-                  backgroundColor: "var(--bg-card)",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "16px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "1.8rem" }}>{s.icon}</span>
-                  <span
-                    style={{
-                      fontFamily: "monospace",
-                      fontSize: "0.78rem",
-                      fontWeight: 700,
-                      color: "var(--accent-primary)",
-                      backgroundColor: "rgba(255, 214, 0, 0.08)",
-                      padding: "4px 10px",
-                      borderRadius: "9999px",
-                    }}
-                  >
-                    STEP {s.step}
-                  </span>
-                </div>
-                <h3 style={{ fontSize: "1.15rem", fontWeight: 800, margin: 0, color: "#FFFFFF" }}>
-                  {s.title}
+            ].map((pillar) => (
+              <div key={pillar.title} className="am-pillar-card" style={{ paddingTop: "8px" }}>
+                <div className="am-pillar-rule" />
+                <h3 style={{ fontSize: "1.45rem", marginBottom: "10px", color: "var(--text-display)" }}>
+                  {pillar.title}
                 </h3>
-                <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-                  {s.desc}
+                <p style={{ margin: 0, fontSize: "0.94rem", color: "var(--text-secondary)" }}>
+                  {pillar.desc}
                 </p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Central Differentiator Callout Box */}
-          <div
-            style={{
-              marginTop: "48px",
-              padding: "28px 32px",
-              background: "linear-gradient(135deg, rgba(255, 214, 0, 0.06) 0%, rgba(255, 214, 0, 0.02) 100%)",
-              border: "1px solid rgba(255, 214, 0, 0.24)",
-              borderRadius: "20px",
-              textAlign: "center",
-            }}
-          >
-            <div style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--accent-primary)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "8px" }}>
-              THE AURAMIND DIFFERENCE
-            </div>
-            <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#FFFFFF", maxWidth: "800px", margin: "0 auto 8px" }}>
-              &ldquo;AuraMind doesn&apos;t just help users create goals. It helps them stay accountable while working towards them.&rdquo;
-            </div>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", margin: 0 }}>
-              No fake metrics. No overwhelming dashboards. Just real daily progress and follow-through.
-            </p>
+      {/* 5. CORE ACCOUNTABILITY LOOP & CAPABILITIES */}
+      <section id="how-it-works" style={{ padding: "88px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Accountability Loop"
+            titlePrimary="Six steps to daily"
+            titleHighlight="follow-through."
+            description="Submit your target once, then follow a structured loop engineered for exams, coding sprints, careers, and habits."
+            actionHref="/ai-accountability"
+            actionLabel="See Accountability System"
+          />
+
+          <div className="grid-3" style={{ marginBottom: "28px" }}>
+            {[
+              { step: "01", title: "Submit Your Goal", icon: <IconTarget size={18} />, desc: "Enter your target, experience level, daily hours, and peak focus window." },
+              { step: "02", title: "30-Day Timetable", icon: <IconCalendar size={18} />, desc: "AI sequences realistic daily tasks into 4 clear progression phases." },
+              { step: "03", title: "Activate Day 1", icon: <IconZap size={18} />, desc: "Start tracking progress in one click and sync tasks to Google Calendar." },
+              { step: "04", title: "Scheduled Check-Ins", icon: <IconMessage size={18} />, desc: "Receive timely in-app prompts and WhatsApp check-ins during focus blocks." },
+              { step: "05", title: "AI Voice Calling", icon: <IconPhone size={18} />, desc: "Opt in for conversational Hindi & English check-in calls that review next steps." },
+              { step: "06", title: "Reports & Recovery", icon: <IconBarChart size={18} />, desc: "Track completion trends, earned XP, and rebalance skipped blocks smoothly." },
+            ].map((item) => (
+              <Card key={item.step} variant="interactive" padding="28px">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+                  <div className="bento-card-icon">{item.icon}</div>
+                  <Badge variant="glass" className="font-mono">
+                    STEP {item.step}
+                  </Badge>
+                </div>
+                <h3 className="bento-card-title">{item.title}</h3>
+                <p className="bento-card-desc" style={{ margin: 0 }}>
+                  {item.desc}
+                </p>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. CORE PRODUCT CAPABILITIES - BENTO 2-3-2 ARCHITECTURE */}
-      <section className="futuristic-rings-container" style={{ padding: "96px 0", borderTop: "1px solid var(--border-default)" }}>
-        <div className="futuristic-rings" aria-hidden="true" />
-        <div className="container" style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ maxWidth: "780px", marginBottom: "56px" }}>
-            <div className="badge badge-yellow" style={{ marginBottom: "16px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-              <span className="badge-dot" />
-              <span>Core Features</span>
-            </div>
-            <h2 style={{ fontSize: "2.5rem", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: "16px", color: "var(--text-primary)" }}>
-              Engineered for Real Follow-Through
-            </h2>
-            <p className="lead" style={{ fontSize: "1.05rem", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: "700px" }}>
-              Traditional productivity tools rely entirely on unbroken willpower. AuraMind combines structured daily planning with proactive check-ins to make consistency automatic.
-            </p>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {/* Bento Row 1: 2 Columns */}
-            <div className="bento-row-2" style={{ margin: 0 }}>
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>01 / SMART GOAL BREAKDOWN</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="8" />
-                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        <line x1="11" y1="8" x2="11" y2="14" />
-                        <line x1="8" y1="11" x2="14" y2="11" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>From Overwhelmed to Clear Steps</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Before writing your schedule, AuraMind analyzes your current level and daily available hours to break complex ambitions into achievable daily tasks.
-                </p>
-              </div>
-
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>02 / 30-DAY TIMETABLE</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Personalized Daily Schedule</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Generates an exact 30-day schedule divided into 4 clear stages: Foundation, Skill Building, Practical Application, and Final Milestone, calibrated to your preferred focus window.
-                </p>
-              </div>
-            </div>
-
-            {/* Bento Row 2: 3 Columns */}
-            <div className="bento-row-3" style={{ margin: 0 }}>
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>03 / FOCUS TIMER</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="13" r="8" />
-                        <line x1="12" y1="9" x2="12" y2="13" />
-                        <line x1="12" y1="13" x2="15" y2="15" />
-                        <path d="M12 2v3M9 2h6" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Distraction-Free Focus</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Built-in productivity timer supporting 25m, 50m, 90m, and custom intervals. Tracks deep-work minutes and awards XP upon completion.
-                </p>
-              </div>
-
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>04 / HOURLY CHECK-INS</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-                        <path d="M9 14l2 2 4-4" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Real-Time Accountability</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Log what you actually completed. If you get distracted or tired, AuraMind records the reason and helps you get back on track without judgment.
-                </p>
-              </div>
-
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>05 / 24/7 AI COACH</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 2a4 4 0 0 1 4 4c0 1.25-.57 2.37-1.47 3.1A7.002 7.002 0 0 1 19 16v1a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-1a7.002 7.002 0 0 1 4.47-6.9A4.002 4.002 0 0 1 8 6a4 4 0 0 1 4-4z" />
-                        <path d="M9 12h6M12 9v6" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Ask AuraMind Anytime</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Ask questions whenever you get stuck. Your AI assistant has full access to your timetable, notes, and check-in history to give direct, actionable advice.
-                </p>
-              </div>
-            </div>
-
-            {/* Bento Row 3: 2 Columns */}
-            <div className="bento-row-2" style={{ margin: 0 }}>
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>06 / PROGRESS REPORTS</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10" />
-                        <line x1="12" y1="20" x2="12" y2="4" />
-                        <line x1="6" y1="20" x2="6" y2="14" />
-                        <path d="M4 20h16" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Clear Daily &amp; Weekly Analytics</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Real metrics calculate focus vs distraction time, identifying your most productive time of day and common hurdles.
-                </p>
-              </div>
-
-              <div className="bento-card">
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-                    <span className="bento-card-tag" style={{ margin: 0 }}>07 / MISSED-TASK RECOVERY</span>
-                    <div className="dot-matrix" aria-hidden="true">
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                      <span className="dot-matrix-dot" />
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "16px", marginBottom: "14px" }}>
-                    <div className="bento-card-icon">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M21.5 2v6h-6M2.5 22v-6h6" />
-                        <path d="M22 11.5A10 10 0 0 0 3.2 7.2L2.5 8M2 12.5a10 10 0 0 0 18.8 4.3l.7.7" />
-                      </svg>
-                    </div>
-                    <h3 className="bento-card-title" style={{ margin: "4px 0 0" }}>Schedule Recovery Without Guilt</h3>
-                  </div>
-                </div>
-                <p className="bento-card-desc" style={{ margin: 0 }}>
-                  Life happens. When you fall behind, AuraMind suggests an adaptive recovery plan to rebalance future days so you stay on track.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. MULTI-STEP GOAL ONBOARDING EXPERIENCE */}
-      <section id="create-goal" style={{ padding: "80px 0", borderTop: "1px solid var(--border-subtle)" }}>
+      {/* 6. 5-STEP GOAL ONBOARDING WIZARD (#create-goal) */}
+      <section
+        id="create-goal"
+        style={{
+          padding: "88px 0",
+          borderBottom: "1px solid var(--border-subtle)",
+          backgroundColor: "var(--bg-secondary)",
+        }}
+      >
         <div className="container-narrow">
-          {/* STATE 1: INSTANT TIMETABLE READY */}
           {createdRequest ? (
-            <div className="surface-accent" style={{ padding: "36px 28px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-                <span className="badge badge-success">
-                  <span className="badge-dot" />
+            <Card variant="featured" padding="36px 32px">
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
+                <Badge variant="success" dot>
                   Synthesis Complete
-                </span>
-                <span className="text-xs text-muted">Ready in memory &amp; saved to database</span>
+                </Badge>
+                <span className="text-xs text-muted">Saved securely to your account database</span>
               </div>
 
-              <h2 style={{ fontSize: "1.9rem", marginBottom: "8px" }}>Your 30-Day Timetable is Ready</h2>
+              <h2 style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", marginBottom: "10px" }}>
+                Your 30-Day Timetable is Ready
+              </h2>
               <p style={{ marginBottom: "24px" }}>
-                AuraMind has researched your learning trajectory, resolved common bottlenecks, and structured an exact day-by-day plan calibrated to your real availability.
+                AuraMind analyzed your timeline, sequenced practical milestones, and structured daily sessions around your schedule.
               </p>
 
-              {/* ACCESS CODE CARD */}
               <div
+                className="am-card-glass"
                 style={{
-                  backgroundColor: "var(--bg-secondary)",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "var(--radius-sm)",
                   padding: "16px 20px",
                   marginBottom: "24px",
                   display: "flex",
@@ -953,29 +901,28 @@ export default function HomePageClient() {
               >
                 <div>
                   <div className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "2px" }}>
-                    Your Persistent Access Code
+                    Persistent Request Reference
                   </div>
                   <div className="font-mono" style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--accent-primary)" }}>
                     {createdRequest.requestCode}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
+                <Button
+                  variant="glass"
+                  size="sm"
                   onClick={() => copyCodeToClipboard(createdRequest.requestCode)}
                 >
-                  {copiedCode ? "Copied!" : "Copy Access Code"}
-                </button>
+                  {copiedCode ? "Copied" : "Copy Reference"}
+                </Button>
               </div>
 
-              {/* ROADMAP OVERVIEW */}
               {createdRequest.plan && (
                 <div style={{ marginBottom: "28px" }}>
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Executive Curriculum Summary:
+                  <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-display)", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    Curriculum Summary
                   </div>
-                  <div className="surface" style={{ padding: "16px", backgroundColor: "var(--bg-secondary)", marginBottom: "16px" }}>
+                  <div className="am-card-glass" style={{ padding: "16px", marginBottom: "14px" }}>
                     <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-primary)" }}>
                       {createdRequest.plan.goal_summary}
                     </p>
@@ -986,16 +933,16 @@ export default function HomePageClient() {
                       <div
                         key={wf.week}
                         style={{
-                          backgroundColor: "var(--bg-secondary)",
-                          padding: "12px 14px",
-                          borderRadius: "var(--radius-sm)",
+                          backgroundColor: "var(--glass-1)",
+                          padding: "14px",
+                          borderRadius: "14px",
                           border: "1px solid var(--border-subtle)",
                         }}
                       >
                         <strong style={{ fontSize: "0.85rem", color: "var(--accent-primary)" }}>
                           Week {wf.week}: {wf.title}
                         </strong>
-                        <div className="text-xs text-secondary" style={{ marginTop: "3px" }}>
+                        <div className="text-xs text-secondary" style={{ marginTop: "4px" }}>
                           {wf.expected_outcome}
                         </div>
                       </div>
@@ -1004,23 +951,22 @@ export default function HomePageClient() {
                 </div>
               )}
 
-              {/* ACTION BUTTONS */}
               <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-lg"
+                <Button
+                  variant="primary"
+                  size="lg"
+                  arrowBadge
                   disabled={isStartingDirectly}
                   onClick={() => launchDay1Now(createdRequest.id)}
-                  style={{ minWidth: "200px" }}
                 >
-                  {isStartingDirectly ? "Opening Workspace..." : "Start Day 1 Now \u2192"}
-                </button>
-                <Link href={`/goal/${createdRequest.id}`} className="btn btn-secondary btn-lg">
+                  {isStartingDirectly ? "Opening Workspace..." : "Start Day 1 Now"}
+                </Button>
+                <ButtonLink href={`/goal/${createdRequest.id}`} variant="glass" size="lg">
                   Inspect Full Schedule
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-lg"
+                </ButtonLink>
+                <Button
+                  variant="ghost"
+                  size="lg"
                   onClick={() => {
                     setCreatedRequest(null);
                     setGoal("");
@@ -1028,22 +974,23 @@ export default function HomePageClient() {
                   }}
                 >
                   Create Another Goal
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
           ) : busy ? (
-            /* STATE 2: SYNTHESIS IN PROGRESS */
-            <div className="surface-accent" style={{ padding: "40px 28px", textAlign: "center" }}>
-              <span className="badge badge-yellow pulse" style={{ marginBottom: "16px" }}>
-                AI Synthesis Active
-              </span>
-
-              <h2 style={{ fontSize: "1.9rem", marginBottom: "8px" }}>Engineering Your 30-Day Timetable</h2>
+            <Card variant="featured" padding="42px 28px" style={{ textAlign: "center" }}>
+              <div style={{ marginBottom: "16px" }}>
+                <Badge variant="accent" dot>
+                  AI Synthesis Active
+                </Badge>
+              </div>
+              <h2 style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", marginBottom: "8px" }}>
+                Engineering Your 30-Day Timetable
+              </h2>
               <p style={{ maxWidth: "540px", margin: "0 auto 28px" }}>
-                Analyzing baseline, sequencing deliberate practice blocks, and calculating cognitive recovery windows.
+                Analyzing baseline, sequencing practice blocks, and placing daily recovery buffers.
               </p>
 
-              {/* Step Telemetry */}
               <div style={{ maxWidth: "520px", margin: "0 auto 28px", textAlign: "left" }}>
                 {GEN_STEPS.map((step, idx) => {
                   const isDone = idx < generationStep;
@@ -1055,37 +1002,47 @@ export default function HomePageClient() {
                         display: "flex",
                         alignItems: "flex-start",
                         gap: "12px",
-                        padding: "10px 14px",
-                        borderRadius: "var(--radius-sm)",
+                        padding: "12px 16px",
+                        borderRadius: "14px",
                         marginBottom: "8px",
-                        backgroundColor: isCurrent ? "var(--bg-elevated)" : "transparent",
-                        border: isCurrent ? "1px solid var(--accent-border)" : "1px solid transparent",
-                        transition: "all var(--transition-fast)",
+                        backgroundColor: isCurrent ? "var(--glass-3)" : "transparent",
+                        border: isCurrent ? "1px solid var(--border-accent)" : "1px solid transparent",
                       }}
                     >
                       <div
                         style={{
-                          width: "22px",
-                          height: "22px",
+                          width: "24px",
+                          height: "24px",
                           borderRadius: "50%",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           fontSize: "0.75rem",
-                          fontWeight: 700,
-                          backgroundColor: isDone ? "var(--accent-primary)" : isCurrent ? "var(--accent-muted)" : "var(--bg-secondary)",
-                          color: isDone ? "#0A0A0A" : isCurrent ? "var(--accent-primary)" : "var(--text-muted)",
-                          border: isCurrent ? "1px solid var(--accent-primary)" : "1px solid var(--border-default)",
+                          fontWeight: 800,
+                          backgroundColor: isDone
+                            ? "var(--accent-solid)"
+                            : isCurrent
+                            ? "var(--accent-muted)"
+                            : "var(--glass-2)",
+                          color: isDone
+                            ? "var(--accent-solid-text)"
+                            : isCurrent
+                            ? "var(--accent-primary)"
+                            : "var(--text-muted)",
                           flexShrink: 0,
                         }}
                       >
-                        {isDone ? "\u2713" : idx + 1}
+                        {isDone ? <IconCheck size={13} /> : idx + 1}
                       </div>
                       <div>
                         <strong
                           style={{
                             fontSize: "0.9rem",
-                            color: isCurrent ? "var(--accent-primary)" : isDone ? "var(--text-primary)" : "var(--text-muted)",
+                            color: isCurrent
+                              ? "var(--accent-primary)"
+                              : isDone
+                              ? "var(--text-display)"
+                              : "var(--text-muted)",
                           }}
                         >
                           {step.title}
@@ -1100,74 +1057,57 @@ export default function HomePageClient() {
               </div>
 
               <div className="text-xs text-muted">
-                Connecting with Gemini learning-science models... takes only a few seconds.
+                Synthesizing with Google Gemini models... usually finishes within a few seconds.
               </div>
-            </div>
+            </Card>
           ) : authChecked && !currentUser ? (
-            /* STATE: AUTHENTICATION REQUIRED TO CREATE GOAL */
-            <div
-              className="wizard-card wizard-step-enter"
-              style={{
-                padding: "44px 32px",
-                textAlign: "center",
-                maxWidth: "600px",
-                margin: "0 auto",
-              }}
+            <Card
+              variant="panel"
+              padding="48px 32px"
+              style={{ textAlign: "center", maxWidth: "640px", margin: "0 auto" }}
             >
-              <div style={{ display: "inline-flex", justifyContent: "center", marginBottom: "16px" }}>
-                <span className="badge badge-yellow">Sign In Required</span>
+              <div style={{ marginBottom: "18px" }}>
+                <Badge variant="accent" dot>
+                  Sign In Required
+                </Badge>
               </div>
-
-              <h2 style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "12px", color: "var(--text-primary)" }}>
-                Sign In to Create Your 30-Day Plan
+              <h2 style={{ fontSize: "clamp(1.6rem, 3.2vw, 2.25rem)", marginBottom: "12px" }}>
+                Sign in to create your 30-day plan
               </h2>
-
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6, maxWidth: "460px", margin: "0 auto 28px" }}>
-                AuraMind crafts personalized 30-day goal timetables and syncs your daily milestones to Google Calendar. Log in or create an account to build yours.
+              <p style={{ maxWidth: "460px", margin: "0 auto 28px" }}>
+                AuraMind saves your 30-day roadmap privately under your account and syncs milestones with Google Calendar.
               </p>
 
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-                <Link
-                  href="/login?redirect=/#create-goal"
-                  className="btn btn-primary btn-lg"
-                  style={{ minWidth: "190px" }}
-                >
-                  Sign In to Continue →
-                </Link>
-                <Link
-                  href="/signup?redirect=/#create-goal"
-                  className="btn btn-secondary btn-lg"
-                  style={{ minWidth: "170px" }}
-                >
+                <ButtonLink href="/login?redirect=/#create-goal" variant="primary" size="lg" arrowBadge>
+                  Sign In to Continue
+                </ButtonLink>
+                <ButtonLink href="/signup?redirect=/#create-goal" variant="glass" size="lg">
                   Create Account
-                </Link>
+                </ButtonLink>
               </div>
 
-              <div style={{ marginTop: "22px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                Instant access with Google or Email. All progress automatically saved.
+              <div style={{ marginTop: "20px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                Instant access with Google Sign-In or Email &bull; Protected by Supabase Auth
               </div>
-            </div>
+            </Card>
           ) : (
-            /* STATE 3: MULTI-STEP GOAL CREATION WIZARD */
             <div className="wizard-card">
-              {/* Header & Interactive Stepper */}
               <div style={{ marginBottom: "28px" }}>
-                <div className="flex-between" style={{ marginBottom: "6px", flexWrap: "wrap", gap: "8px" }}>
+                <div className="flex-between" style={{ marginBottom: "8px", flexWrap: "wrap" }}>
                   <div>
-                    <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>Goal Setup Wizard</span>
-                    <h2 style={{ fontSize: "1.65rem", margin: 0, letterSpacing: "-0.025em" }}>
-                      Plan Your 30-Day Trajectory
+                    <div style={{ marginBottom: "10px" }}>
+                      <Badge variant="accent" dot>
+                        Goal Setup Wizard
+                      </Badge>
+                    </div>
+                    <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", margin: 0 }}>
+                      Plan your 30-day trajectory
                     </h2>
                   </div>
-                  <span
-                    className="badge badge-neutral"
-                    style={{ fontSize: "0.78rem", fontWeight: 600 }}
-                  >
-                    Step {formStep} of 5
-                  </span>
+                  <Badge variant="glass">Step {formStep} of 5</Badge>
                 </div>
 
-                {/* Clickable Pill Stepper */}
                 <div className="wizard-stepper" role="tablist" aria-label="Goal setup steps">
                   {WIZARD_STEPS.map((s) => {
                     const isActive = formStep === s.id;
@@ -1184,7 +1124,7 @@ export default function HomePageClient() {
                         className={`wizard-step-pill ${isActive ? "active" : isCompleted ? "completed" : ""}`}
                       >
                         <span className="wizard-step-dot">
-                          {isCompleted ? "✓" : s.id}
+                          {isCompleted ? <IconCheck size={11} /> : s.id}
                         </span>
                         <span>{s.label}</span>
                       </button>
@@ -1192,42 +1132,36 @@ export default function HomePageClient() {
                   })}
                 </div>
 
-                {/* Smooth Progress Track */}
                 <div className="wizard-progress-track" aria-hidden="true">
-                  <div
-                    className="wizard-progress-fill"
-                    style={{ width: `${(formStep / 5) * 100}%` }}
-                  />
+                  <div className="wizard-progress-fill" style={{ width: `${(formStep / 5) * 100}%` }} />
                 </div>
               </div>
 
               <form onSubmit={(e) => e.preventDefault()}>
-                {/* STEP 1: DEFINE YOUR GOAL */}
                 {formStep === 1 && (
                   <div className="wizard-step-enter">
                     <div style={{ marginBottom: "22px" }}>
-                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 1: Define Your Target Outcome</h3>
+                      <h3 style={{ fontSize: "1.15rem", marginBottom: "4px" }}>Step 1: Define Your Target Outcome</h3>
                       <p className="text-sm" style={{ margin: 0 }}>
-                        Describe what you want to achieve, or tap an inspiration below to get started quickly.
+                        Describe what you want to achieve, or pick an example template below.
                       </p>
                     </div>
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="goal">
                         Goal Statement <span style={{ color: "var(--accent-primary)" }}>*</span>
-                        <span className="form-hint">(Be specific and measurable)</span>
+                        <span className="form-hint">(Specific &amp; measurable)</span>
                       </label>
                       <input
                         id="goal"
                         type="text"
                         className="form-input"
                         required
-                        placeholder="e.g. Master Python async services and build a production API"
+                        placeholder="e.g. Master Python async services and deploy a backend API"
                         value={goal}
                         onChange={(e) => setGoal(e.target.value)}
                       />
 
-                      {/* Quick Goal Presets for Effortless Start */}
                       <div style={{ marginTop: "10px" }}>
                         <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
                           Quick fill examples:
@@ -1252,9 +1186,9 @@ export default function HomePageClient() {
                     </div>
 
                     <div className="form-group">
-                      <label className="form-label" htmlFor="category">
+                      <label className="form-label">
                         Domain Category <span style={{ color: "var(--accent-primary)" }}>*</span>
-                        <span className="form-hint">(Tailors level benchmarks &amp; schedule)</span>
+                        <span className="form-hint">(Tailors level benchmarks)</span>
                       </label>
                       <div className="wizard-pill-group" role="group" aria-label="Domain category">
                         {GOAL_CATEGORIES.map((cat) => (
@@ -1279,7 +1213,7 @@ export default function HomePageClient() {
                           id="language"
                           type="text"
                           className="form-input"
-                          placeholder="e.g. German, Japanese, Spanish, English"
+                          placeholder="e.g. English, German, Japanese, Spanish"
                           value={language}
                           onChange={(e) => setLanguage(e.target.value)}
                         />
@@ -1300,25 +1234,25 @@ export default function HomePageClient() {
                     </div>
 
                     <div className="wizard-footer-nav" style={{ justifyContent: "flex-end" }}>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-lg"
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        arrowBadge
                         disabled={!goal.trim()}
                         onClick={() => setFormStep(2)}
                       >
-                        Next: Starting Level →
-                      </button>
+                        Next: Starting Level
+                      </Button>
                     </div>
                   </div>
                 )}
 
-                {/* STEP 2: STARTING POINT & BENCHMARKS */}
                 {formStep === 2 && (
                   <div className="wizard-step-enter">
                     <div style={{ marginBottom: "22px" }}>
-                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 2: Calibrate Starting Point &amp; Milestone</h3>
+                      <h3 style={{ fontSize: "1.15rem", marginBottom: "4px" }}>Step 2: Starting Point &amp; Milestone</h3>
                       <p className="text-sm" style={{ margin: 0 }}>
-                        Accurate levels ensure your daily tasks feel balanced and realistic.
+                        Accurate baselines keep your daily schedule challenging yet sustainable.
                       </p>
                     </div>
 
@@ -1383,7 +1317,7 @@ export default function HomePageClient() {
                     {activeCategoryConfig.hasScoreFields && (
                       <div className="grid-2">
                         <div className="form-group">
-                          <label className="form-label" htmlFor="currentScore">Current Score / Practice Percentile</label>
+                          <label className="form-label" htmlFor="currentScore">Current Score / Percentile</label>
                           <input
                             id="currentScore"
                             type="text"
@@ -1408,23 +1342,22 @@ export default function HomePageClient() {
                     )}
 
                     <div className="wizard-footer-nav">
-                      <button type="button" className="btn btn-secondary" onClick={() => setFormStep(1)}>
-                        ← Back
-                      </button>
-                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(3)}>
-                        Next: Schedule &amp; Time →
-                      </button>
+                      <Button variant="glass" onClick={() => setFormStep(1)}>
+                        &larr; Back
+                      </Button>
+                      <Button variant="primary" size="lg" arrowBadge onClick={() => setFormStep(3)}>
+                        Next: Schedule &amp; Time
+                      </Button>
                     </div>
                   </div>
                 )}
 
-                {/* STEP 3: AVAILABILITY & FOCUS WINDOW */}
                 {formStep === 3 && (
                   <div className="wizard-step-enter">
                     <div style={{ marginBottom: "22px" }}>
-                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 3: Define Real Time Availability</h3>
+                      <h3 style={{ fontSize: "1.15rem", marginBottom: "4px" }}>Step 3: Real Time Availability</h3>
                       <p className="text-sm" style={{ margin: 0 }}>
-                        Hardest deep work will be placed right inside your peak energy hours.
+                        High-cognitive sessions are anchored directly into your preferred daily window.
                       </p>
                     </div>
 
@@ -1471,14 +1404,24 @@ export default function HomePageClient() {
                               onClick={() => setFocus(win.id)}
                             >
                               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                                <span style={{ fontWeight: 700, fontSize: "0.94rem", color: isSelected ? "var(--accent-primary)" : "var(--text-primary)" }}>
-                                  {win.icon} {win.label}
+                                <span
+                                  style={{
+                                    fontWeight: 700,
+                                    fontSize: "0.94rem",
+                                    color: isSelected ? "var(--accent-primary)" : "var(--text-display)",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  <IconClock size={15} />
+                                  <span>{win.label}</span>
                                 </span>
-                                <span style={{ fontSize: "0.75rem", fontFamily: "monospace", opacity: 0.85 }}>
+                                <span className="font-mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
                                   {win.time}
                                 </span>
                               </div>
-                              <span style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
+                              <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                                 {win.hint}
                               </span>
                             </button>
@@ -1502,40 +1445,33 @@ export default function HomePageClient() {
                     </div>
 
                     <div className="wizard-footer-nav">
-                      <button type="button" className="btn btn-secondary" onClick={() => setFormStep(2)}>
-                        ← Back
-                      </button>
-                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(4)}>
-                        Next: Daily Context →
-                      </button>
+                      <Button variant="glass" onClick={() => setFormStep(2)}>
+                        &larr; Back
+                      </Button>
+                      <Button variant="primary" size="lg" arrowBadge onClick={() => setFormStep(4)}>
+                        Next: Daily Context
+                      </Button>
                     </div>
                   </div>
                 )}
 
-                {/* STEP 4: IDENTIFY CHALLENGES & FRICTION */}
                 {formStep === 4 && (
                   <div className="wizard-step-enter">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", flexWrap: "wrap", marginBottom: "22px" }}>
                       <div>
-                        <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 4: Daily Context &amp; Optional Notes</h3>
+                        <h3 style={{ fontSize: "1.15rem", marginBottom: "4px" }}>Step 4: Daily Context &amp; Notes</h3>
                         <p className="text-sm" style={{ margin: 0 }}>
-                          Tap quick tags or skip straight to review — all fields here are optional.
+                          Select quick tags or skip straight to review — all fields are optional.
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        style={{ color: "var(--accent-primary)" }}
-                        onClick={() => setFormStep(5)}
-                      >
-                        Skip to Review →
-                      </button>
+                      <Button variant="ghost" size="sm" onClick={() => setFormStep(5)}>
+                        Skip to Review &rarr;
+                      </Button>
                     </div>
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="fixed">
-                        Fixed Commitments
-                        <span className="form-hint">(Work, classes, commute)</span>
+                        Fixed Commitments <span className="form-hint">(Work, classes, commute)</span>
                       </label>
                       <div className="wizard-pill-group" style={{ marginBottom: "8px" }}>
                         {COMMITMENT_QUICK_TAGS.map((tag) => (
@@ -1561,8 +1497,7 @@ export default function HomePageClient() {
 
                     <div className="form-group">
                       <label className="form-label" htmlFor="distractions">
-                        Common Distractions
-                        <span className="form-hint">(Helps AI add recovery buffers)</span>
+                        Common Distractions <span className="form-hint">(Helps AI add recovery buffers)</span>
                       </label>
                       <div className="wizard-pill-group" style={{ marginBottom: "8px" }}>
                         {DISTRACTION_QUICK_TAGS.map((tag) => (
@@ -1590,7 +1525,7 @@ export default function HomePageClient() {
                       style={{
                         borderRadius: "14px",
                         border: "1px solid var(--border-subtle)",
-                        backgroundColor: "rgba(255, 255, 255, 0.02)",
+                        backgroundColor: "var(--glass-1)",
                         padding: "12px 16px",
                         marginBottom: "8px",
                       }}
@@ -1615,7 +1550,7 @@ export default function HomePageClient() {
                             id="previous"
                             className="form-textarea"
                             rows={2}
-                            placeholder="e.g. Tried reading a textbook for 2 hours daily, burned out after Day 5."
+                            placeholder="e.g. Burned out on Day 5 without flexible scheduling."
                             value={previous}
                             onChange={(e) => setPrevious(e.target.value)}
                           />
@@ -1623,13 +1558,13 @@ export default function HomePageClient() {
 
                         <div className="form-group" style={{ marginBottom: 0 }}>
                           <label className="form-label" htmlFor="constraints">
-                            Learning Preferences or Notes
+                            Learning Preferences
                           </label>
                           <textarea
                             id="constraints"
                             className="form-textarea"
                             rows={2}
-                            placeholder="e.g. Prefer hands-on exercises over long video lectures."
+                            placeholder="e.g. Prefer hands-on exercises over passive videos."
                             value={constraints}
                             onChange={(e) => setConstraints(e.target.value)}
                           />
@@ -1638,58 +1573,61 @@ export default function HomePageClient() {
                     </details>
 
                     <div className="wizard-footer-nav">
-                      <button type="button" className="btn btn-secondary" onClick={() => setFormStep(3)}>
-                        ← Back
-                      </button>
-                      <button type="button" className="btn btn-primary btn-lg" onClick={() => setFormStep(5)}>
-                        Review &amp; Generate →
-                      </button>
+                      <Button variant="glass" onClick={() => setFormStep(3)}>
+                        &larr; Back
+                      </Button>
+                      <Button variant="primary" size="lg" arrowBadge onClick={() => setFormStep(5)}>
+                        Review &amp; Generate
+                      </Button>
                     </div>
                   </div>
                 )}
 
-                {/* STEP 5: REVIEW & SYNTHESIZE */}
                 {formStep === 5 && (
                   <div className="wizard-step-enter">
                     <div style={{ marginBottom: "22px" }}>
-                      <h3 style={{ fontSize: "1.12rem", marginBottom: "4px" }}>Step 5: Review &amp; Generate Your Plan</h3>
+                      <h3 style={{ fontSize: "1.15rem", marginBottom: "4px" }}>Step 5: Review &amp; Generate</h3>
                       <p className="text-sm" style={{ margin: 0 }}>
-                        Everything looks good? Hit generate to build your saved 30-day timetable.
+                        Confirm your settings to generate and persist your 30-day timetable.
                       </p>
                     </div>
 
-                    {/* Parameter Summary Box */}
                     <div className="wizard-summary-box">
                       <div className="flex-between" style={{ marginBottom: "14px" }}>
                         <span className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
-                          Your Plan Blueprint
+                          Plan Blueprint
                         </span>
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFormStep(1)}>
+                        <Button variant="ghost" size="sm" onClick={() => setFormStep(1)}>
                           Edit Details
-                        </button>
+                        </Button>
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.9rem" }}>
                         <div>
                           <span className="text-muted">Target Goal: </span>
-                          <strong style={{ color: "var(--text-primary)" }}>{goal}</strong>
+                          <strong style={{ color: "var(--text-display)" }}>{goal}</strong>
                         </div>
                         <div className="grid-2">
                           <div>
                             <span className="text-muted">Category: </span>
-                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>{activeCategoryConfig.name}</span>
+                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>
+                              {activeCategoryConfig.name}
+                            </span>
                           </div>
                           <div>
                             <span className="text-muted">Progression: </span>
                             <span style={{ color: "var(--accent-primary)", fontWeight: 600 }}>
-                              {formatLevel(category, currentLevel, customCurrentLevel)} → {formatLevel(category, targetLevel, customTargetLevel)}
+                              {formatLevel(category, currentLevel, customCurrentLevel)} &rarr;{" "}
+                              {formatLevel(category, targetLevel, customTargetLevel)}
                             </span>
                           </div>
                         </div>
                         <div className="grid-2">
                           <div>
-                            <span className="text-muted">Daily Time: </span>
-                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>{hours} hours / day</span>
+                            <span className="text-muted">Daily Budget: </span>
+                            <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>
+                              {hours} hours / day
+                            </span>
                           </div>
                           <div>
                             <span className="text-muted">Focus Window: </span>
@@ -1704,18 +1642,18 @@ export default function HomePageClient() {
                     {err && <div className="alert alert-error">{err}</div>}
 
                     <div className="wizard-footer-nav">
-                      <button type="button" className="btn btn-secondary" onClick={() => setFormStep(4)}>
-                        ← Back
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-lg"
+                      <Button variant="glass" onClick={() => setFormStep(4)}>
+                        &larr; Back
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        arrowBadge
                         disabled={busy}
                         onClick={() => submitGoal()}
-                        style={{ flex: 1, maxWidth: "340px" }}
                       >
-                        Generate My 30-Day Timetable →
-                      </button>
+                        Generate My 30-Day Timetable
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -1725,183 +1663,231 @@ export default function HomePageClient() {
         </div>
       </section>
 
-      {/* 4. SECURE ACCOUNT ACCESS & RESUME SECTION */}
-      <section id="account-access" style={{ padding: "64px 0", borderTop: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-secondary)" }}>
-        <div className="container-narrow text-center" style={{ textAlign: "center", maxWidth: "640px", margin: "0 auto" }}>
-          <span className="badge badge-yellow" style={{ marginBottom: "10px" }}>
-            🔒 Authenticated Member Access
-          </span>
-          <h2 style={{ fontSize: "1.8rem", fontWeight: 800, margin: "0 0 10px", color: "#FFFFFF" }}>
-            Already on an AuraMind Goal Journey?
-          </h2>
-          <p style={{ margin: "0 auto 28px", color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6 }}>
-            Sign in to your authenticated account to open your active 30-day timetable, track verified focus sessions, and review daily accountability check-in logs.
-          </p>
+      {/* 7. STORE-STYLE PRICING SHOWCASE (Gold ₹199 / Platinum ₹399 / Diamond ₹1,299) */}
+      <section className="am-section-glow" style={{ padding: "88px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Subscriptions"
+            titlePrimary="Simple tiers for"
+            titleHighlight="every discipline level."
+            description="Start with the 20-day ₹99 Platinum Beta or choose a monthly plan aligned with your goals, WhatsApp check-ins, and AI calling allowance."
+            actionHref="/pricing"
+            actionLabel="Full plan comparison"
+          />
 
-          <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap", marginBottom: "18px" }}>
-            <Link
-              href="/login"
-              className="btn btn-primary"
-              style={{ padding: "12px 28px", fontWeight: 800, fontSize: "0.95rem" }}
-            >
-              Sign In to Your Dashboard &rarr;
-            </Link>
-            <Link
-              href="/signup"
-              className="btn btn-secondary"
-              style={{ padding: "12px 28px", fontWeight: 700, fontSize: "0.95rem" }}
-            >
-              Create Account
-            </Link>
-          </div>
+          <div className="grid-3" style={{ alignItems: "stretch" }}>
+            <PricingCard
+              kicker="Essential"
+              name="Gold Plan"
+              tagline="Organise your daily focus and build lasting momentum."
+              priceDisplay="₹199"
+              pricePeriod="/month"
+              chips={["1 Goal", "5 Friends", "App Alerts"]}
+              features={[
+                "Personalised 30-day AI goal planning",
+                "Hourly in-app check-in notifications",
+                "Focus timer & XP progression system",
+                "Daily and weekly reports",
+              ]}
+              ctaLabel="Choose Gold"
+              onSelect={() => router.push("/pricing?plan=gold")}
+            />
 
-          <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-            Your personal goals, check-ins, and timetable adjustments are securely isolated to your authenticated account.
+            <PricingCard
+              kicker="Smart Accountability"
+              name="Platinum Plan"
+              tagline="WhatsApp prompts and Hindi AI phone calls that keep you on schedule."
+              priceDisplay="₹399"
+              pricePeriod="/month"
+              statusLabel="Popular"
+              featured={true}
+              chips={["3 Goals", "15 Friends", "15 AI Calls", "WhatsApp"]}
+              features={[
+                "Everything in Gold + enhanced AI research",
+                "Hourly WhatsApp check-in notifications",
+                "15 conversational AI calls/month (Hindi & English)",
+                "Google Calendar integration & recovery",
+              ]}
+              ctaLabel="Choose Platinum"
+              onSelect={() => router.push("/pricing?plan=platinum")}
+            />
+
+            <PricingCard
+              kicker="Complete Power"
+              name="Diamond Plan"
+              tagline="Multi-goal orchestration with maximum check-ins and calling allowance."
+              priceDisplay="₹1,299"
+              pricePeriod="/month"
+              statusLabel="Complete"
+              chips={["25 Goals", "50 Friends", "25 AI Calls", "2-Way Cal"]}
+              features={[
+                "Up to 25 concurrent goals with cross-planning",
+                "WhatsApp messages for scheduled check-ins",
+                "25 AI calls/month on custom preferred windows",
+                "Full Google Calendar & comparative reports",
+              ]}
+              ctaLabel="Choose Diamond"
+              onSelect={() => router.push("/pricing?plan=diamond")}
+            />
           </div>
         </div>
       </section>
 
-      {/* 5. SUBSCRIPTION PLANS CALLOUT SECTION */}
-      <section style={{ padding: "64px 0", borderTop: "1px solid var(--border-default)", backgroundColor: "#0C0C0C" }}>
-        <div className="container" style={{ maxWidth: "1080px", textAlign: "center" }}>
-          <span className="badge badge-yellow" style={{ marginBottom: "12px" }}>
-            Accountability Subscriptions
-          </span>
-          <h2 style={{ fontSize: "2rem", fontWeight: 800, margin: "0 0 12px" }}>
-            Gold, Platinum, and Diamond Plans
+      {/* 8. 2-COLUMN STICKY FAQ ACCORDION (Kaze Good-to-Know Pattern) */}
+      <section style={{ padding: "88px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <div className="am-split-12" style={{ gap: "48px" }}>
+            <div className="am-sticky-col">
+              <div className="am-eyebrow" style={{ marginBottom: "14px" }}>
+                <span className="am-pulse-dot" />
+                <span>Questions</span>
+              </div>
+              <h2
+                style={{
+                  fontSize: "clamp(2.4rem, 4.5vw, 3.75rem)",
+                  lineHeight: 0.96,
+                  marginBottom: "16px",
+                }}
+              >
+                <span style={{ color: "var(--text-display)" }}>Good to</span>{" "}
+                <span style={{ color: "var(--accent-primary)" }}>know.</span>
+              </h2>
+              <p style={{ maxWidth: "380px", marginBottom: "24px" }}>
+                Can&rsquo;t find what you need? Reach our team directly or explore the complete help directory.
+              </p>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <ButtonLink href="/contact" variant="glass">
+                  Contact Support
+                </ButtonLink>
+                <ButtonLink href="/faq" variant="ghost">
+                  All FAQs &rarr;
+                </ButtonLink>
+              </div>
+            </div>
+
+            <div>
+              {HOME_FAQS.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className={`am-faq-item ${isOpen ? "open" : ""}`}
+                    style={
+                      idx === HOME_FAQS.length - 1
+                        ? { borderBottom: "1px solid var(--border-subtle)" }
+                        : undefined
+                    }
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "16px",
+                        background: "transparent",
+                        border: "none",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        padding: 0,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontFamily: "var(--font-display)",
+                          fontSize: "clamp(1.05rem, 1.8vw, 1.25rem)",
+                          fontWeight: 700,
+                          color: "var(--text-display)",
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {faq.q}
+                      </span>
+                      <span className="am-faq-toggle" aria-hidden="true">
+                        <IconPlus size={15} />
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <p
+                        style={{
+                          marginTop: "14px",
+                          marginBottom: 0,
+                          fontSize: "0.94rem",
+                          color: "var(--text-secondary)",
+                          lineHeight: 1.65,
+                          paddingRight: "48px",
+                        }}
+                      >
+                        {faq.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. SECURE ACCOUNT RESUME + FINAL FULL-BLEED CTA */}
+      <section
+        id="account-access"
+        style={{
+          padding: "104px 0",
+          background: "radial-gradient(ellipse at 50% 50%, var(--ambient-glow) 0%, transparent 65%)",
+          textAlign: "center",
+        }}
+      >
+        <div className="container" style={{ maxWidth: "820px" }}>
+          <div style={{ marginBottom: "18px" }}>
+            <Badge variant="accent" dot>
+              <IconShield size={13} />
+              <span>Private Member Access</span>
+            </Badge>
+          </div>
+
+          <h2
+            className="display-title"
+            style={{
+              fontSize: "clamp(2.5rem, 6.2vw, 5.2rem)",
+              lineHeight: 0.94,
+              marginBottom: "20px",
+            }}
+          >
+            <span style={{ color: "var(--text-display)" }}>Ready when</span>{" "}
+            <span style={{ color: "var(--accent-primary)" }}>you are.</span>
           </h2>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "600px", margin: "0 auto 32px" }}>
-            Tailored for individuals and high-achievers. Unlock WhatsApp check-in messages, Hindi conversational AI calls, and up to 25 goals.
+
+          <p
+            className="lead"
+            style={{
+              maxWidth: "560px",
+              margin: "0 auto 36px",
+              color: "var(--text-secondary)",
+            }}
+          >
+            Start your 20-day ₹99 Platinum Beta pass or sign in to continue your active 30-day timetable right where you left off.
           </p>
 
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "20px",
-              marginBottom: "36px",
-              textAlign: "left",
+              display: "flex",
+              gap: "14px",
+              justifyContent: "center",
+              flexWrap: "wrap",
             }}
           >
-            {/* Gold Preview */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#141414",
-                border: "1px solid var(--border-subtle)",
-                borderRadius: "20px",
-                padding: "26px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: "0.8rem", fontWeight: 800, color: "#EAB308", marginBottom: "4px" }}>
-                  🥇 GOLD PLAN
-                </div>
-                <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "6px" }}>
-                  Essential Productivity
-                </div>
-                <div style={{ fontSize: "1.6rem", fontWeight: 900, color: "var(--accent-primary)", marginBottom: "14px" }}>
-                  ₹199<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
-                </div>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
-                  Up to 1 goal, 5 friends, focus timer, XP levels, daily/weekly reports, and hourly in-app check-ins.
-                </p>
-              </div>
-              <Link href="/pricing" className="btn btn-secondary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Gold →
-              </Link>
-            </div>
-
-            {/* Platinum Preview */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#161616",
-                border: "1px solid rgba(255, 214, 0, 0.35)",
-                borderRadius: "20px",
-                padding: "26px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 12px 36px -12px rgba(255, 214, 0, 0.16)",
-                position: "relative",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  top: "-11px",
-                  right: "20px",
-                  backgroundColor: "var(--accent-primary)",
-                  color: "#000",
-                  fontSize: "0.68rem",
-                  fontWeight: 900,
-                  padding: "3px 12px",
-                  borderRadius: "9999px",
-                  boxShadow: "0 4px 12px rgba(255, 214, 0, 0.3)",
-                }}
-              >
-                POPULAR
-              </div>
-              <div>
-                <div style={{ fontSize: "0.8rem", fontWeight: 800, color: "var(--accent-primary)", marginBottom: "4px" }}>
-                  🥈 PLATINUM PLAN
-                </div>
-                <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "6px" }}>
-                  Smart Accountability
-                </div>
-                <div style={{ fontSize: "1.6rem", fontWeight: 900, color: "var(--accent-primary)", marginBottom: "14px" }}>
-                  ₹399<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
-                </div>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
-                  Up to 3 goals, 15 friends, hourly WhatsApp check-ins, 15 AI calls per month, and Google Calendar.
-                </p>
-              </div>
-              <Link href="/pricing" className="btn btn-primary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Platinum →
-              </Link>
-            </div>
-
-            {/* Diamond Preview */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "#141414",
-                border: "1px solid rgba(56, 189, 248, 0.28)",
-                borderRadius: "20px",
-                padding: "26px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 12px 36px -12px rgba(56, 189, 248, 0.12)",
-              }}
-            >
-              <div>
-                <div style={{ fontSize: "0.8rem", fontWeight: 800, color: "#38BDF8", marginBottom: "4px" }}>
-                  💎 DIAMOND PLAN
-                </div>
-                <div style={{ fontSize: "1.25rem", fontWeight: 800, color: "#FFFFFF", marginBottom: "6px" }}>
-                  Complete AI Accountability
-                </div>
-                <div style={{ fontSize: "1.6rem", fontWeight: 900, color: "#38BDF8", marginBottom: "14px" }}>
-                  ₹1,299<span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>/month</span>
-                </div>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", lineHeight: 1.5, margin: "0 0 16px" }}>
-                  Up to 25 goals, 50 friends, WhatsApp check-ins for every scheduled milestone, 25 AI calls per month, and full Google Calendar integration.
-                </p>
-              </div>
-              <Link href="/pricing" className="btn btn-secondary btn-sm" style={{ width: "100%", justifyContent: "center" }}>
-                View Diamond →
-              </Link>
-            </div>
+            <ButtonLink href="/beta" variant="primary" size="lg" arrowBadge>
+              Claim ₹99 Beta Slot
+            </ButtonLink>
+            <ButtonLink href="/login" variant="glass" size="lg">
+              Sign In to Dashboard
+            </ButtonLink>
           </div>
-
-          <Link href="/pricing" className="btn btn-primary btn-lg" style={{ padding: "12px 32px", fontWeight: 800 }}>
-            Compare All Plans &amp; Features →
-          </Link>
         </div>
       </section>
     </div>

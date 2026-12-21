@@ -4,6 +4,17 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { SUBSCRIPTION_PLANS, COMPARISON_TABLE_ROWS, THREE_LEVELS_PHILOSOPHY } from "@/lib/subscription/config";
 import { SubscriptionTier, BillingCycle, UserSubscription } from "@/lib/subscription/types";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  IconCheck,
+  IconShield,
+  Modal,
+  PricingCard,
+  SectionHeader,
+} from "@/components/ui";
 
 export default function PricingClient() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
@@ -14,13 +25,11 @@ export default function PricingClient() {
   const [isProcessingUpgrade, setIsProcessingUpgrade] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // UPI Payment states
   const [transactionId, setTransactionId] = useState<string>("");
   const [payerNote, setPayerNote] = useState<string>("");
   const [submittedSuccess, setSubmittedSuccess] = useState<boolean>(false);
   const [userPaymentRequests, setUserPaymentRequests] = useState<any[]>([]);
 
-  // Load user subscription and authentication state
   const loadPaymentStatus = async () => {
     try {
       const res = await fetch("/api/payments/status");
@@ -122,325 +131,298 @@ export default function PricingClient() {
   const activeTier = userSubscription?.tier || "gold";
   const pendingRequest = userPaymentRequests.find((r) => r.status === "pending");
 
+  const getTierPrice = (tier: SubscriptionTier) => {
+    const p = SUBSCRIPTION_PLANS[tier];
+    return billingCycle === "annual" ? p.annualPriceMonthly : p.monthlyPriceIntro;
+  };
+
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh" }}>
-      {/* 1. HERO HEADER */}
+    <div style={{ minHeight: "100vh" }}>
+      {/* 1. STORE HEADER + UNIFIED BILLING FILTER TOOLBAR */}
       <section
+        className="am-section-glow"
         style={{
-          paddingTop: "64px",
-          paddingBottom: "48px",
-          textAlign: "center",
-          borderBottom: "1px solid var(--border-default)",
-          background: "radial-gradient(ellipse at 50% 0%, rgba(255, 214, 0, 0.08) 0%, rgba(8, 8, 8, 0) 70%)",
+          paddingTop: "68px",
+          paddingBottom: "56px",
+          borderBottom: "1px solid var(--border-subtle)",
         }}
       >
-        <div className="container" style={{ maxWidth: "880px" }}>
-          {/* Active Pending Payment Request Banner */}
+        <div className="container-wide">
           {pendingRequest && (
             <div
+              className="alert alert-info"
               style={{
-                marginBottom: "24px",
-                padding: "16px 20px",
-                borderRadius: "12px",
-                backgroundColor: "rgba(255, 214, 0, 0.12)",
-                border: "1px solid rgba(255, 214, 0, 0.4)",
-                display: "flex",
-                alignItems: "center",
                 justifyContent: "space-between",
+                alignItems: "center",
                 flexWrap: "wrap",
-                gap: "12px",
-                textAlign: "left",
+                marginBottom: "28px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.4rem" }}>⏳</span>
-                <div>
-                  <div style={{ fontWeight: 800, color: "var(--accent-primary)", fontSize: "0.95rem" }}>
-                    Payment Verification Pending ({SUBSCRIPTION_PLANS[pendingRequest.tier as SubscriptionTier]?.name || pendingRequest.tier})
-                  </div>
-                  <div style={{ fontSize: "0.825rem", color: "var(--text-secondary)" }}>
-                    Transaction ID: <strong style={{ color: "#FFFFFF", fontFamily: "monospace" }}>#{pendingRequest.transactionId}</strong> &bull; Amount: ₹{pendingRequest.amount} &bull; Admin turnaround: within 6 hours.
-                  </div>
+              <div>
+                <div style={{ fontWeight: 800, color: "var(--accent-primary)", fontSize: "0.95rem" }}>
+                  Payment Verification Pending ({SUBSCRIPTION_PLANS[pendingRequest.tier as SubscriptionTier]?.name || pendingRequest.tier})
+                </div>
+                <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
+                  Transaction ID:{" "}
+                  <strong className="font-mono" style={{ color: "var(--text-display)" }}>
+                    #{pendingRequest.transactionId}
+                  </strong>{" "}
+                  &bull; Amount: ₹{pendingRequest.amount} &bull; Admin turnaround: within 6 hours.
                 </div>
               </div>
-              <span className="badge badge-yellow" style={{ fontSize: "0.75rem", padding: "4px 10px" }}>
+              <Badge variant="accent" dot>
                 Under Review
-              </span>
+              </Badge>
             </div>
           )}
 
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "16px" }}>
-            <span className="badge badge-yellow" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
-              AuraMind Subscriptions
-            </span>
-            <span className="badge badge-neutral" style={{ fontSize: "0.8rem", padding: "4px 12px" }}>
-              AI & Human Social Accountability
-            </span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: "clamp(2.2rem, 5vw, 3.4rem)",
-              fontWeight: 900,
-              letterSpacing: "-0.03em",
-              margin: "0 0 16px",
-              lineHeight: 1.15,
-            }}
-          >
-            Choose Your <span style={{ color: "var(--accent-primary)" }}>Accountability Power</span>
-          </h1>
-
-          <p
-            style={{
-              fontSize: "1.1rem",
-              color: "var(--text-secondary)",
-              maxWidth: "680px",
-              margin: "0 auto 28px",
-              lineHeight: 1.6,
-            }}
-          >
-            From essential goal structuring to proactive WhatsApp reminders, natural Hindi AI phone calls,
-            and full Google Calendar synchronization.
-          </p>
-
-          {/* Billing Toggle */}
           <div
             style={{
-              display: "inline-flex",
-              alignItems: "center",
-              backgroundColor: "#161616",
-              padding: "4px",
-              borderRadius: "9999px",
-              border: "1px solid var(--border-default)",
-              marginBottom: "12px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: "24px",
+              marginBottom: "36px",
             }}
           >
-            <button
-              type="button"
-              onClick={() => setBillingCycle("monthly")}
-              style={{
-                padding: "8px 22px",
-                borderRadius: "9999px",
-                border: "none",
-                fontSize: "0.9rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                backgroundColor: billingCycle === "monthly" ? "var(--accent-primary)" : "transparent",
-                color: billingCycle === "monthly" ? "#000" : "var(--text-secondary)",
-              }}
-            >
-              Monthly Billing
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingCycle("annual")}
-              style={{
-                padding: "8px 22px",
-                borderRadius: "9999px",
-                border: "none",
-                fontSize: "0.9rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                transition: "all 0.2s ease",
-                backgroundColor: billingCycle === "annual" ? "var(--accent-primary)" : "transparent",
-                color: billingCycle === "annual" ? "#000" : "var(--text-secondary)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-              }}
-            >
-              <span>Annual Billing</span>
-              <span
+            <div style={{ maxWidth: "680px" }}>
+              <div className="am-eyebrow" style={{ marginBottom: "14px" }}>
+                <span className="am-pulse-dot" />
+                <span style={{ color: "var(--accent-primary)" }}>Pricing</span>
+                <span style={{ color: "var(--text-dim)" }}>/</span>
+                <span>3 plans + ₹99 beta pass</span>
+              </div>
+              <h1 className="display-title" style={{ marginBottom: "14px" }}>
+                Choose your <span style={{ color: "var(--accent-primary)" }}>level.</span>
+              </h1>
+              <p className="lead" style={{ margin: 0 }}>
+                Clear monthly quotas across goals, friends, WhatsApp check-ins, and Hindi AI calling — with zero hidden surcharges.
+              </p>
+            </div>
+
+            {!loading && (
+              <Link
+                href="/beta"
+                className="am-card-glass"
                 style={{
-                  fontSize: "0.7rem",
-                  backgroundColor: billingCycle === "annual" ? "#000" : "rgba(255, 214, 0, 0.2)",
-                  color: billingCycle === "annual" ? "var(--accent-primary)" : "var(--accent-primary)",
-                  padding: "1px 6px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "12px 18px",
                   borderRadius: "9999px",
-                  fontWeight: 800,
+                  textDecoration: "none",
                 }}
               >
-                Save ~25%
-              </span>
-            </button>
+                <Badge variant="urgent">Beta Pass</Badge>
+                <span style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--text-display)" }}>
+                  Try 20 Days Platinum for ₹99 &rarr;
+                </span>
+              </Link>
+            )}
           </div>
 
-          <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            Introductory pricing applied automatically. Cancel or upgrade anytime with zero penalties.
+          {/* Kaze-Inspired Pill Filter Toolbar */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "14px",
+              padding: "10px 14px",
+              borderRadius: "9999px",
+              backgroundColor: "var(--glass-1)",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("monthly")}
+                className={`tabs-nav-btn ${billingCycle === "monthly" ? "active" : ""}`}
+              >
+                Monthly Billing
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("annual")}
+                className={`tabs-nav-btn ${billingCycle === "annual" ? "active" : ""}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <span>Annual Billing</span>
+                <span
+                  className="am-badge am-badge-accent"
+                  style={{ padding: "2px 8px", fontSize: "0.68rem" }}
+                >
+                  Save ~20%
+                </span>
+              </button>
+            </div>
+
+            <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", paddingRight: "10px" }}>
+              Billed in INR &bull; Cancel or switch tier anytime
+            </span>
           </div>
         </div>
       </section>
 
-      {/* 2. THE THREE PRICING CARDS */}
-      <section style={{ padding: "56px 0 80px" }}>
-        <div className="container" style={{ maxWidth: "1200px" }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-              gap: "28px",
-              alignItems: "stretch",
-            }}
-          >
-            {/* 1. GOLD PLAN */}
-            <PlanCard
-              plan={SUBSCRIPTION_PLANS.gold}
-              billingCycle={billingCycle}
+      {/* 2. STORE-STYLE 3-COLUMN PRICING GRID */}
+      <section style={{ padding: "64px 0 88px", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <div className="grid-3" style={{ alignItems: "stretch" }}>
+            <PricingCard
+              kicker="Essential Productivity"
+              name={SUBSCRIPTION_PLANS.gold.name}
+              tagline={SUBSCRIPTION_PLANS.gold.tagline}
+              priceDisplay={`₹${getTierPrice("gold")}`}
+              pricePeriod={billingCycle === "annual" ? "/mo billed annually" : "/month"}
+              chips={[
+                `${SUBSCRIPTION_PLANS.gold.maxGoals} Goal`,
+                `${SUBSCRIPTION_PLANS.gold.maxFriends} Friends`,
+                "In-App Check-ins",
+              ]}
+              features={SUBSCRIPTION_PLANS.gold.keyHighlights}
+              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.gold.name}`}
               isCurrentPlan={isAuthenticated && activeTier === "gold"}
               onSelect={() => handleSelectPlan("gold")}
             />
 
-            {/* 2. PLATINUM PLAN (MOST POPULAR) */}
-            <PlanCard
-              plan={SUBSCRIPTION_PLANS.platinum}
-              billingCycle={billingCycle}
+            <PricingCard
+              kicker="Smart Accountability"
+              name={SUBSCRIPTION_PLANS.platinum.name}
+              tagline={SUBSCRIPTION_PLANS.platinum.tagline}
+              priceDisplay={`₹${getTierPrice("platinum")}`}
+              pricePeriod={billingCycle === "annual" ? "/mo billed annually" : "/month"}
+              statusLabel="Popular"
+              featured={true}
+              chips={[
+                `${SUBSCRIPTION_PLANS.platinum.maxGoals} Goals`,
+                `${SUBSCRIPTION_PLANS.platinum.maxFriends} Friends`,
+                `${SUBSCRIPTION_PLANS.platinum.aiCallsPerMonth} AI Calls`,
+                "WhatsApp",
+              ]}
+              features={SUBSCRIPTION_PLANS.platinum.keyHighlights}
+              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.platinum.name}`}
               isCurrentPlan={isAuthenticated && activeTier === "platinum"}
               onSelect={() => handleSelectPlan("platinum")}
-              featured={true}
             />
 
-            {/* 3. DIAMOND PLAN */}
-            <PlanCard
-              plan={SUBSCRIPTION_PLANS.diamond}
-              billingCycle={billingCycle}
+            <PricingCard
+              kicker="Complete AI Power"
+              name={SUBSCRIPTION_PLANS.diamond.name}
+              tagline={SUBSCRIPTION_PLANS.diamond.tagline}
+              priceDisplay={`₹${getTierPrice("diamond")}`}
+              pricePeriod={billingCycle === "annual" ? "/mo billed annually" : "/month"}
+              statusLabel="Maximum Quotas"
+              chips={[
+                `${SUBSCRIPTION_PLANS.diamond.maxGoals} Goals`,
+                `${SUBSCRIPTION_PLANS.diamond.maxFriends} Friends`,
+                `${SUBSCRIPTION_PLANS.diamond.aiCallsPerMonth} AI Calls`,
+                "Full Calendar",
+              ]}
+              features={SUBSCRIPTION_PLANS.diamond.keyHighlights}
+              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.diamond.name}`}
               isCurrentPlan={isAuthenticated && activeTier === "diamond"}
               onSelect={() => handleSelectPlan("diamond")}
-              diamondGlow={true}
             />
           </div>
         </div>
       </section>
 
-      {/* 3. AURAMIND'S THREE LEVELS PHILOSOPHY */}
-      <section
-        style={{
-          padding: "64px 0",
-          backgroundColor: "#0D0D0D",
-          borderTop: "1px solid var(--border-default)",
-          borderBottom: "1px solid var(--border-default)",
-        }}
-      >
-        <div className="container" style={{ maxWidth: "1100px" }}>
-          <div style={{ textAlign: "center", marginBottom: "40px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>
-              Core Philosophy
-            </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, margin: "0 0 10px" }}>
-              AuraMind&rsquo;s Three Levels of Accountability
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", maxWidth: "600px", margin: "0 auto" }}>
-              Every level is calibrated to match your current discipline threshold and external accountability needs.
-            </p>
-          </div>
+      {/* 3. THREE LEVELS PHILOSOPHY */}
+      <section style={{ padding: "80px 0", backgroundColor: "var(--bg-secondary)", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Core Philosophy"
+            titlePrimary="Three levels of"
+            titleHighlight="accountability."
+            description="Select the exact structure that matches your workload and preferred level of reminders."
+          />
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: "20px",
-            }}
-          >
+          <div className="grid-3">
             {THREE_LEVELS_PHILOSOPHY.map((lvl) => (
-              <div
+              <Card
                 key={lvl.tier}
-                style={{
-                  backgroundColor: "#141414",
-                  border: `1px solid ${
-                    lvl.tier === "platinum"
-                      ? "rgba(255, 214, 0, 0.4)"
-                      : lvl.tier === "diamond"
-                      ? "rgba(56, 189, 248, 0.4)"
-                      : "var(--border-default)"
-                  }`,
-                  borderRadius: "16px",
-                  padding: "28px 24px",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}
+                variant={lvl.tier === "platinum" ? "featured" : "interactive"}
+                padding="28px"
+                style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}
               >
                 <div>
-                  <div style={{ fontSize: "2.2rem", marginBottom: "12px" }}>{lvl.icon}</div>
+                  <div className="am-pillar-rule" />
                   <div
                     style={{
-                      fontSize: "0.85rem",
-                      fontWeight: 800,
-                      letterSpacing: "0.08em",
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.06em",
                       textTransform: "uppercase",
                       color:
                         lvl.tier === "platinum"
                           ? "var(--accent-primary)"
                           : lvl.tier === "diamond"
-                          ? "#38BDF8"
-                          : "#EAB308",
-                      marginBottom: "4px",
+                          ? "var(--tier-diamond)"
+                          : "var(--text-secondary)",
+                      marginBottom: "6px",
                     }}
                   >
                     {lvl.title}
                   </div>
-                  <h3 style={{ fontSize: "1.3rem", fontWeight: 800, margin: "0 0 12px", color: "#FFFFFF" }}>
+                  <h3 style={{ fontSize: "1.35rem", marginBottom: "12px", color: "var(--text-display)" }}>
                     {lvl.subtitle}
                   </h3>
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
+                  <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0 }}>
                     {lvl.desc}
                   </p>
                 </div>
                 <div style={{ marginTop: "24px" }}>
-                  <button
-                    type="button"
+                  <Button
+                    variant={lvl.tier === "platinum" ? "accent" : "glass"}
+                    size="sm"
+                    fullWidth
                     onClick={() => handleSelectPlan(lvl.tier)}
-                    className="btn btn-secondary btn-sm"
-                    style={{ width: "100%", justifyContent: "center" }}
                   >
-                    Explore {lvl.title} &rarr;
-                  </button>
+                    Select {lvl.title} &rarr;
+                  </Button>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. COMPREHENSIVE PLAN COMPARISON TABLE */}
-      <section style={{ padding: "72px 0", borderBottom: "1px solid var(--border-default)" }}>
-        <div className="container" style={{ maxWidth: "1100px" }}>
-          <div style={{ textAlign: "center", marginBottom: "40px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>
-              Feature Matrix
-            </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, margin: "0 0 10px" }}>
-              Side-by-Side Plan Comparison
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-              Review the exact allowances, check-in channels, and AI capabilities for each plan.
-            </p>
-          </div>
+      {/* 4. SIDE-BY-SIDE PLAN COMPARISON TABLE */}
+      <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Comparison"
+            titlePrimary="Side-by-side"
+            titleHighlight="specification matrix."
+            description="Review quotas, check-in channels, and AI calling capabilities across Gold, Platinum, and Diamond."
+          />
 
           <div
+            className="am-card"
             style={{
+              padding: 0,
               overflowX: "auto",
-              backgroundColor: "#111111",
-              borderRadius: "16px",
-              border: "1px solid var(--border-default)",
-              boxShadow: "0 10px 30px rgba(0, 0, 0, 0.4)",
             }}
           >
             <table
               style={{
                 width: "100%",
+                minWidth: "640px",
                 borderCollapse: "collapse",
                 textAlign: "left",
                 fontSize: "0.92rem",
               }}
             >
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--border-default)", backgroundColor: "#181818" }}>
-                  <th style={{ padding: "18px 24px", color: "var(--text-secondary)", fontWeight: 600, width: "35%" }}>
-                    Features & Allowances
+                <tr style={{ borderBottom: "1px solid var(--border-subtle)", backgroundColor: "var(--bg-secondary)" }}>
+                  <th style={{ padding: "18px 24px", color: "var(--text-secondary)", fontWeight: 600, width: "36%" }}>
+                    Features &amp; Allowances
                   </th>
-                  <th style={{ padding: "18px 20px", fontWeight: 800, color: "#EAB308", textAlign: "center", width: "21%" }}>
-                    <div>🥇 GOLD</div>
+                  <th style={{ padding: "18px 20px", fontWeight: 800, color: "var(--tier-gold)", textAlign: "center", width: "21%" }}>
+                    <div>GOLD</div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500, marginTop: "2px" }}>
                       Essential
                     </div>
@@ -451,34 +433,17 @@ export default function PricingClient() {
                       fontWeight: 800,
                       color: "var(--accent-primary)",
                       textAlign: "center",
-                      backgroundColor: "rgba(255, 214, 0, 0.05)",
+                      backgroundColor: "var(--accent-muted)",
                       width: "22%",
-                      position: "relative",
                     }}
                   >
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "-1px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        backgroundColor: "var(--accent-primary)",
-                        color: "#000",
-                        fontSize: "0.65rem",
-                        fontWeight: 900,
-                        padding: "3px 10px",
-                        borderRadius: "0 0 10px 10px",
-                      }}
-                    >
-                      POPULAR
-                    </div>
-                    <div style={{ marginTop: "4px" }}>🥈 PLATINUM</div>
-                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500, marginTop: "2px" }}>
-                      Smart AI
+                    <div>PLATINUM</div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 500, marginTop: "2px" }}>
+                      Most Popular
                     </div>
                   </th>
-                  <th style={{ padding: "18px 20px", fontWeight: 800, color: "#38BDF8", textAlign: "center", width: "22%" }}>
-                    <div>💎 DIAMOND</div>
+                  <th style={{ padding: "18px 20px", fontWeight: 800, color: "var(--tier-diamond)", textAlign: "center", width: "21%" }}>
+                    <div>DIAMOND</div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500, marginTop: "2px" }}>
                       Complete
                     </div>
@@ -490,15 +455,15 @@ export default function PricingClient() {
                   <tr
                     key={row.feature}
                     style={{
-                      borderBottom: "1px solid var(--border-subtle)",
-                      backgroundColor: idx % 2 === 0 ? "transparent" : "rgba(255, 255, 255, 0.015)",
+                      borderBottom: idx === COMPARISON_TABLE_ROWS.length - 1 ? "none" : "1px solid var(--border-subtle)",
+                      backgroundColor: idx % 2 === 0 ? "transparent" : "var(--glass-1)",
                     }}
                   >
                     <td
                       style={{
                         padding: "14px 24px",
                         fontWeight: row.highlight ? 700 : 500,
-                        color: row.highlight ? "#FFFFFF" : "var(--text-secondary)",
+                        color: row.highlight ? "var(--text-display)" : "var(--text-secondary)",
                       }}
                     >
                       {row.feature}
@@ -510,7 +475,7 @@ export default function PricingClient() {
                       style={{
                         padding: "14px 20px",
                         textAlign: "center",
-                        backgroundColor: "rgba(255, 214, 0, 0.03)",
+                        backgroundColor: "var(--accent-muted)",
                       }}
                     >
                       {renderCellContent(row.platinum)}
@@ -526,653 +491,218 @@ export default function PricingClient() {
         </div>
       </section>
 
-      {/* 5. DETAILED FEATURE BREAKDOWN BY TIER */}
-      <section style={{ padding: "64px 0 80px" }}>
-        <div className="container" style={{ maxWidth: "1100px" }}>
-          <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <span className="badge badge-yellow" style={{ marginBottom: "8px" }}>
-              In-Depth Specifications
-            </span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, margin: "0 0 10px" }}>
-              Everything Included in Each Plan
-            </h2>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-              A full breakdown of capabilities, notifications, and accountability safeguards.
-            </p>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
-            {/* GOLD DETAILED BREAKDOWN */}
+      {/* 5. IN-DEPTH TIER SPECIFICATIONS */}
+      <section style={{ padding: "80px 0", borderBottom: "1px solid var(--border-subtle)" }}>
+        <div className="container-wide">
+          <SectionHeader
+            eyebrow="Deep Dive"
+            titlePrimary="Everything inside"
+            titleHighlight="each tier."
+          />
+          <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
             <PlanDeepDiveSection plan={SUBSCRIPTION_PLANS.gold} />
-
-            {/* PLATINUM DETAILED BREAKDOWN */}
             <PlanDeepDiveSection plan={SUBSCRIPTION_PLANS.platinum} />
-
-            {/* DIAMOND DETAILED BREAKDOWN */}
             <PlanDeepDiveSection plan={SUBSCRIPTION_PLANS.diamond} />
           </div>
         </div>
       </section>
 
-      {/* 6. COMPLIANCE & IMPORTANT NOTES */}
-      <section
-        style={{
-          padding: "48px 0",
-          backgroundColor: "#0F0F0F",
-          borderTop: "1px solid var(--border-default)",
-          borderBottom: "1px solid var(--border-default)",
-        }}
-      >
-        <div className="container" style={{ maxWidth: "900px", textAlign: "center" }}>
-          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, margin: "0 0 10px", color: "var(--text-primary)" }}>
-            Consumer Protections &amp; Transparent Terms
+      {/* 6. TRANSPARENT TERMS FOOTER STRIP */}
+      <section style={{ padding: "56px 0", backgroundColor: "var(--bg-secondary)" }}>
+        <div className="container-narrow" style={{ textAlign: "center" }}>
+          <h3 style={{ fontSize: "1.25rem", marginBottom: "10px" }}>
+            Consumer Protections &amp; Transparent Billing
           </h3>
-          <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 16px" }}>
-            Prices reflect monthly usage allowances. WhatsApp messaging and AI phone calling require explicit
-            user consent and an active phone number. Gold plan users receive in-app notification check-ins only, with zero phone intrusion.
-            Subscriptions are billed in INR and can be canceled anytime in your account settings.
+          <p style={{ fontSize: "0.88rem", color: "var(--text-secondary)", maxWidth: "660px", margin: "0 auto 20px" }}>
+            WhatsApp check-ins and AI voice calls activate only after explicit opt-in inside your settings. All plans bill transparently in INR with manual UPI verification and zero hidden charges.
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: "18px", fontSize: "0.85rem", flexWrap: "wrap" }}>
             <Link href="/faq" style={{ color: "var(--accent-primary)", textDecoration: "none", fontWeight: 600 }}>
-              Pricing &amp; Feature FAQ &rarr;
+              Pricing FAQ &rarr;
             </Link>
             <Link href="/refund-policy" style={{ color: "var(--accent-primary)", textDecoration: "none", fontWeight: 600 }}>
-              Cancellation &amp; Refund Policy &rarr;
+              Refund Policy &rarr;
             </Link>
-            <Link href="/terms" style={{ color: "var(--text-muted)", textDecoration: "none" }}>
-              Terms of Service &rarr;
+            <Link href="/terms" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
+              Terms &amp; Conditions
             </Link>
-            <Link href="/privacy-policy" style={{ color: "var(--text-muted)", textDecoration: "none" }}>
-              Privacy Policy &rarr;
+            <Link href="/privacy-policy" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
+              Privacy Policy
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 7. UPI QR CODE PAYMENT & ACTIVATION MODAL */}
-      {selectedPlanModal && planConfig && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.85)",
-            backdropFilter: "blur(10px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "20px",
-            overflowY: "auto",
-          }}
-        >
-          <div
-            className="card"
-            style={{
-              maxWidth: "520px",
-              width: "100%",
-              backgroundColor: "#121212",
-              border: "1px solid var(--border-default)",
-              borderRadius: "20px",
-              padding: "28px 24px",
-              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.8)",
-              position: "relative",
-              maxHeight: "90vh",
-              overflowY: "auto",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedPlanModal(null)}
-              aria-label="Close Payment Modal"
-              style={{
-                position: "absolute",
-                top: "16px",
-                right: "16px",
-                background: "transparent",
-                border: "none",
-                color: "var(--text-muted)",
-                fontSize: "1.3rem",
-                cursor: "pointer",
-                padding: "4px 8px",
-              }}
-            >
-              ✕
-            </button>
-
-            {submittedSuccess ? (
-              /* SUCCESS CONFIRMATION STATE */
-              <div style={{ textAlign: "center", padding: "16px 8px" }}>
-                <div
-                  style={{
-                    width: "64px",
-                    height: "64px",
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(16, 185, 129, 0.15)",
-                    border: "2px solid #10B981",
-                    color: "#10B981",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "2rem",
-                    margin: "0 auto 16px",
-                  }}
-                >
-                  ✓
+      {/* 7. UPI PAYMENT & ACTIVATION MODAL */}
+      <Modal
+        isOpen={Boolean(selectedPlanModal && planConfig)}
+        onClose={() => setSelectedPlanModal(null)}
+        title={submittedSuccess ? "Payment Under Review" : `Subscribe to ${planConfig?.name || ""} (₹${payableAmount})`}
+        subtitle={
+          submittedSuccess
+            ? "Admin verification completes within 6 hours."
+            : "Scan the UPI QR code with any app, then submit your 12-digit UTR number."
+        }
+      >
+        {planConfig &&
+          (submittedSuccess ? (
+            <div>
+              <div className="am-card-glass" style={{ padding: "18px", marginBottom: "20px", fontSize: "0.88rem" }}>
+                <div className="flex-between" style={{ marginBottom: "8px" }}>
+                  <span style={{ color: "var(--text-muted)" }}>Plan Requested:</span>
+                  <strong style={{ color: "var(--accent-primary)" }}>{planConfig.name}</strong>
                 </div>
-
-                <div style={{ display: "inline-block", marginBottom: "8px" }}>
-                  <span className="badge badge-success" style={{ fontSize: "0.75rem", padding: "3px 10px" }}>
-                    Transaction Submitted
-                  </span>
+                <div className="flex-between" style={{ marginBottom: "8px" }}>
+                  <span style={{ color: "var(--text-muted)" }}>Amount Submitted:</span>
+                  <strong style={{ color: "var(--text-display)" }}>₹{payableAmount} INR</strong>
                 </div>
-
-                <h2 style={{ fontSize: "1.6rem", fontWeight: 800, margin: "0 0 8px", color: "#FFFFFF" }}>
-                  Payment Under Review!
-                </h2>
-
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "20px" }}>
-                  Your UPI transaction has been queued for admin verification. The admin will verify your payment and activate your <strong>{planConfig.name}</strong> plan within <strong>6 hours</strong>.
-                </p>
-
-                <div
-                  style={{
-                    backgroundColor: "#1A1A1A",
-                    padding: "16px",
-                    borderRadius: "12px",
-                    border: "1px solid var(--border-subtle)",
-                    textAlign: "left",
-                    marginBottom: "24px",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                    <span style={{ color: "var(--text-muted)" }}>Plan Requested:</span>
-                    <strong style={{ color: planConfig.accentColor }}>{planConfig.name}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                    <span style={{ color: "var(--text-muted)" }}>Amount Paid:</span>
-                    <strong style={{ color: "var(--accent-primary)" }}>₹{payableAmount} INR</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                    <span style={{ color: "var(--text-muted)" }}>Transaction ID / UTR:</span>
-                    <strong style={{ color: "#FFFFFF", fontFamily: "monospace" }}>#{transactionId}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "var(--text-muted)" }}>Turnaround SLA:</span>
-                    <span style={{ color: "#10B981", fontWeight: 700 }}>Within 6 hours</span>
-                  </div>
+                <div className="flex-between" style={{ marginBottom: "8px" }}>
+                  <span style={{ color: "var(--text-muted)" }}>UTR Reference:</span>
+                  <strong className="font-mono" style={{ color: "var(--text-display)" }}>#{transactionId}</strong>
                 </div>
-
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <Link
-                    href="/dashboard"
-                    className="btn btn-primary"
-                    style={{ flex: 1, padding: "10px", justifyContent: "center" }}
-                  >
-                    View Dashboard
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPlanModal(null)}
-                    className="btn btn-secondary"
-                    style={{ padding: "10px 18px" }}
-                  >
-                    Close
-                  </button>
+                <div className="flex-between">
+                  <span style={{ color: "var(--text-muted)" }}>Turnaround SLA:</span>
+                  <span style={{ color: "var(--success)", fontWeight: 700 }}>Within 6 hours</span>
                 </div>
               </div>
-            ) : (
-              /* PAYMENT & QR SCAN STATE */
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span className="badge badge-yellow">
-                    {planConfig.badge}
-                  </span>
-                  <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                    UPI Payment Gateway
-                  </span>
-                </div>
 
-                <h2 style={{ fontSize: "1.5rem", fontWeight: 800, margin: "0 0 4px", color: "#FFFFFF" }}>
-                  Get {planConfig.name} &bull; ₹{payableAmount}
-                </h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: "0 0 16px" }}>
-                  Scan the Google Pay QR code below with any UPI app, then submit your transaction ID for admin activation.
-                </p>
-
-                {/* QR CODE CARD */}
-                <div
-                  style={{
-                    backgroundColor: "#181818",
-                    padding: "20px 16px",
-                    borderRadius: "16px",
-                    border: "1px solid var(--border-default)",
-                    textAlign: "center",
-                    marginBottom: "20px",
-                  }}
-                >
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "12px", fontWeight: 700 }}>
-                    Scan with GPay, PhonePe, Paytm, or Any UPI App
-                  </div>
-
-                  {/* QR Image with crisp white padding */}
-                  <div
-                    style={{
-                      display: "inline-block",
-                      backgroundColor: "#FFFFFF",
-                      padding: "10px",
-                      borderRadius: "14px",
-                      boxShadow: "0 8px 24px rgba(0, 0, 0, 0.4)",
-                      marginBottom: "12px",
-                    }}
-                  >
-                    <img
-                      src="/payments/auramind-upi-qr.jpg"
-                      alt="AuraMind Google Pay UPI QR Code"
-                      style={{
-                        width: "190px",
-                        height: "190px",
-                        display: "block",
-                        borderRadius: "8px",
-                        objectFit: "contain",
-                      }}
-                    />
-                  </div>
-
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", marginBottom: "8px" }}>
-                    <span style={{ fontSize: "1.3rem", fontWeight: 900, color: "var(--accent-primary)" }}>
-                      ₹{payableAmount}
-                    </span>
-                    <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                      ({billingCycle === "annual" ? "Annual Plan" : "1 Month"})
-                    </span>
-                  </div>
-
-                  <div style={{ display: "flex", justifyContent: "center", gap: "6px", flexWrap: "wrap", fontSize: "0.7rem", color: "var(--text-secondary)" }}>
-                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Google Pay</span>
-                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>PhonePe</span>
-                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Paytm</span>
-                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>BHIM UPI</span>
-                    <span style={{ padding: "3px 8px", borderRadius: "9999px", backgroundColor: "#222222" }}>Cred</span>
-                  </div>
-                </div>
-
-                {/* TRANSACTION SUBMISSION FORM */}
-                <form onSubmit={handlePaySubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "6px" }}>
-                      UPI Transaction ID / UTR Number <span style={{ color: "var(--accent-primary)" }}>*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 431289456721 (12-digit UTR)"
-                      value={transactionId}
-                      onChange={(e) => setTransactionId(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "10px 14px",
-                        borderRadius: "8px",
-                        backgroundColor: "#1A1A1A",
-                        border: "1px solid var(--border-default)",
-                        color: "#FFFFFF",
-                        fontFamily: "monospace",
-                        fontSize: "0.95rem",
-                      }}
-                    />
-                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "4px" }}>
-                      Copy the 12-digit UTR from your UPI payment success screen.
-                    </div>
-                  </div>
-
-                  <div>
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "6px" }}>
-                      Payer Name or Mobile (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Ridham / 9876543210"
-                      value={payerNote}
-                      onChange={(e) => setPayerNote(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "10px 14px",
-                        borderRadius: "8px",
-                        backgroundColor: "#1A1A1A",
-                        border: "1px solid var(--border-default)",
-                        color: "#FFFFFF",
-                        fontSize: "0.85rem",
-                      }}
-                    />
-                  </div>
-
-                  {/* 6-HOUR APPROVAL NOTICE */}
-                  <div
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: "8px",
-                      backgroundColor: "rgba(255, 214, 0, 0.08)",
-                      border: "1px solid rgba(255, 214, 0, 0.25)",
-                      fontSize: "0.78rem",
-                      color: "var(--text-secondary)",
-                      lineHeight: 1.5,
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "8px",
-                    }}
-                  >
-                    <span style={{ fontSize: "1rem", flexShrink: 0 }}>🛡️</span>
-                    <div>
-                      <strong>6-Hour Activation SLA:</strong> Admin reviews each payment and activates your plan within <strong>6 hours</strong>. Your dashboard limits will update automatically once verified.
-                    </div>
-                  </div>
-
-                  {feedbackMessage && (
-                    <div
-                      className={`alert ${feedbackMessage.type === "success" ? "alert-success" : "alert-error"}`}
-                      style={{ padding: "8px 12px", fontSize: "0.82rem", margin: 0 }}
-                    >
-                      {feedbackMessage.text}
-                    </div>
-                  )}
-
-                  <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
-                    {!isAuthenticated ? (
-                      <Link
-                        href={`/login?next=${encodeURIComponent(`/pricing?plan=${selectedPlanModal}`)}`}
-                        className="btn btn-primary"
-                        style={{ flex: 1, padding: "12px", fontWeight: 800, justifyContent: "center" }}
-                      >
-                        Log In to Submit Payment &rarr;
-                      </Link>
-                    ) : (
-                      <button
-                        type="submit"
-                        disabled={isProcessingUpgrade}
-                        className="btn btn-primary"
-                        style={{ flex: 1, padding: "12px", fontWeight: 800, justifyContent: "center" }}
-                      >
-                        {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID →"}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPlanModal(null)}
-                      className="btn btn-secondary"
-                      style={{ padding: "12px 16px" }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-
-                  <div style={{ textAlign: "center", marginTop: "14px" }}>
-                    <Link
-                      href={`/checkout?plan=${planConfig.id}&cycle=${billingCycle}`}
-                      style={{
-                        fontSize: "0.82rem",
-                        color: "var(--accent-primary)",
-                        textDecoration: "none",
-                        fontWeight: 600,
-                      }}
-                    >
-                      Prefer a full order review? Open Dedicated Checkout Page &rarr;
-                    </Link>
-                  </div>
-                </form>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <ButtonLink href="/dashboard" variant="primary" fullWidth>
+                  Open Dashboard
+                </ButtonLink>
+                <Button variant="glass" fullWidth onClick={() => setSelectedPlanModal(null)}>
+                  Close
+                </Button>
               </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// -------------------------------------------------------------
-// HELPER COMPONENTS
-// -------------------------------------------------------------
-
-function PlanCard({
-  plan,
-  billingCycle,
-  isCurrentPlan,
-  onSelect,
-  featured = false,
-  diamondGlow = false,
-}: {
-  plan: any;
-  billingCycle: BillingCycle;
-  isCurrentPlan: boolean;
-  onSelect: () => void;
-  featured?: boolean;
-  diamondGlow?: boolean;
-}) {
-  const price =
-    billingCycle === "annual" ? plan.annualPriceMonthly : plan.monthlyPriceIntro;
-  const regularPrice = plan.monthlyPriceRegular;
-
-  return (
-    <div
-      className="card"
-      style={{
-        backgroundColor: "#111111",
-        borderRadius: "20px",
-        padding: "36px 28px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        border: featured
-          ? "1px solid rgba(255, 214, 0, 0.36)"
-          : diamondGlow
-          ? "1px solid rgba(56, 189, 248, 0.32)"
-          : "1px solid var(--border-subtle)",
-        boxShadow: featured
-          ? "0 16px 44px -14px rgba(255, 214, 0, 0.16)"
-          : diamondGlow
-          ? "0 16px 44px -14px rgba(56, 189, 248, 0.14)"
-          : "0 8px 28px -12px rgba(0, 0, 0, 0.35)",
-        position: "relative",
-      }}
-    >
-      {featured && (
-        <div
-          style={{
-            position: "absolute",
-            top: "-13px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "var(--accent-primary)",
-            color: "#000000",
-            fontSize: "0.75rem",
-            fontWeight: 900,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            padding: "4px 16px",
-            borderRadius: "9999px",
-            boxShadow: "0 4px 12px rgba(255, 214, 0, 0.4)",
-          }}
-        >
-          Most Popular
-        </div>
-      )}
-
-      {diamondGlow && (
-        <div
-          style={{
-            position: "absolute",
-            top: "-13px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "#38BDF8",
-            color: "#000000",
-            fontSize: "0.75rem",
-            fontWeight: 900,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            padding: "4px 16px",
-            borderRadius: "9999px",
-            boxShadow: "0 4px 12px rgba(56, 189, 248, 0.4)",
-          }}
-        >
-          Ultimate AI Power
-        </div>
-      )}
-
-      <div>
-        {/* Tier Name & Tagline */}
-        <div style={{ marginBottom: "18px" }}>
-          <div
-            style={{
-              fontSize: "0.85rem",
-              fontWeight: 800,
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              color: plan.accentColor,
-              marginBottom: "4px",
-            }}
-          >
-            {plan.name}
-          </div>
-          <h3 style={{ fontSize: "1.45rem", fontWeight: 800, margin: "0 0 6px", color: "#FFFFFF" }}>
-            {plan.tagline}
-          </h3>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: 0, minHeight: "38px" }}>
-            &ldquo;{plan.coreLevelPhilosophy}&rdquo;
-          </p>
-        </div>
-
-        {/* Pricing Display */}
-        <div style={{ padding: "18px 0", borderTop: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)", marginBottom: "24px" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-            <span style={{ fontSize: "2.8rem", fontWeight: 900, color: "#FFFFFF", letterSpacing: "-0.03em" }}>
-              ₹{price}
-            </span>
-            <span style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>/month</span>
-            <span
-              style={{
-                textDecoration: "line-through",
-                color: "var(--text-muted)",
-                fontSize: "1rem",
-                marginLeft: "auto",
-              }}
-            >
-              ₹{regularPrice}
-            </span>
-          </div>
-          <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "4px" }}>
-            Billed {billingCycle === "annual" ? "annually (discounted)" : "monthly"} &bull; Cancel anytime
-          </div>
-        </div>
-
-        {/* Core Quotas Highlight */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "10px",
-            marginBottom: "24px",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#161616",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              border: "1px solid var(--border-default)",
-            }}
-          >
-            <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Goals</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 800, color: plan.accentColor }}>
-              Up to {plan.maxGoals}
             </div>
-          </div>
-          <div
-            style={{
-              backgroundColor: "#161616",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              border: "1px solid var(--border-default)",
-            }}
-          >
-            <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Friends</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 800, color: plan.accentColor }}>
-              Up to {plan.maxFriends}
-            </div>
-          </div>
-        </div>
-
-        {/* Bullet Highlights */}
-        <div style={{ marginBottom: "32px" }}>
-          <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", marginBottom: "12px", letterSpacing: "0.04em" }}>
-            Included in {plan.name}:
-          </div>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-            {plan.keyHighlights.map((highlight: string, i: number) => (
-              <li
-                key={i}
+          ) : (
+            <div>
+              <div
+                className="am-card-glass"
                 style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "10px",
-                  fontSize: "0.88rem",
-                  color: "var(--text-secondary)",
-                  lineHeight: 1.45,
+                  padding: "20px",
+                  textAlign: "center",
+                  marginBottom: "18px",
                 }}
               >
-                <span style={{ color: plan.accentColor, fontWeight: 800, flexShrink: 0 }}>✓</span>
-                <span>{highlight}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+                <div
+                  style={{
+                    display: "inline-block",
+                    backgroundColor: "var(--qr-paper)",
+                    padding: "10px",
+                    borderRadius: "16px",
+                    marginBottom: "12px",
+                  }}
+                >
+                  <img
+                    src="/payments/auramind-upi-qr.jpg"
+                    alt="AuraMind Google Pay UPI QR Code"
+                    style={{
+                      width: "180px",
+                      height: "180px",
+                      display: "block",
+                      borderRadius: "8px",
+                      objectFit: "contain",
+                    }}
+                  />
+                </div>
+                <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--accent-primary)" }}>
+                  ₹{payableAmount}{" "}
+                  <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                    ({billingCycle === "annual" ? "Annual" : "1 Month"})
+                  </span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "center", gap: "6px", flexWrap: "wrap", marginTop: "10px" }}>
+                  {["Google Pay", "PhonePe", "Paytm", "BHIM UPI"].map((app) => (
+                    <Badge key={app} variant="glass" style={{ fontSize: "0.7rem" }}>
+                      {app}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
 
-      {/* CTA Button */}
-      <div>
-        <button
-          type="button"
-          onClick={onSelect}
-          className={featured ? "btn btn-primary" : "btn btn-secondary"}
-          style={{
-            width: "100%",
-            padding: "12px 20px",
-            fontWeight: 800,
-            fontSize: "0.95rem",
-            justifyContent: "center",
-            boxShadow: featured ? "0 4px 18px rgba(255, 214, 0, 0.25)" : "none",
-          }}
-        >
-          {isCurrentPlan ? "✓ Current Active Plan" : `Choose ${plan.name} →`}
-        </button>
-      </div>
+              <form onSubmit={handlePaySubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                <div>
+                  <label className="form-label" htmlFor="modalUtr">
+                    UPI Transaction ID / UTR Number <span style={{ color: "var(--accent-primary)" }}>*</span>
+                  </label>
+                  <input
+                    id="modalUtr"
+                    type="text"
+                    required
+                    placeholder="e.g. 431289456721 (12-digit UTR)"
+                    value={transactionId}
+                    onChange={(e) => setTransactionId(e.target.value)}
+                    className="am-input font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="form-label" htmlFor="modalPayer">
+                    Payer Name or Phone (Optional)
+                  </label>
+                  <input
+                    id="modalPayer"
+                    type="text"
+                    placeholder="e.g. Ridham / 9876543210"
+                    value={payerNote}
+                    onChange={(e) => setPayerNote(e.target.value)}
+                    className="am-input"
+                  />
+                </div>
+
+                <div className="alert alert-info" style={{ margin: 0 }}>
+                  <IconShield size={16} />
+                  <span>
+                    Admin verifies bank credit within <strong>6 hours</strong> before activating plan access.
+                  </span>
+                </div>
+
+                {feedbackMessage && (
+                  <div className={`alert ${feedbackMessage.type === "success" ? "alert-success" : "alert-error"}`} style={{ margin: 0 }}>
+                    {feedbackMessage.text}
+                  </div>
+                )}
+
+                <div style={{ display: "flex", gap: "10px", marginTop: "4px", flexWrap: "wrap" }}>
+                  {!isAuthenticated ? (
+                    <ButtonLink
+                      href={`/login?next=${encodeURIComponent(`/pricing?plan=${selectedPlanModal}`)}`}
+                      variant="primary"
+                      fullWidth
+                      arrowBadge
+                    >
+                      Log In to Submit Payment
+                    </ButtonLink>
+                  ) : (
+                    <Button type="submit" variant="primary" fullWidth arrowBadge disabled={isProcessingUpgrade}>
+                      {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID"}
+                    </Button>
+                  )}
+                </div>
+
+                <div style={{ textAlign: "center" }}>
+                  <Link
+                    href={`/checkout?plan=${planConfig.id}&cycle=${billingCycle}`}
+                    style={{ fontSize: "0.82rem", color: "var(--accent-primary)", textDecoration: "none", fontWeight: 600 }}
+                  >
+                    Open Full Dedicated Checkout Page &rarr;
+                  </Link>
+                </div>
+              </form>
+            </div>
+          ))}
+      </Modal>
     </div>
   );
 }
 
 function PlanDeepDiveSection({ plan }: { plan: any }) {
   return (
-    <div
-      style={{
-        backgroundColor: "#111111",
-        borderRadius: "18px",
-        border: "1px solid var(--border-default)",
-        padding: "36px 32px",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
-        <span
-          style={{
-            fontSize: "0.8rem",
-            fontWeight: 800,
-            padding: "3px 10px",
-            borderRadius: "6px",
-            backgroundColor: "rgba(255, 255, 255, 0.08)",
-            color: plan.accentColor,
-          }}
-        >
-          {plan.name.toUpperCase()}
-        </span>
-        <h3 style={{ fontSize: "1.4rem", fontWeight: 800, margin: 0 }}>
+    <Card variant="panel" padding="32px">
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px", flexWrap: "wrap" }}>
+        <Badge variant="accent">{plan.name.toUpperCase()}</Badge>
+        <h3 style={{ fontSize: "1.35rem", margin: 0, color: "var(--text-display)" }}>
           {plan.tagline} &bull; ₹{plan.monthlyPriceIntro}/mo
         </h3>
       </div>
@@ -1181,48 +711,62 @@ function PlanDeepDiveSection({ plan }: { plan: any }) {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-          gap: "24px",
-          marginTop: "24px",
+          gap: "16px",
         }}
       >
         {plan.sections.map((section: any, idx: number) => (
-          <div key={idx} style={{ backgroundColor: "#161616", padding: "20px", borderRadius: "12px", border: "1px solid var(--border-subtle)" }}>
-            <h4 style={{ fontSize: "0.95rem", fontWeight: 700, margin: "0 0 12px", color: "#FFFFFF" }}>
+          <div
+            key={idx}
+            style={{
+              backgroundColor: "var(--glass-1)",
+              padding: "20px",
+              borderRadius: "16px",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <h4 style={{ fontSize: "0.95rem", margin: "0 0 12px", color: "var(--text-display)" }}>
               {section.title}
             </h4>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
-              {section.items.map((item: string, itemIdx: number) => (
-                <li
-                  key={itemIdx}
-                  style={{
-                    fontSize: "0.83rem",
-                    color: item.startsWith("Important:") ? "#EF4444" : "var(--text-secondary)",
-                    lineHeight: 1.45,
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "8px",
-                  }}
-                >
-                  <span style={{ color: item.startsWith("Important:") ? "#EF4444" : "var(--accent-primary)", flexShrink: 0 }}>
-                    &bull;
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
+            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px" }}>
+              {section.items.map((item: string, itemIdx: number) => {
+                const isNotice = item.startsWith("Important:");
+                return (
+                  <li
+                    key={itemIdx}
+                    style={{
+                      fontSize: "0.84rem",
+                      color: isNotice ? "var(--warning)" : "var(--text-secondary)",
+                      lineHeight: 1.5,
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: "8px",
+                    }}
+                  >
+                    <span style={{ color: isNotice ? "var(--warning)" : "var(--accent-primary)", flexShrink: 0, marginTop: "2px" }}>
+                      <IconCheck size={13} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }
 
 function renderCellContent(value: any) {
   if (value === true) {
-    return <span style={{ color: "#10B981", fontWeight: 800, fontSize: "1.1rem" }}>✓</span>;
+    return (
+      <span style={{ color: "var(--success)", display: "inline-flex", justifyContent: "center" }}>
+        <IconCheck size={16} />
+      </span>
+    );
   }
   if (value === false) {
-    return <span style={{ color: "#6B7280", fontWeight: 700, fontSize: "0.95rem" }}>—</span>;
+    return <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>&mdash;</span>;
   }
-  return <span style={{ fontWeight: 700, color: "#FFFFFF" }}>{value}</span>;
+  return <span style={{ fontWeight: 700, color: "var(--text-display)" }}>{value}</span>;
 }
