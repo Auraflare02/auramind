@@ -35,7 +35,6 @@ export function AuraMindLogo({
         userSelect: "none",
       }}
     >
-      {/* Standalone Circular Symbol placed before the brand name */}
       <img
         src="/brand/auramind-symbol.png"
         alt="AuraMind logo"
@@ -49,7 +48,6 @@ export function AuraMindLogo({
         }}
       />
 
-      {/* Brand Name text - pure CSS typography with zero black image box */}
       {showText && (
         <span
           className={`auramind-brand-text ${compactOnMobile ? "auramind-text-responsive" : ""}`}
@@ -62,8 +60,8 @@ export function AuraMindLogo({
             alignItems: "center",
           }}
         >
-          <span style={{ color: "var(--text-primary, #FFFFFF)" }}>AURA</span>
-          <span style={{ color: "var(--accent-primary, #FFD600)" }}>MIND</span>
+          <span style={{ color: "var(--text-display)" }}>AURA</span>
+          <span style={{ color: "var(--accent-primary)" }}>MIND</span>
         </span>
       )}
     </div>

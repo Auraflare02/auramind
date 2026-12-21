@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IconUsers } from "@/components/ui/Icons";
 
 interface UserInfo {
   id: string;
@@ -25,29 +26,28 @@ export default function AuthNav() {
         }
 
         const data = await res.json();
-        const user = data.user;
+        const u = data.user;
 
-        if (user) {
+        if (u) {
           const name =
             data.profile?.full_name ||
-            user.user_metadata?.full_name ||
-            user.user_metadata?.name ||
-            user.email?.split("@")[0] ||
+            u.user_metadata?.full_name ||
+            u.user_metadata?.name ||
+            u.email?.split("@")[0] ||
             "Pioneer";
           const avatarUrl =
             data.profile?.avatar_url ||
-            user.user_metadata?.avatar_url ||
-            user.user_metadata?.picture ||
+            u.user_metadata?.avatar_url ||
+            u.user_metadata?.picture ||
             null;
 
           setUser({
-            id: user.id,
-            email: user.email || null,
+            id: u.id,
+            email: u.email || null,
             name,
             avatarUrl,
           });
 
-          // Fetch pending incoming friend requests count
           try {
             const fRes = await fetch("/api/friends/data");
             if (fRes.ok) {
@@ -75,12 +75,11 @@ export default function AuthNav() {
   if (isLoading) {
     return (
       <div
+        className="skeleton"
         style={{
-          width: "72px",
-          height: "32px",
+          width: "88px",
+          height: "40px",
           borderRadius: "9999px",
-          backgroundColor: "var(--bg-elevated)",
-          opacity: 0.5,
         }}
       />
     );
@@ -88,51 +87,40 @@ export default function AuthNav() {
 
   if (user) {
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <Link
           href="/friends"
+          aria-label="Friends & Social Accountability"
+          title="Friends & Social Accountability"
           style={{
-            color: "var(--text-primary)",
-            textDecoration: "none",
-            fontSize: "0.85rem",
-            fontWeight: 600,
+            position: "relative",
+            width: "40px",
+            height: "40px",
+            borderRadius: "9999px",
+            backgroundColor: "var(--glass-2)",
+            border: "1px solid var(--border-subtle)",
+            color: "var(--text-display)",
             display: "inline-flex",
             alignItems: "center",
-            gap: "6px",
-            padding: "5px 10px",
-            borderRadius: "9999px",
-            backgroundColor: "var(--bg-surface)",
-            border: "1px solid var(--border-default)",
+            justifyContent: "center",
+            textDecoration: "none",
             transition: "all var(--transition-fast)",
           }}
-          title="Friends & Social Accountability"
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
-          <span>Friends</span>
+          <IconUsers size={16} />
           {pendingRequests > 0 && (
             <span
               style={{
-                backgroundColor: "var(--accent-primary)",
-                color: "#000000",
-                fontSize: "0.68rem",
+                position: "absolute",
+                top: "-3px",
+                right: "-3px",
+                backgroundColor: "var(--accent-solid)",
+                color: "var(--accent-solid-text)",
+                fontSize: "0.65rem",
                 fontWeight: 800,
                 borderRadius: "9999px",
-                minWidth: "16px",
-                height: "16px",
+                minWidth: "17px",
+                height: "17px",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -147,14 +135,11 @@ export default function AuthNav() {
 
         <Link
           href="/dashboard"
-          className="btn btn-secondary btn-sm"
+          className="am-btn am-btn-primary am-btn-glow"
           style={{
-            borderRadius: "9999px",
-            padding: "5px 14px",
-            fontSize: "0.8rem",
-            fontWeight: 600,
-            display: "inline-flex",
-            alignItems: "center",
+            minHeight: "40px",
+            padding: "6px 16px",
+            fontSize: "0.84rem",
             gap: "8px",
           }}
         >
@@ -171,14 +156,7 @@ export default function AuthNav() {
               }}
             />
           ) : (
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                backgroundColor: "var(--accent-primary)",
-              }}
-            />
+            <span className="am-pulse-dot" />
           )}
           <span>Dashboard</span>
         </Link>
@@ -187,31 +165,17 @@ export default function AuthNav() {
   }
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
       <Link
         href="/login"
+        className="am-btn am-btn-primary am-btn-glow"
         style={{
-          color: "var(--text-primary)",
-          textDecoration: "none",
-          fontSize: "0.85rem",
-          fontWeight: 600,
-          padding: "6px 12px",
-          transition: "color var(--transition-fast)",
+          minHeight: "40px",
+          padding: "7px 20px",
+          fontSize: "0.86rem",
         }}
       >
-        Log In
-      </Link>
-      <Link
-        href="/signup"
-        className="btn btn-primary btn-sm"
-        style={{
-          borderRadius: "9999px",
-          padding: "6px 16px",
-          fontSize: "0.825rem",
-          fontWeight: 700,
-        }}
-      >
-        Sign Up
+        Login
       </Link>
     </div>
   );

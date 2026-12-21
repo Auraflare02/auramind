@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuraMindLogo } from "@/components/AuraMindBrand";
 import ThemeToggle from "@/components/ThemeToggle";
 import AuthNav from "@/components/AuthNav";
+import { IconChevronDown, IconMenu, IconMessage, IconX } from "@/components/ui/Icons";
 
 interface UserProfile {
   id: string;
@@ -16,30 +17,66 @@ interface UserProfile {
   auramindId?: string | null;
 }
 
+const ANNOUNCEMENTS = [
+  {
+    text: "₹99 Platinum Beta Open — 20 Days Full Access (100 Seats Max)",
+    href: "/beta",
+  },
+  {
+    text: "Hindi AI Calling + Hourly WhatsApp Check-Ins Now Live",
+    href: "/ai-accountability",
+  },
+  {
+    text: "Generate Your Personalized 30-Day Timetable in 60s",
+    href: "/#create-goal",
+  },
+];
+
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [plansDropdownOpen, setPlansDropdownOpen] = useState(false);
+  const [workspaceDropdownOpen, setWorkspaceDropdownOpen] = useState(false);
+  const [announcementIdx, setAnnouncementIdx] = useState(0);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [pendingRequests, setPendingRequests] = useState(0);
 
-  // Close mobile drawer on route change
+  const plansRef = useRef<HTMLDivElement>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setMobileMenuOpen(false);
+    setPlansDropdownOpen(false);
+    setWorkspaceDropdownOpen(false);
   }, [pathname]);
 
-  // Prevent background scrolling when mobile drawer is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
 
-  // Load auth & friend requests status for mobile menu
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setAnnouncementIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (plansRef.current && !plansRef.current.contains(e.target as Node)) {
+        setPlansDropdownOpen(false);
+      }
+      if (workspaceRef.current && !workspaceRef.current.contains(e.target as Node)) {
+        setWorkspaceDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
   useEffect(() => {
     async function loadAuthAndMeta() {
       try {
@@ -50,14 +87,17 @@ export default function Navbar() {
           if (u) {
             setUser({
               id: u.id,
-              name: data.profile?.full_name || u.user_metadata?.full_name || u.email?.split("@")[0] || "Pioneer",
+              name:
+                data.profile?.full_name ||
+                u.user_metadata?.full_name ||
+                u.email?.split("@")[0] ||
+                "Pioneer",
               email: u.email || null,
               avatarUrl: data.profile?.avatar_url || u.user_metadata?.avatar_url || null,
               username: data.profile?.username,
               auramindId: data.profile?.auramind_id,
             });
 
-            // Pending incoming friend requests
             try {
               const fRes = await fetch("/api/friends/data");
               if (fRes.ok) {
@@ -91,210 +131,331 @@ export default function Navbar() {
     }
   };
 
+  const currentAnnouncement = ANNOUNCEMENTS[announcementIdx];
+
+  const isPlansActive =
+    pathname.startsWith("/pricing") || pathname.startsWith("/beta");
+  const isWorkspaceActive =
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/chat") ||
+    pathname.startsWith("/friends") ||
+    pathname.startsWith("/community") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/goal");
+
   return (
     <>
-      <header
-        style={{
-          borderBottom: "1px solid var(--border-subtle)",
-          backgroundColor: "var(--header-bg)",
-          backdropFilter: "blur(14px)",
-          WebkitBackdropFilter: "blur(14px)",
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          transition: "background-color var(--transition-normal), border-color var(--transition-normal)",
-        }}
-      >
+      {/* TOP STICKY ELECTRIC YELLOW ANNOUNCEMENT BAR */}
+      <div className="am-announcement-bar">
         <div
-          className="container"
+          className="container-wide"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
+          }}
+        >
+          <Link
+            href={currentAnnouncement.href}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              color: "inherit",
+              textDecoration: "none",
+              maxWidth: "82vw",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span
+              style={{
+                width: "6px",
+                height: "6px",
+                borderRadius: "50%",
+                backgroundColor: "currentColor",
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+              {currentAnnouncement.text}
+            </span>
+          </Link>
+
+          <div
+            className="hide-on-mobile"
+            style={{
+              position: "absolute",
+              right: "32px",
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+            }}
+          >
+            {ANNOUNCEMENTS.map((item, idx) => (
+              <button
+                key={item.text}
+                type="button"
+                aria-label={`Announcement ${idx + 1}`}
+                onClick={() => setAnnouncementIdx(idx)}
+                style={{
+                  width: idx === announcementIdx ? "16px" : "6px",
+                  height: "4px",
+                  borderRadius: "9999px",
+                  border: "none",
+                  backgroundColor:
+                    idx === announcementIdx
+                      ? "var(--accent-solid-text)"
+                      : "rgba(10, 10, 11, 0.3)",
+                  cursor: "pointer",
+                  transition: "all var(--transition-fast)",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* FLOATING FROSTED PILL HEADER */}
+      <header className="am-header">
+        <div
+          className="container-wide"
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            height: "64px",
+            height: "72px",
+            gap: "16px",
           }}
         >
-          {/* BRAND LOGO */}
+          {/* Left: Brand */}
           <AuraMindLogo height={28} compactOnMobile={true} />
 
-          {/* DESKTOP NAVIGATION (Hidden on mobile via CSS) */}
-          <nav className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          {/* Center: Kaze-Inspired Translucent Capsule Navigation */}
+          <nav className="desktop-nav am-nav-pill" aria-label="Main navigation">
             <Link
-              href="/beta"
-              style={{
-                color: "var(--accent-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 800,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-                padding: "4px 10px",
-                borderRadius: "9999px",
-                backgroundColor: "rgba(255, 214, 0, 0.12)",
-                border: "1px solid rgba(255, 214, 0, 0.35)",
-                transition: "all var(--transition-fast)",
-              }}
+              href="/"
+              className={`am-nav-link ${pathname === "/" ? "active" : ""}`}
             >
-              <span>🚀</span>
-              <span>₹99 Beta</span>
+              {pathname === "/" && <span className="am-pulse-dot" />}
+              <span>Home</span>
             </Link>
+
             <Link
               href="/features"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                transition: "color var(--transition-fast)",
-              }}
+              className={`am-nav-link ${pathname.startsWith("/features") ? "active" : ""}`}
             >
-              Features
+              {pathname.startsWith("/features") && <span className="am-pulse-dot" />}
+              <span>Features</span>
             </Link>
-            <Link
-              href="/pricing"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                transition: "color var(--transition-fast)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <span>Plans</span>
-              <span
-                style={{
-                  fontSize: "0.68rem",
-                  fontWeight: 800,
-                  backgroundColor: "rgba(255, 214, 0, 0.15)",
-                  color: "var(--accent-primary)",
-                  border: "1px solid rgba(255, 214, 0, 0.3)",
-                  borderRadius: "9999px",
-                  padding: "1px 6px",
+
+            {/* Plans & Beta Popover Dropdown */}
+            <div ref={plansRef} style={{ position: "relative" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlansDropdownOpen((prev) => !prev);
+                  setWorkspaceDropdownOpen(false);
                 }}
+                aria-expanded={plansDropdownOpen}
+                className={`am-nav-link ${isPlansActive ? "active" : ""}`}
+                style={{ background: isPlansActive ? "var(--glass-3)" : "transparent", border: "none", cursor: "pointer" }}
               >
-                ₹199
-              </span>
-            </Link>
+                {isPlansActive && <span className="am-pulse-dot" />}
+                <span>Plans</span>
+                <span className="am-badge am-badge-urgent" style={{ padding: "2px 7px", fontSize: "0.66rem" }}>
+                  ₹99 Beta
+                </span>
+                <IconChevronDown size={13} />
+              </button>
+
+              {plansDropdownOpen && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 12px)",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: "330px",
+                    backgroundColor: "var(--bg-popover)",
+                    backdropFilter: "blur(24px)",
+                    WebkitBackdropFilter: "blur(24px)",
+                    border: "1px solid var(--border-subtle)",
+                    borderRadius: "22px",
+                    padding: "10px",
+                    boxShadow: "var(--shadow-popover)",
+                    zIndex: 200,
+                  }}
+                >
+                  <Link
+                    href="/beta"
+                    onClick={() => setPlansDropdownOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "12px 14px",
+                      borderRadius: "14px",
+                      backgroundColor: "var(--accent-muted)",
+                      border: "1px solid var(--accent-border)",
+                      textDecoration: "none",
+                      marginBottom: "6px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
+                      <span style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--accent-primary)" }}>
+                        ₹99 Platinum Beta Pass
+                      </span>
+                      <span className="am-badge am-badge-urgent" style={{ padding: "2px 7px", fontSize: "0.65rem" }}>
+                        20 Days
+                      </span>
+                    </div>
+                    <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
+                      One-time access for first 100 beta participants.
+                    </p>
+                  </Link>
+
+                  <Link
+                    href="/pricing"
+                    onClick={() => setPlansDropdownOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "12px 14px",
+                      borderRadius: "14px",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--text-display)", marginBottom: "3px" }}>
+                      Monthly Subscriptions
+                    </div>
+                    <p style={{ fontSize: "0.78rem", color: "var(--text-secondary)", margin: 0 }}>
+                      Gold ₹199, Platinum ₹399 (15 calls + WhatsApp) &amp; Diamond.
+                    </p>
+                  </Link>
+
+                  <Link
+                    href="/ai-goal-planner"
+                    onClick={() => setPlansDropdownOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "10px 14px",
+                      borderRadius: "14px",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, fontSize: "0.84rem", color: "var(--text-primary)" }}>
+                      AI 30-Day Goal Planner &rarr;
+                    </div>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Workspace & Social Popover Dropdown */}
+            <div ref={workspaceRef} style={{ position: "relative" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setWorkspaceDropdownOpen((prev) => !prev);
+                  setPlansDropdownOpen(false);
+                }}
+                aria-expanded={workspaceDropdownOpen}
+                className={`am-nav-link ${isWorkspaceActive ? "active" : ""}`}
+                style={{ background: isWorkspaceActive ? "var(--glass-3)" : "transparent", border: "none", cursor: "pointer" }}
+              >
+                {isWorkspaceActive && <span className="am-pulse-dot" />}
+                <span>Workspace</span>
+                <IconChevronDown size={13} />
+              </button>
+
+              {workspaceDropdownOpen && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 12px)",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: "310px",
+                    backgroundColor: "var(--bg-popover)",
+                    backdropFilter: "blur(24px)",
+                    WebkitBackdropFilter: "blur(24px)",
+                    border: "1px solid var(--border-subtle)",
+                    borderRadius: "22px",
+                    padding: "10px",
+                    boxShadow: "var(--shadow-popover)",
+                    zIndex: 200,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  {[
+                    { href: "/#create-goal", label: "Start 30-Day Goal", desc: "5-step AI plan builder" },
+                    { href: "/dashboard", label: "My Dashboard", desc: "Timetable, focus timer & reports" },
+                    { href: "/chat", label: "AI Coach Chat", desc: "Direct Gemini guidance" },
+                    { href: "/friends", label: "Friends Circle", desc: "Shared goals & direct messages" },
+                    { href: "/community", label: "Live World Chat", desc: "Moderated peer accountability" },
+                    { href: "/#lookup", label: "Access Request Code", desc: "Resume your saved plan" },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setWorkspaceDropdownOpen(false)}
+                      style={{
+                        display: "block",
+                        padding: "10px 14px",
+                        borderRadius: "14px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: "0.86rem", color: "var(--text-display)" }}>
+                        {item.label}
+                      </div>
+                      <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                        {item.desc}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <Link
-              href="/blog"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                transition: "color var(--transition-fast)",
-              }}
+              href="/faq"
+              className={`am-nav-link ${pathname.startsWith("/faq") || pathname.startsWith("/contact") ? "active" : ""}`}
             >
-              Blog
+              <span>Support</span>
             </Link>
+          </nav>
+
+          {/* Right Utility Controls (Desktop) */}
+          <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Link
               href="/chat"
+              aria-label="Open AI Coach Chat"
+              title="AI Coach Chat"
               style={{
-                color: "var(--accent-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 700,
-                transition: "color var(--transition-fast)",
-              }}
-            >
-              AI Assistant
-            </Link>
-            <Link
-              href="/friends"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                transition: "color var(--transition-fast)",
-              }}
-            >
-              Friends
-            </Link>
-            <Link
-              href="/community"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                transition: "color var(--transition-fast)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <span>Live Chat</span>
-              <span
-                style={{
-                  width: "7px",
-                  height: "7px",
-                  borderRadius: "50%",
-                  backgroundColor: "#10B981",
-                  display: "inline-block",
-                }}
-              />
-            </Link>
-            <Link
-              href="/#create-goal"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 500,
-                transition: "color var(--transition-fast)",
-              }}
-            >
-              Start Goal
-            </Link>
-            <Link
-              href="/#lookup"
-              style={{
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-                fontWeight: 500,
-                transition: "color var(--transition-fast)",
-              }}
-            >
-              Access Request
-            </Link>
-            <Link
-              href="/beta"
-              style={{
-                color: "#000000",
-                textDecoration: "none",
-                fontSize: "0.825rem",
-                fontWeight: 800,
-                padding: "6px 16px",
+                width: "40px",
+                height: "40px",
                 borderRadius: "9999px",
-                backgroundColor: "var(--accent-primary)",
-                border: "1px solid var(--accent-primary)",
-                boxShadow: "0 2px 10px rgba(255, 214, 0, 0.25)",
+                backgroundColor: "var(--glass-2)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--text-display)",
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "6px",
+                justifyContent: "center",
+                textDecoration: "none",
                 transition: "all var(--transition-fast)",
               }}
             >
-              <span>🚀</span>
-              <span>JOIN THE ₹99 BETA</span>
+              <IconMessage size={16} />
             </Link>
-
-            {/* Desktop Auth Controls */}
-            <AuthNav />
-
-            {/* Desktop Theme Switcher */}
             <ThemeToggle />
-          </nav>
+            <AuthNav />
+          </div>
 
-          {/* MOBILE ACTION CONTROLS (Visible on screens <= 768px) */}
-          <div className="mobile-nav-trigger" style={{ display: "none", alignItems: "center", gap: "10px" }}>
-            {/* Quick Live Chat Pill on Mobile */}
+          {/* Mobile Controls */}
+          <div className="mobile-nav-trigger" style={{ display: "none", alignItems: "center", gap: "8px" }}>
             <Link
               href="/community"
               aria-label="Open Live Chat"
@@ -302,86 +463,72 @@ export default function Navbar() {
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: "36px",
-                height: "36px",
-                borderRadius: "50%",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
+                width: "40px",
+                height: "40px",
+                borderRadius: "9999px",
+                backgroundColor: "var(--glass-2)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--text-display)",
                 textDecoration: "none",
                 position: "relative",
               }}
             >
-              <span style={{ fontSize: "1rem" }}>💬</span>
+              <IconMessage size={16} />
               <span
                 style={{
                   position: "absolute",
-                  top: "6px",
-                  right: "6px",
+                  top: "7px",
+                  right: "7px",
                   width: "7px",
                   height: "7px",
                   borderRadius: "50%",
-                  backgroundColor: "#10B981",
-                  border: "1px solid var(--bg-surface)",
+                  backgroundColor: "var(--success)",
                 }}
               />
             </Link>
 
-            {/* Theme Switch on Mobile */}
             <ThemeToggle />
 
-            {/* Animated Hamburger / Close Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileMenuOpen}
               style={{
-                width: "40px",
-                height: "40px",
-                borderRadius: "8px",
-                backgroundColor: mobileMenuOpen ? "var(--bg-elevated)" : "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
+                width: "42px",
+                height: "42px",
+                borderRadius: "9999px",
+                backgroundColor: mobileMenuOpen ? "var(--glass-4)" : "var(--glass-2)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--text-display)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
                 padding: 0,
-                transition: "all var(--transition-fast)",
               }}
             >
-              {mobileMenuOpen ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-              )}
+              {mobileMenuOpen ? <IconX size={18} /> : <IconMenu size={18} />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* MOBILE FULL-SCREEN SLIDE DRAWER (Fixed Overlay) */}
+      {/* MOBILE FULL-SCREEN DRAWER */}
       {mobileMenuOpen && (
         <div
           role="dialog"
           aria-modal="true"
+          aria-label="Mobile Menu"
           style={{
             position: "fixed",
-            top: "64px",
+            top: "112px",
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: "rgba(10, 10, 10, 0.96)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
+            backgroundColor: "var(--drawer-bg)",
+            backdropFilter: "blur(24px)",
+            WebkitBackdropFilter: "blur(24px)",
             zIndex: 99,
             display: "flex",
             flexDirection: "column",
@@ -390,15 +537,12 @@ export default function Navbar() {
             animation: "mobile-drawer-fade 0.2s ease-out forwards",
           }}
         >
-          {/* User Status / Profile Card on Mobile */}
           {user ? (
             <div
+              className="am-card"
               style={{
                 padding: "16px",
-                borderRadius: "14px",
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                marginBottom: "20px",
+                marginBottom: "18px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -412,8 +556,8 @@ export default function Navbar() {
                     alt={user.name}
                     referrerPolicy="no-referrer"
                     style={{
-                      width: "44px",
-                      height: "44px",
+                      width: "42px",
+                      height: "42px",
                       borderRadius: "50%",
                       objectFit: "cover",
                       border: "2px solid var(--accent-primary)",
@@ -422,27 +566,26 @@ export default function Navbar() {
                 ) : (
                   <div
                     style={{
-                      width: "44px",
-                      height: "44px",
+                      width: "42px",
+                      height: "42px",
                       borderRadius: "50%",
-                      backgroundColor: "var(--bg-elevated)",
-                      border: "2px solid var(--accent-primary)",
+                      backgroundColor: "var(--accent-muted)",
+                      border: "1px solid var(--accent-border)",
                       color: "var(--accent-primary)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       fontWeight: 800,
-                      fontSize: "1.1rem",
                     }}
                   >
                     {user.name.slice(0, 1).toUpperCase()}
                   </div>
                 )}
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--text-primary)" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--text-display)" }}>
                     {user.name}
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "monospace" }}>
+                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)" }}>
                     {user.username ? `@${user.username}` : user.email}
                   </div>
                 </div>
@@ -451,8 +594,7 @@ export default function Navbar() {
               <Link
                 href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="btn btn-primary btn-sm"
-                style={{ fontSize: "0.78rem", padding: "6px 12px" }}
+                className="am-btn am-btn-primary am-btn-sm"
               >
                 Dashboard
               </Link>
@@ -463,434 +605,120 @@ export default function Navbar() {
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
                 gap: "10px",
-                marginBottom: "20px",
+                marginBottom: "18px",
               }}
             >
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="btn btn-secondary"
-                style={{ height: "44px", textAlign: "center", fontWeight: 700 }}
+                className="am-btn am-btn-glass"
               >
-                Sign In
+                Login
               </Link>
               <Link
                 href="/signup"
                 onClick={() => setMobileMenuOpen(false)}
-                className="btn btn-primary"
-                style={{ height: "44px", textAlign: "center", fontWeight: 700 }}
+                className="am-btn am-btn-primary"
               >
-                Create Account
+                Sign Up
               </Link>
             </div>
           )}
 
-          {/* Navigation Items List */}
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             <Link
               href="/beta"
               onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "rgba(255, 214, 0, 0.08)",
-                border: "1px solid var(--accent-primary)",
+                borderRadius: "16px",
+                backgroundColor: "var(--accent-muted)",
+                border: "1px solid var(--accent-border)",
                 color: "var(--accent-primary)",
                 textDecoration: "none",
-                fontWeight: 800,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🚀</span>
-                <span>Join ₹99 Beta (Platinum)</span>
-              </div>
-              <span className="badge badge-yellow" style={{ fontSize: "0.7rem", fontWeight: 800 }}>100 Seats</span>
-            </Link>
-
-            <Link
-              href="/#create-goal"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
                 fontWeight: 700,
                 fontSize: "0.95rem",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem", color: "var(--accent-primary)" }}>⚡</span>
-                <span>Start 30-Day Goal</span>
-              </div>
-              <span className="badge badge-yellow" style={{ fontSize: "0.7rem" }}>Instant AI</span>
+              <span>₹99 Platinum Beta Pass</span>
+              <span className="am-badge am-badge-urgent">100 Seats</span>
             </Link>
 
-            <Link
-              href="/community"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>💬</span>
-                <span>Live Community Chat</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#10B981" }} />
-                <span className="badge badge-success" style={{ fontSize: "0.68rem" }}>Live</span>
-              </div>
-            </Link>
-
-            <Link
-              href="/pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid rgba(255, 214, 0, 0.35)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🥇</span>
-                <span>Subscription Plans</span>
-              </div>
-              <span className="badge badge-yellow" style={{ fontSize: "0.7rem", fontWeight: 800 }}>
-                From ₹199/mo
-              </span>
-            </Link>
-
-            <Link
-              href="/features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>✨</span>
-                <span>Platform Features</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/ai-goal-planner"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🎯</span>
-                <span>AI Goal Planner</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/ai-accountability"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>📞</span>
-                <span>AI Accountability</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/blog"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>📚</span>
-                <span>Productivity Blog</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/about"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>💡</span>
-                <span>About AuraMind</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/friends"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>👥</span>
-                <span>Friends &amp; Accountability</span>
-              </div>
-              {pendingRequests > 0 ? (
-                <span className="badge badge-yellow" style={{ fontSize: "0.7rem", fontWeight: 800 }}>
-                  {pendingRequests} new
-                </span>
-              ) : (
-                <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-              )}
-            </Link>
-
-            <Link
-              href="/chat"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🤖</span>
-                <span>AI Cognitive Assistant</span>
-              </div>
-              <span className="badge badge-neutral" style={{ fontSize: "0.7rem" }}>Gemini</span>
-            </Link>
-
-            <Link
-              href="/dashboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>📊</span>
-                <span>My Dashboard</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/settings"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>⚙️</span>
-                <span>Settings &amp; Calendar</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/#lookup"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "var(--bg-surface)",
-                border: "1px solid var(--border-default)",
-                color: "var(--text-primary)",
-                textDecoration: "none",
-                fontWeight: 500,
-                fontSize: "0.92rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🔍</span>
-                <span>Access Existing Request Code</span>
-              </div>
-              <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>&rarr;</span>
-            </Link>
-
-            <Link
-              href="/beta"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav-link"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px 16px",
-                borderRadius: "10px",
-                backgroundColor: "rgba(255, 214, 0, 0.12)",
-                border: "1px solid var(--accent-primary)",
-                color: "#FFFFFF",
-                textDecoration: "none",
-                fontWeight: 700,
-                fontSize: "0.92rem",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                <span style={{ fontSize: "1.2rem" }}>🚀</span>
-                <span>Join the ₹99 Beta (100 Slots)</span>
-              </div>
-              <span style={{ color: "var(--accent-primary)", fontSize: "0.85rem", fontWeight: 800 }}>&rarr;</span>
-            </Link>
+            {[
+              { href: "/#create-goal", label: "Start 30-Day Goal", tag: "Instant AI" },
+              { href: "/pricing", label: "Subscription Plans", tag: "From ₹199" },
+              { href: "/features", label: "Platform Features" },
+              { href: "/ai-goal-planner", label: "AI Goal Planner" },
+              { href: "/ai-accountability", label: "AI Accountability" },
+              { href: "/dashboard", label: "My Dashboard" },
+              { href: "/chat", label: "AI Coach Assistant", tag: "Gemini" },
+              {
+                href: "/friends",
+                label: "Friends & Accountability",
+                tag: pendingRequests > 0 ? `${pendingRequests} new` : undefined,
+              },
+              { href: "/community", label: "Live Community Chat", tag: "Live" },
+              { href: "/settings", label: "Settings & Calendar" },
+              { href: "/blog", label: "Productivity Blog" },
+              { href: "/faq", label: "FAQ & Help" },
+              { href: "/about", label: "About AuraMind" },
+              { href: "/#lookup", label: "Access Request Code" },
+            ].map((item) => (
+              <Link
+                key={item.href + item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "13px 16px",
+                  borderRadius: "16px",
+                  backgroundColor: "var(--glass-1)",
+                  border: "1px solid var(--border-subtle)",
+                  color: "var(--text-primary)",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                  fontSize: "0.92rem",
+                }}
+              >
+                <span>{item.label}</span>
+                {item.tag ? (
+                  <span className="am-badge am-badge-glass" style={{ fontSize: "0.7rem" }}>
+                    {item.tag}
+                  </span>
+                ) : (
+                  <span style={{ color: "var(--text-muted)" }}>&rarr;</span>
+                )}
+              </Link>
+            ))}
           </div>
 
-          {/* Sign Out Action Button at Bottom if logged in */}
           {user && (
-            <div style={{ marginTop: "24px" }}>
+            <div style={{ marginTop: "20px" }}>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="btn btn-secondary"
-                style={{ width: "100%", height: "46px", color: "var(--error)", borderColor: "var(--error-border)" }}
+                className="am-btn am-btn-danger"
+                style={{ width: "100%" }}
               >
                 Log Out of AuraMind
               </button>
             </div>
           )}
 
-          {/* Quick Security & Brand Tag */}
-          <div style={{ marginTop: "32px", textAlign: "center", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-            AuraMind &bull; Powered by Google Gemini &bull; Secure Focus Architecture
+          <div
+            style={{
+              marginTop: "28px",
+              textAlign: "center",
+              fontSize: "0.75rem",
+              color: "var(--text-muted)",
+            }}
+          >
+            AuraMind &bull; Personal AI Accountability System
           </div>
         </div>
       )}
