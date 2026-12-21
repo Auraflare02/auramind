@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AuraMindLogo } from "@/components/AuraMindBrand";
+import { Button, ButtonLink, Card, IconCheck } from "@/components/ui";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -21,7 +22,6 @@ export default function ForgotPasswordPage() {
     }
 
     setIsLoading(true);
-
     try {
       await fetch("/api/auth/reset-password", {
         method: "POST",
@@ -38,93 +38,60 @@ export default function ForgotPasswordPage() {
 
   return (
     <div
+      className="am-section-glow"
       style={{
         minHeight: "calc(100vh - 140px)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "40px 16px",
+        padding: "48px 16px",
+        position: "relative",
       }}
     >
-      <div
-        className="card"
-        style={{
-          width: "100%",
-          maxWidth: "440px",
-          padding: "36px 32px",
-          backgroundColor: "var(--bg-card)",
-          border: "1px solid var(--border-default)",
-          borderRadius: "16px",
-          boxShadow: "0 16px 40px rgba(0, 0, 0, 0.4)",
-        }}
-      >
+      <Card variant="featured" padding="38px 32px" style={{ width: "100%", maxWidth: "450px" }}>
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
-          <AuraMindLogo height={34} compactOnMobile={false} />
-
-          <h1
-            style={{
-              fontSize: "1.65rem",
-              fontWeight: 800,
-              letterSpacing: "-0.025em",
-              marginBottom: "6px",
-              color: "var(--text-primary)",
-            }}
-          >
-            Reset Password
-          </h1>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px" }}>
+            <AuraMindLogo height={32} compactOnMobile={false} />
+          </div>
+          <h1 style={{ fontSize: "1.8rem", marginBottom: "6px" }}>Reset password.</h1>
           <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0 }}>
-            Enter your email and we&rsquo;ll send you a secure link to reset your password.
+            Enter your email and we&rsquo;ll send a secure link to update your password.
           </p>
         </div>
 
         {isSubmitted ? (
-          <div
-            className="surface-accent"
-            style={{
-              padding: "24px",
-              textAlign: "center",
-              borderRadius: "12px",
-            }}
-          >
+          <div className="am-card-glass" style={{ padding: "24px", textAlign: "center" }}>
             <div
               style={{
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                backgroundColor: "var(--accent-muted)",
-                color: "var(--accent-primary)",
+                backgroundColor: "var(--success-bg)",
+                color: "var(--success)",
+                border: "1px solid var(--success-border)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                margin: "0 auto 16px",
+                margin: "0 auto 14px",
               }}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
+              <IconCheck size={22} />
             </div>
             <h2 style={{ fontSize: "1.25rem", marginBottom: "8px" }}>Reset Link Dispatched</h2>
-            <p style={{ fontSize: "0.875rem", marginBottom: "20px", color: "var(--text-secondary)" }}>
-              If an account is associated with <strong style={{ color: "var(--text-primary)" }}>{email}</strong>, you will receive an email shortly with instructions to reset your password.
+            <p style={{ fontSize: "0.875rem", marginBottom: "20px" }}>
+              If an account exists for <strong style={{ color: "var(--text-display)" }}>{email}</strong>, check your inbox shortly.
             </p>
-            <Link href="/login" className="btn btn-secondary" style={{ width: "100%" }}>
+            <ButtonLink href="/login" variant="glass" fullWidth>
               Back to Log In
-            </Link>
+            </ButtonLink>
           </div>
         ) : (
           <>
-            {errorMessage && (
-              <div className="alert alert-error" style={{ marginBottom: "20px", fontSize: "0.85rem" }}>
-                {errorMessage}
-              </div>
-            )}
+            {errorMessage && <div className="alert alert-error">{errorMessage}</div>}
 
             <form onSubmit={handleResetRequest}>
               <div className="form-group" style={{ marginBottom: "20px" }}>
-                <label className="form-label" htmlFor="reset-email">
-                  Account Email Address
-                </label>
+                <label className="form-label" htmlFor="reset-email">Account Email Address</label>
                 <input
                   id="reset-email"
                   type="email"
@@ -133,46 +100,23 @@ export default function ForgotPasswordPage() {
                   placeholder="alex@domain.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="form-input"
-                  style={{
-                    height: "44px",
-                    borderRadius: "8px",
-                  }}
+                  className="am-input"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="btn btn-primary"
-                style={{
-                  width: "100%",
-                  height: "44px",
-                  fontSize: "0.95rem",
-                  fontWeight: 700,
-                  borderRadius: "8px",
-                  marginBottom: "16px",
-                }}
-              >
+              <Button type="submit" variant="primary" size="lg" fullWidth arrowBadge disabled={isLoading}>
                 {isLoading ? "Dispatching Link..." : "Send Reset Link"}
-              </button>
+              </Button>
 
-              <div style={{ textAlign: "center" }}>
-                <Link
-                  href="/login"
-                  style={{
-                    fontSize: "0.85rem",
-                    color: "var(--text-secondary)",
-                    textDecoration: "none",
-                  }}
-                >
+              <div style={{ textAlign: "center", marginTop: "18px" }}>
+                <Link href="/login" style={{ fontSize: "0.85rem", color: "var(--text-secondary)", textDecoration: "none" }}>
                   &larr; Back to Log In
                 </Link>
               </div>
             </form>
           </>
         )}
-      </div>
+      </Card>
     </div>
   );
 }
