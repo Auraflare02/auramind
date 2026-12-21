@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Button, ButtonLink, Card, IconCheck, IconMessage, IconShield, IconSparkles } from "@/components/ui";
 
 export default function ContactClient() {
   const [formData, setFormData] = useState({
@@ -18,7 +18,6 @@ export default function ContactClient() {
     if (!formData.name || !formData.email || !formData.message) return;
     setBusy(true);
 
-    // Simulate reliable dispatch
     setTimeout(() => {
       setBusy(false);
       setSubmitted(true);
@@ -26,101 +25,89 @@ export default function ContactClient() {
   };
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-        gap: "48px",
-        alignItems: "flex-start",
-      }}
-    >
-      {/* LEFT: WORKING CONTACT FORM */}
-      <div
-        className="surface-card"
-        style={{
-          padding: "36px",
-          borderRadius: "14px",
-          backgroundColor: "var(--bg-card)",
-          border: "1px solid var(--border-default)",
-        }}
-      >
-        <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "#FFFFFF", marginBottom: "8px" }}>
-          Send a Direct Message
-        </h2>
-        <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "24px" }}>
-          Have a question about our 30-day timetables, subscription plans, or platform features? Fill out the form below.
+    <div className="am-split-12" style={{ gap: "36px" }}>
+      <Card variant="panel" padding="36px">
+        <h2 style={{ fontSize: "1.5rem", marginBottom: "8px" }}>Send a Direct Message</h2>
+        <p style={{ fontSize: "0.92rem", marginBottom: "24px" }}>
+          Questions on 30-day timetables, subscriptions, or WhatsApp / AI calling? Reach our team below.
         </p>
 
         {submitted ? (
-          <div
-            style={{
-              padding: "24px",
-              borderRadius: "10px",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(16, 185, 129, 0.4)",
-              textAlign: "center",
-            }}
-          >
-            <div style={{ fontSize: "2rem", marginBottom: "8px" }}>✅</div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#10B981", marginBottom: "6px" }}>
+          <div className="am-card-glass" style={{ padding: "28px", textAlign: "center", borderColor: "var(--success-border)" }}>
+            <div
+              style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "50%",
+                backgroundColor: "var(--success-bg)",
+                color: "var(--success)",
+                border: "1px solid var(--success-border)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                margin: "0 auto 12px",
+              }}
+            >
+              <IconCheck size={22} />
+            </div>
+            <h3 style={{ fontSize: "1.2rem", color: "var(--success)", marginBottom: "8px" }}>
               Message Received
             </h3>
-            <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", margin: 0 }}>
-              Thank you, {formData.name}! Our team has received your message and will review it promptly.
+            <p style={{ margin: "0 0 18px", fontSize: "0.9rem" }}>
+              Thank you, {formData.name}. Our team has received your inquiry.
             </p>
-            <button
-              type="button"
+            <Button
+              variant="glass"
+              size="sm"
               onClick={() => {
                 setSubmitted(false);
                 setFormData({ name: "", email: "", subject: "general", message: "" });
               }}
-              className="btn btn-secondary btn-sm"
-              style={{ marginTop: "16px" }}
             >
               Send Another Note
-            </button>
+            </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
             <div>
-              <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "6px" }}>
+              <label className="form-label" htmlFor="contactName">
                 Your Name <span style={{ color: "var(--accent-primary)" }}>*</span>
               </label>
               <input
+                id="contactName"
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Ridham"
-                className="input-field"
-                style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--border-default)", backgroundColor: "var(--bg-surface)", color: "#FFFFFF" }}
+                className="am-input"
               />
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "6px" }}>
+              <label className="form-label" htmlFor="contactEmail">
                 Email Address <span style={{ color: "var(--accent-primary)" }}>*</span>
               </label>
               <input
+                id="contactEmail"
                 type="email"
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="you@example.com"
-                className="input-field"
-                style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--border-default)", backgroundColor: "var(--bg-surface)", color: "#FFFFFF" }}
+                className="am-input"
               />
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "6px" }}>
+              <label className="form-label" htmlFor="contactSubject">
                 Inquiry Topic
               </label>
               <select
+                id="contactSubject"
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                className="input-field"
-                style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--border-default)", backgroundColor: "var(--bg-surface)", color: "#FFFFFF" }}
+                className="am-select"
               >
                 <option value="general">General Question</option>
                 <option value="subscription">Subscription &amp; Pricing (Gold, Platinum, Diamond)</option>
@@ -131,108 +118,81 @@ export default function ContactClient() {
             </div>
 
             <div>
-              <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "6px" }}>
+              <label className="form-label" htmlFor="contactMessage">
                 Your Message <span style={{ color: "var(--accent-primary)" }}>*</span>
               </label>
               <textarea
+                id="contactMessage"
                 required
                 rows={4}
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="How can the AuraMind team assist you today?"
-                className="input-field"
-                style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--border-default)", backgroundColor: "var(--bg-surface)", color: "#FFFFFF", resize: "vertical" }}
+                className="am-textarea"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="btn btn-primary"
-              style={{ width: "100%", height: "46px", fontWeight: 700, fontSize: "0.95rem" }}
-            >
-              {busy ? "Sending Message..." : "Submit Message →"}
-            </button>
+            <Button type="submit" variant="primary" size="lg" fullWidth arrowBadge disabled={busy}>
+              {busy ? "Sending Message..." : "Submit Message"}
+            </Button>
           </form>
         )}
-      </div>
+      </Card>
 
-      {/* RIGHT: REAL WORKING CHANNELS */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        <div
-          className="surface-card"
-          style={{
-            padding: "28px",
-            borderRadius: "14px",
-            backgroundColor: "var(--bg-card)",
-            border: "1px solid var(--border-default)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-            <span style={{ fontSize: "1.5rem" }}>🤖</span>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#FFFFFF", margin: 0 }}>
-              Instant AI Assistant (24/7)
-            </h3>
+      <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+        <Card variant="interactive" padding="26px">
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
+            <div className="bento-card-icon">
+              <IconSparkles size={18} />
+            </div>
+            <h3 style={{ fontSize: "1.15rem", margin: 0 }}>Instant AI Assistant (24/7)</h3>
           </div>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "16px" }}>
-            Need immediate guidance on structuring a goal, setting daily focus hours, or troubleshooting timetables? Our integrated AI assistant is available 24/7 directly in your workspace.
+          <p style={{ fontSize: "0.88rem", marginBottom: "16px" }}>
+            Need immediate help planning a goal, tuning your focus schedule, or troubleshooting timetables? Ask your AI coach directly inside AuraMind.
           </p>
-          <Link href="/chat" className="btn btn-secondary btn-sm" style={{ fontWeight: 700 }}>
+          <ButtonLink href="/chat" variant="glass" size="sm">
             Open AI Assistant &rarr;
-          </Link>
-        </div>
+          </ButtonLink>
+        </Card>
 
-        <div
-          className="surface-card"
-          style={{
-            padding: "28px",
-            borderRadius: "14px",
-            backgroundColor: "var(--bg-card)",
-            border: "1px solid var(--border-default)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-            <span style={{ fontSize: "1.5rem" }}>💬</span>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#FFFFFF", margin: 0 }}>
-              Live Community World Chat
-            </h3>
+        <Card variant="interactive" padding="26px">
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
+            <div className="bento-card-icon">
+              <IconMessage size={18} />
+            </div>
+            <h3 style={{ fontSize: "1.15rem", margin: 0 }}>Live Community Chat</h3>
           </div>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "16px" }}>
-            Join our global room to connect directly with fellow pioneers, discuss focus strategies, and receive peer accountability.
+          <p style={{ fontSize: "0.88rem", marginBottom: "16px" }}>
+            Connect directly with fellow learners, compare accountability streaks, and ask community members for advice.
           </p>
-          <Link href="/community" className="btn btn-secondary btn-sm" style={{ fontWeight: 700 }}>
+          <ButtonLink href="/community" variant="glass" size="sm">
             Enter World Chat &rarr;
-          </Link>
-        </div>
+          </ButtonLink>
+        </Card>
 
-        <div
-          className="surface-card"
-          style={{
-            padding: "28px",
-            borderRadius: "14px",
-            backgroundColor: "var(--bg-card)",
-            border: "1px solid var(--border-default)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-            <span style={{ fontSize: "1.5rem" }}>🛡️</span>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#FFFFFF", margin: 0 }}>
-              Platform Source &amp; Bug Reports
-            </h3>
+        <Card variant="interactive" padding="26px">
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
+            <div className="bento-card-icon">
+              <IconShield size={18} />
+            </div>
+            <h3 style={{ fontSize: "1.15rem", margin: 0 }}>Direct Email &amp; Source</h3>
           </div>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "16px" }}>
-            Report technical issues, inspect public release milestones, or submit open feature suggestions via our official GitHub repository.
+          <p style={{ fontSize: "0.88rem", marginBottom: "16px" }}>
+            Billing or urgent UPI reconciliation inquiries can always be sent to{" "}
+            <a href="mailto:ridhx02@gmail.com" style={{ color: "var(--accent-primary)" }}>
+              ridhx02@gmail.com
+            </a>
+            .
           </p>
           <a
             href="https://github.com/Auraflare02/auramind"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-secondary btn-sm"
-            style={{ fontWeight: 700 }}
+            className="am-btn am-btn-glass am-btn-sm"
           >
-            Visit GitHub Repository &rarr;
+            GitHub Repository &rarr;
           </a>
-        </div>
+        </Card>
       </div>
     </div>
   );

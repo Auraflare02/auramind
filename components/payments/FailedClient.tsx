@@ -1,122 +1,79 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Badge, ButtonLink, Card, IconX } from "@/components/ui";
 
 export default function FailedClient() {
   const searchParams = useSearchParams();
   const reqId = searchParams.get("id") || "";
-  const reason = searchParams.get("reason") || "The submitted UTR number could not be matched against incoming bank credits.";
+  const reason =
+    searchParams.get("reason") ||
+    "The submitted UTR reference could not be matched against incoming bank credits.";
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh", paddingTop: "60px", paddingBottom: "96px" }}>
+    <div style={{ minHeight: "82vh", paddingTop: "68px", paddingBottom: "96px" }}>
       <div className="container" style={{ maxWidth: "680px" }}>
-        
-        <div
-          className="card"
-          style={{
-            padding: "40px 32px",
-            backgroundColor: "#111111",
-            borderRadius: "20px",
-            border: "1px solid rgba(239, 68, 68, 0.4)",
-            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.7)",
-            textAlign: "center",
-          }}
+        <Card
+          variant="panel"
+          padding="40px 32px"
+          style={{ textAlign: "center", borderColor: "var(--error-border)" }}
         >
-          {/* RED CROSS ICON */}
           <div
             style={{
-              width: "72px",
-              height: "72px",
+              width: "68px",
+              height: "68px",
               borderRadius: "50%",
-              backgroundColor: "rgba(239, 68, 68, 0.15)",
-              color: "#EF4444",
+              backgroundColor: "var(--error-bg)",
+              color: "var(--error)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "2.4rem",
               margin: "0 auto 20px",
-              border: "1px solid rgba(239, 68, 68, 0.4)",
+              border: "1px solid var(--error-border)",
             }}
           >
-            ✕
+            <IconX size={28} />
           </div>
 
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-            <span
-              style={{
-                fontSize: "0.74rem",
-                fontWeight: 800,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                backgroundColor: "rgba(239, 68, 68, 0.15)",
-                color: "#EF4444",
-                padding: "3px 12px",
-                borderRadius: "9999px",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
-              }}
-            >
-              Verification Unsuccessful
-            </span>
+          <div style={{ marginBottom: "14px" }}>
+            <Badge variant="error">Verification Unsuccessful</Badge>
           </div>
 
-          <h1 style={{ fontSize: "1.9rem", fontWeight: 800, margin: "0 0 10px", color: "#FFFFFF" }}>
+          <h1 style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.2rem)", marginBottom: "10px" }}>
             Payment Could Not Be Verified
           </h1>
 
-          <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: "520px", margin: "0 auto 24px" }}>
-            Our reconciliation team was unable to confirm the transaction reference with our receiving bank statement.
+          <p style={{ maxWidth: "520px", margin: "0 auto 24px" }}>
+            We could not match your submitted UPI transaction reference with our receiving statement.
           </p>
 
-          {/* REASON BOX */}
-          <div
-            style={{
-              backgroundColor: "#181818",
-              borderRadius: "14px",
-              padding: "20px 24px",
-              textAlign: "left",
-              border: "1px solid rgba(239, 68, 68, 0.3)",
-              marginBottom: "28px",
-            }}
-          >
-            <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)", fontWeight: 700, marginBottom: "8px" }}>
+          <div className="alert alert-error" style={{ flexDirection: "column", textAlign: "left", marginBottom: "28px" }}>
+            <div className="text-xs" style={{ textTransform: "uppercase", fontWeight: 700 }}>
               Reported Reason
             </div>
-            <p style={{ margin: 0, fontSize: "0.9rem", color: "#FFFFFF", lineHeight: 1.5 }}>
-              {reason}
-            </p>
+            <div>{reason}</div>
             {reqId && (
-              <div style={{ marginTop: "10px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Reference ID: <span style={{ fontFamily: "monospace", color: "var(--text-secondary)" }}>{reqId}</span>
-              </div>
+              <div className="font-mono text-xs text-muted">Reference: {reqId}</div>
             )}
           </div>
 
-          {/* NEXT STEPS */}
-          <div style={{ textAlign: "left", marginBottom: "32px", fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-            <strong style={{ color: "#FFFFFF" }}>Common reasons for verification failure:</strong>
-            <ul style={{ paddingLeft: "20px", margin: "6px 0 0", display: "flex", flexDirection: "column", gap: "4px" }}>
-              <li>Typo in the 12-digit UPI UTR number entered.</li>
-              <li>Bank transfer is still in &ldquo;Pending&rdquo; status on your UPI app.</li>
-              <li>Amount transferred was different from the exact plan fee.</li>
-            </ul>
-          </div>
-
-          {/* ACTION BUTTONS */}
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/checkout" className="btn btn-primary btn-lg" style={{ fontWeight: 800, padding: "10px 24px" }}>
-              Retry Checkout &rarr;
-            </Link>
-            <Link href="/dashboard" className="btn btn-secondary btn-lg" style={{ padding: "10px 20px" }}>
+            <ButtonLink href="/checkout" variant="primary" size="lg" arrowBadge>
+              Retry Checkout
+            </ButtonLink>
+            <ButtonLink href="/dashboard" variant="glass" size="lg">
               Return to Dashboard
-            </Link>
+            </ButtonLink>
           </div>
 
-          <div style={{ marginTop: "24px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-            Were you debited? Send your screenshot and UTR to <a href="mailto:ridhx02@gmail.com" style={{ color: "var(--accent-primary)" }}>ridhx02@gmail.com</a> for manual manual review.
+          <div style={{ marginTop: "24px", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            Were you debited? Send your UTR to{" "}
+            <a href="mailto:ridhx02@gmail.com" style={{ color: "var(--accent-primary)" }}>
+              ridhx02@gmail.com
+            </a>{" "}
+            for manual support review.
           </div>
-        </div>
-
+        </Card>
       </div>
     </div>
   );

@@ -1,17 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Badge, ButtonLink, Card, IconCheck } from "@/components/ui";
 
 export default function SuccessClient() {
   const searchParams = useSearchParams();
   const fallbackTier = searchParams.get("tier") || "platinum";
 
   const [subData, setSubData] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
-  // Independently verify active subscription from backend API
   useEffect(() => {
     async function verifyWithBackend() {
       try {
@@ -21,9 +19,7 @@ export default function SuccessClient() {
           setSubData(data.userSubscription);
         }
       } catch {
-        // Fallback to query param presentation if network error
-      } finally {
-        setIsLoading(false);
+        // Fallback display
       }
     }
     verifyWithBackend();
@@ -34,127 +30,95 @@ export default function SuccessClient() {
   const planConfig = subData?.plan;
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh", paddingTop: "60px", paddingBottom: "96px" }}>
+    <div style={{ minHeight: "82vh", paddingTop: "68px", paddingBottom: "96px" }}>
       <div className="container" style={{ maxWidth: "680px" }}>
-        
-        <div
-          className="card"
-          style={{
-            padding: "40px 32px",
-            backgroundColor: "#111111",
-            borderRadius: "20px",
-            border: "1px solid rgba(16, 185, 129, 0.4)",
-            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.7)",
-            textAlign: "center",
-          }}
+        <Card
+          variant="panel"
+          padding="40px 32px"
+          style={{ textAlign: "center", borderColor: "var(--success-border)" }}
         >
-          {/* GREEN CHECK ICON */}
           <div
             style={{
-              width: "72px",
-              height: "72px",
+              width: "68px",
+              height: "68px",
               borderRadius: "50%",
-              backgroundColor: "rgba(16, 185, 129, 0.15)",
-              color: "#10B981",
+              backgroundColor: "var(--success-bg)",
+              color: "var(--success)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "2.4rem",
               margin: "0 auto 20px",
-              border: "1px solid rgba(16, 185, 129, 0.4)",
+              border: "1px solid var(--success-border)",
             }}
           >
-            ✓
+            <IconCheck size={28} />
           </div>
 
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-            <span
-              style={{
-                fontSize: "0.74rem",
-                fontWeight: 800,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                backgroundColor: "rgba(16, 185, 129, 0.15)",
-                color: "#10B981",
-                padding: "3px 12px",
-                borderRadius: "9999px",
-                border: "1px solid rgba(16, 185, 129, 0.3)",
-              }}
-            >
+          <div style={{ marginBottom: "14px" }}>
+            <Badge variant="success" dot>
               Subscription Active &amp; Verified
-            </span>
+            </Badge>
           </div>
 
-          <h1 style={{ fontSize: "2rem", fontWeight: 800, margin: "0 0 10px", color: "#FFFFFF" }}>
-            Welcome to AuraMind {planName}!
+          <h1 style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.3rem)", marginBottom: "10px" }}>
+            Welcome to AuraMind {planName}
           </h1>
 
-          <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: "520px", margin: "0 auto 28px" }}>
-            Your payment has been successfully reconciled. All premium features, increased goal quotas, and multi-channel accountability systems have been unlocked on your account.
+          <p style={{ maxWidth: "520px", margin: "0 auto 28px" }}>
+            Your payment is verified and active quotas are unlocked across goals, check-ins, and AI accountability features.
           </p>
 
-          {/* UNLOCKED FEATURES SUMMARY */}
-          <div
-            style={{
-              backgroundColor: "#161616",
-              borderRadius: "14px",
-              padding: "20px 24px",
-              textAlign: "left",
-              border: "1px solid var(--border-default)",
-              marginBottom: "32px",
-            }}
-          >
-            <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)", fontWeight: 700, marginBottom: "12px" }}>
-              Active Quota Allocation
+          <div className="am-card-glass" style={{ padding: "20px 24px", textAlign: "left", marginBottom: "32px" }}>
+            <div className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700, marginBottom: "12px" }}>
+              Active Quotas
             </div>
-
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "0.88rem" }}>
               <div className="flex-between">
-                <span style={{ color: "var(--text-secondary)" }}>Plan Tier:</span>
-                <span style={{ fontWeight: 800, color: "#FFFFFF" }}>{planName} Plan</span>
+                <span className="text-secondary">Plan Tier</span>
+                <span style={{ fontWeight: 800, color: "var(--text-display)" }}>{planName}</span>
               </div>
               <div className="flex-between">
-                <span style={{ color: "var(--text-secondary)" }}>Active Goals Allowed:</span>
+                <span className="text-secondary">Active Goals Allowed</span>
                 <span style={{ fontWeight: 800, color: "var(--accent-primary)" }}>
-                  Up to {planConfig?.maxGoals || (activeTier === "diamond" ? 25 : activeTier === "platinum" ? 3 : 1)} Goals
+                  Up to {planConfig?.maxGoals || (activeTier === "diamond" ? 25 : activeTier === "platinum" || activeTier === "platinum_beta" ? 3 : 1)} Goals
                 </span>
               </div>
               <div className="flex-between">
-                <span style={{ color: "var(--text-secondary)" }}>Accountability Friends:</span>
+                <span className="text-secondary">Accountability Friends</span>
                 <span style={{ fontWeight: 800, color: "var(--accent-primary)" }}>
-                  Up to {planConfig?.maxFriends || (activeTier === "diamond" ? 50 : activeTier === "platinum" ? 15 : 5)} Friends
+                  Up to {planConfig?.maxFriends || (activeTier === "diamond" ? 50 : activeTier === "platinum" || activeTier === "platinum_beta" ? 15 : 5)} Friends
                 </span>
               </div>
               <div className="flex-between">
-                <span style={{ color: "var(--text-secondary)" }}>WhatsApp Check-ins:</span>
-                <span style={{ color: "#10B981", fontWeight: 700 }}>
-                  {activeTier === "gold" ? "Not Included (App Only)" : "✓ Enabled"}
+                <span className="text-secondary">WhatsApp Check-ins</span>
+                <span className="text-success" style={{ fontWeight: 700 }}>
+                  {activeTier === "gold" ? "App Notifications Only" : "Enabled"}
                 </span>
               </div>
               <div className="flex-between">
-                <span style={{ color: "var(--text-secondary)" }}>AI Voice Calling Agent:</span>
-                <span style={{ color: "#10B981", fontWeight: 700 }}>
+                <span className="text-secondary">AI Voice Calls</span>
+                <span className="text-success" style={{ fontWeight: 700 }}>
                   {activeTier === "diamond"
-                    ? "✓ 25 Calls/Month"
+                    ? "25 Calls/Month"
                     : activeTier === "platinum"
-                    ? "✓ 15 Calls/Month"
+                    ? "15 Calls/Month"
+                    : activeTier === "platinum_beta"
+                    ? "20 Beta Calls (90s max)"
                     : "Not Included"}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* ACTION BUTTON */}
-          <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/dashboard" className="btn btn-primary btn-lg" style={{ fontWeight: 800, padding: "12px 28px" }}>
-              Launch Your Dashboard &rarr;
-            </Link>
-            <Link href="/#create-goal" className="btn btn-secondary btn-lg" style={{ padding: "12px 20px" }}>
-              Create a New Goal
-            </Link>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+            <ButtonLink href="/dashboard" variant="primary" size="lg" arrowBadge>
+              Launch Dashboard
+            </ButtonLink>
+            <ButtonLink href="/#create-goal" variant="glass" size="lg">
+              Create New Goal
+            </ButtonLink>
           </div>
-        </div>
-
+        </Card>
       </div>
     </div>
   );

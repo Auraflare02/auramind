@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuraMindLogo, AuraMindSymbol } from "@/components/AuraMindBrand";
+import { AuraMindLogo } from "@/components/AuraMindBrand";
+import { Badge, Button, ButtonLink, Card, IconCheck, IconShield } from "@/components/ui";
 
 export default function BetaCheckoutClient() {
   const router = useRouter();
@@ -15,7 +16,6 @@ export default function BetaCheckoutClient() {
   const [userProfile, setUserProfile] = useState<{ id?: string; email?: string; full_name?: string } | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  // Load authenticated user profile
   useEffect(() => {
     async function loadUser() {
       try {
@@ -61,7 +61,6 @@ export default function BetaCheckoutClient() {
       });
 
       const data = await res.json();
-
       if (!res.ok) {
         throw new Error(data.error || "Failed to submit beta reservation.");
       }
@@ -70,458 +69,232 @@ export default function BetaCheckoutClient() {
       router.push(
         `/payment/pending?id=${encodeURIComponent(reqId)}&tier=platinum_beta&amount=99&tx=${encodeURIComponent(cleanTx)}`
       );
-    } catch (err: any) {
-      setSubmitError(err.message || "An unexpected error occurred. Please try again or email ridhx02@gmail.com.");
+    } catch (error: unknown) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred. Please try again or email ridhx02@gmail.com.";
+      setSubmitError(msg);
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div style={{ backgroundColor: "#080808", color: "#FFFFFF", minHeight: "100vh", paddingBottom: "80px" }}>
-      {/* HEADER BAR */}
+    <div style={{ minHeight: "100vh", paddingBottom: "88px" }}>
+      {/* Subpage Context Bar */}
       <div
         style={{
-          borderBottom: "1px solid var(--border-default)",
-          padding: "16px 24px",
-          backgroundColor: "rgba(18, 18, 18, 0.8)",
-          backdropFilter: "blur(12px)",
-          position: "sticky",
-          top: 0,
-          zIndex: 40,
+          borderBottom: "1px solid var(--border-subtle)",
+          padding: "14px 0",
+          backgroundColor: "var(--bg-secondary)",
         }}
       >
-        <div
-          className="container"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            maxWidth: "1000px",
-          }}
-        >
-          <AuraMindLogo height={28} />
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <span
-              className="badge badge-yellow"
-              style={{ fontSize: "0.78rem", padding: "4px 10px", fontWeight: 800 }}
-            >
-              🚀 100-USER BETA PROGRAMME
-            </span>
-            <Link
-              href="/beta"
-              style={{
-                color: "var(--text-secondary)",
-                fontSize: "0.85rem",
-                textDecoration: "none",
-                fontWeight: 600,
-              }}
-            >
-              &larr; Back to Beta Overview
-            </Link>
+        <div className="container-wide" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <AuraMindLogo height={24} />
+            <Badge variant="urgent">100-User Beta</Badge>
           </div>
+          <Link href="/beta" style={{ color: "var(--text-secondary)", fontSize: "0.86rem", textDecoration: "none", fontWeight: 600 }}>
+            &larr; Back to Beta Overview
+          </Link>
         </div>
       </div>
 
-      <div className="container" style={{ maxWidth: "1000px", paddingTop: "40px" }}>
-        {/* PAGE TITLE */}
-        <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
-            <span style={{ fontSize: "1.4rem" }}>🎯</span>
-            <span style={{ color: "var(--accent-primary)", fontSize: "0.85rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-              Fast-Track Beta Access
-            </span>
+      <div className="container-wide" style={{ paddingTop: "48px" }}>
+        {/* Header */}
+        <div style={{ maxWidth: "740px", marginBottom: "36px" }}>
+          <div className="am-eyebrow" style={{ marginBottom: "12px" }}>
+            <span className="am-pulse-dot" />
+            <span style={{ color: "var(--accent-primary)" }}>Fast-Track Beta Pass</span>
+            <span style={{ color: "var(--text-dim)" }}>/</span>
+            <span>₹99 One-Time</span>
           </div>
-          <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 2.6rem)", fontWeight: 900, margin: "0 0 10px", letterSpacing: "-0.02em" }}>
-            GET 20 DAYS OF AURAMIND PLATINUM FOR JUST ₹99.
+          <h1 className="display-title" style={{ fontSize: "clamp(2rem, 4.5vw, 3.6rem)", marginBottom: "12px" }}>
+            Get 20 days of Platinum <span style={{ color: "var(--accent-primary)" }}>for ₹99.</span>
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "600px", margin: "0 auto" }}>
-            One-time ₹99 fee for 20 days of complete AuraMind Platinum access: 3 active goals, 15 friends, hourly WhatsApp check-ins, 20 AI phone calls (max 90s each), and Google Calendar.
+          <p className="lead" style={{ margin: 0 }}>
+            One-time UPI transfer for 20 days of AuraMind Platinum access: 3 concurrent goals, 15 friends, hourly WhatsApp check-ins, 20 AI voice calls (90s max), and Google Calendar sync.
           </p>
         </div>
 
-        {/* AUTH ALERT BANNER IF NOT LOGGED IN */}
+        {/* Auth Check Alerts */}
         {!isLoadingAuth && !userProfile && (
-          <div
-            style={{
-              backgroundColor: "rgba(255, 214, 0, 0.08)",
-              border: "1px solid rgba(255, 214, 0, 0.3)",
-              borderRadius: "12px",
-              padding: "16px 20px",
-              marginBottom: "28px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "12px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <span style={{ fontSize: "1.4rem" }}>👤</span>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>You are not logged in</div>
-                <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
-                  Please sign in or create an account first so we can link your 20-day beta pass to your profile.
-                </div>
-              </div>
+          <div className="alert alert-info" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>
+            <div>
+              <strong>Sign in required before payment proof submission.</strong>{" "}
+              <span style={{ color: "var(--text-secondary)" }}>
+                Link your 20-day beta membership cleanly to your account first.
+              </span>
             </div>
-            <Link
-              href="/login?next=/beta/checkout"
-              className="btn btn-primary"
-              style={{ padding: "8px 18px", fontSize: "0.85rem", fontWeight: 700 }}
-            >
-              Sign In to Continue &rarr;
-            </Link>
+            <ButtonLink href="/login?next=/beta/checkout" variant="primary" size="sm" arrowBadge>
+              Sign In to Continue
+            </ButtonLink>
           </div>
         )}
 
-        {/* LOGGED IN USER PILL */}
         {userProfile && (
-          <div
-            style={{
-              backgroundColor: "rgba(16, 185, 129, 0.08)",
-              border: "1px solid rgba(16, 185, 129, 0.25)",
-              borderRadius: "10px",
-              padding: "12px 18px",
-              marginBottom: "28px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "10px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <span style={{ fontSize: "1.1rem" }}>✓</span>
-              <span style={{ fontSize: "0.88rem", color: "#A7F3D0" }}>
-                Activating beta pass for:{" "}
-                <strong style={{ color: "#FFFFFF" }}>{userProfile.full_name || userProfile.email}</strong>{" "}
-                ({userProfile.email})
-              </span>
-            </div>
-            <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>User ID: {userProfile.id?.slice(0, 8)}...</span>
+          <div className="alert alert-success" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>
+            <span>
+              Activating beta pass for{" "}
+              <strong style={{ color: "var(--text-display)" }}>{userProfile.full_name || userProfile.email}</strong> ({userProfile.email})
+            </span>
+            <span className="font-mono text-xs text-muted">ID: {userProfile.id?.slice(0, 8)}</span>
           </div>
         )}
 
-        {/* MAIN 2-COLUMN GRID */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-            gap: "28px",
-            alignItems: "start",
-          }}
-        >
-          {/* LEFT: PAYMENT SCANNER & FORM */}
-          <div
-            className="card"
-            style={{
-              backgroundColor: "var(--bg-card)",
-              border: "1px solid var(--border-default)",
-              borderRadius: "16px",
-              padding: "28px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
-              <span
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "50%",
-                  backgroundColor: "var(--accent-primary)",
-                  color: "#000000",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontWeight: 900,
-                  fontSize: "0.85rem",
-                }}
-              >
-                1
-              </span>
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 800, margin: 0 }}>
-                Scan &amp; Pay via UPI
-              </h2>
+        {/* Kaze 12-Column Sticky Checkout Split */}
+        <div className="am-split-12">
+          {/* Left: Scan & Submit */}
+          <Card variant="panel" padding="32px">
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+              <Badge variant="accent">Step 1</Badge>
+              <h2 style={{ fontSize: "1.25rem", margin: 0 }}>Scan &amp; Pay via UPI</h2>
             </div>
 
-            {/* QR CODE DISPLAY */}
             <div
+              className="am-card-glass"
               style={{
-                backgroundColor: "#0F0F0F",
-                border: "1px solid var(--border-default)",
-                borderRadius: "14px",
-                padding: "20px",
+                padding: "24px",
                 textAlign: "center",
-                marginBottom: "20px",
+                marginBottom: "28px",
               }}
             >
               <div
                 style={{
                   display: "inline-block",
                   padding: "12px",
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: "10px",
+                  backgroundColor: "var(--qr-paper)",
+                  borderRadius: "16px",
                   marginBottom: "14px",
                 }}
               >
                 <img
                   src="/payments/auramind-upi-qr.jpg"
                   alt="AuraMind UPI QR Code"
-                  style={{
-                    width: "200px",
-                    height: "200px",
-                    objectFit: "contain",
-                    display: "block",
-                  }}
+                  style={{ width: "200px", height: "200px", objectFit: "contain", display: "block" }}
                 />
               </div>
 
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
-                  Exact Beta Fee
-                </div>
-                <div
-                  style={{
-                    fontSize: "2.4rem",
-                    fontWeight: 900,
-                    color: "var(--accent-primary)",
-                    margin: "2px 0 6px",
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  ₹99
-                </div>
-                <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-                  Scan with Google Pay, PhonePe, Paytm, BHIM, or any bank UPI app
-                </div>
+              <div className="text-xs text-muted" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
+                Exact Beta Fee
+              </div>
+              <div className="font-display" style={{ fontSize: "2.4rem", fontWeight: 800, color: "var(--accent-primary)", margin: "2px 0 6px" }}>
+                ₹99
+              </div>
+              <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
+                Scan with Google Pay, PhonePe, Paytm, BHIM, or any Indian UPI app
               </div>
             </div>
 
-            {/* FORM: TRANSACTION ID */}
             <form onSubmit={handleSubmitPayment}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", marginTop: "24px" }}>
-                <span
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "50%",
-                    backgroundColor: "var(--accent-primary)",
-                    color: "#000000",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: 900,
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  2
-                </span>
-                <h2 style={{ fontSize: "1.2rem", fontWeight: 800, margin: 0 }}>
-                  Enter UPI Reference / UTR Number
-                </h2>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
+                <Badge variant="accent">Step 2</Badge>
+                <h2 style={{ fontSize: "1.25rem", margin: 0 }}>Enter UPI Reference / UTR Number</h2>
               </div>
 
-              {submitError && (
-                <div
-                  style={{
-                    backgroundColor: "rgba(239, 68, 68, 0.12)",
-                    border: "1px solid rgba(239, 68, 68, 0.4)",
-                    color: "#FCA5A5",
-                    padding: "12px 14px",
-                    borderRadius: "8px",
-                    fontSize: "0.85rem",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {submitError}
-                </div>
-              )}
+              {submitError && <div className="alert alert-error">{submitError}</div>}
 
-              <div style={{ marginBottom: "16px" }}>
-                <label
-                  htmlFor="transactionId"
-                  style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}
-                >
-                  12-Digit UPI Transaction ID / UTR <span style={{ color: "#EF4444" }}>*</span>
+              <div className="form-group">
+                <label htmlFor="transactionId" className="form-label">
+                  12-Digit UPI Transaction ID / UTR <span style={{ color: "var(--accent-primary)" }}>*</span>
                 </label>
                 <input
                   id="transactionId"
                   type="text"
                   required
-                  placeholder="e.g. 431289012345 or T26110..."
+                  placeholder="e.g. 431289012345"
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "12px 14px",
-                    backgroundColor: "#141414",
-                    border: "1px solid var(--border-default)",
-                    borderRadius: "8px",
-                    color: "#FFFFFF",
-                    fontSize: "1rem",
-                    fontFamily: "monospace",
-                    letterSpacing: "0.04em",
-                  }}
+                  className="am-input font-mono"
                 />
-                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px" }}>
-                  Shown on your UPI payment confirmation as &ldquo;UPI Ref No.&rdquo; or &ldquo;UTR&rdquo;.
+                <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: "6px" }}>
+                  Shown on your UPI payment confirmation screen as &ldquo;UPI Ref No.&rdquo; or &ldquo;UTR&rdquo;.
                 </div>
               </div>
 
-              <div style={{ marginBottom: "20px" }}>
-                <label
-                  htmlFor="senderNotes"
-                  style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, marginBottom: "6px" }}
-                >
+              <div className="form-group">
+                <label htmlFor="senderNotes" className="form-label">
                   Optional Sender Name or Note
                 </label>
                 <input
                   id="senderNotes"
                   type="text"
-                  placeholder="e.g. Paid via HDFC GPay / Rahul"
+                  placeholder="e.g. Paid via HDFC GPay"
                   value={senderNotes}
                   onChange={(e) => setSenderNotes(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "10px 14px",
-                    backgroundColor: "#141414",
-                    border: "1px solid var(--border-default)",
-                    borderRadius: "8px",
-                    color: "#FFFFFF",
-                    fontSize: "0.9rem",
-                  }}
+                  className="am-input"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="btn btn-primary"
-                style={{
-                  width: "100%",
-                  padding: "14px",
-                  fontSize: "1rem",
-                  fontWeight: 800,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="spinner" style={{ width: "18px", height: "18px" }}></span>
-                    Submitting Reservation Proof...
-                  </>
-                ) : (
-                  <>
-                    <span>🚀 Confirm ₹99 Beta Reservation</span>
-                  </>
-                )}
-              </button>
+              <Button type="submit" variant="primary" size="lg" fullWidth arrowBadge disabled={isSubmitting}>
+                {isSubmitting ? "Submitting Reservation Proof..." : "Confirm ₹99 Beta Reservation"}
+              </Button>
 
-              <div style={{ textAlign: "center", marginTop: "12px" }}>
-                <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                  🔒 Fast manual verification within 6 hours &bull; Zero auto-debit &bull; 20-day pass
-                </span>
+              <div style={{ textAlign: "center", marginTop: "14px", fontSize: "0.78rem", color: "var(--text-muted)", display: "flex", justifyContent: "center", alignItems: "center", gap: "6px" }}>
+                <IconShield size={13} />
+                <span>Verified within 6 hours &bull; Zero auto-debit &bull; 20-day pass</span>
               </div>
             </form>
-          </div>
+          </Card>
 
-          {/* RIGHT: BETA PROGRAMME DETAILS & PERKS */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            {/* SUMMARY CARD */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--accent-primary)",
-                borderRadius: "16px",
-                padding: "24px",
-                boxShadow: "0 0 24px rgba(255, 214, 0, 0.08)",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-                <span className="badge badge-yellow" style={{ fontSize: "0.78rem", fontWeight: 800 }}>
-                  20 DAYS PLATINUM ACCESS
-                </span>
-                <span style={{ fontSize: "1.4rem", fontWeight: 900, color: "var(--accent-primary)" }}>
+          {/* Right: Sticky Beta Summary */}
+          <div className="am-sticky-col" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            <Card variant="featured" padding="28px">
+              <div className="flex-between" style={{ marginBottom: "16px" }}>
+                <Badge variant="accent" dot>
+                  20 DAYS PLATINUM
+                </Badge>
+                <span className="font-display" style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--accent-primary)" }}>
                   ₹99
                 </span>
               </div>
 
-              <h3 style={{ fontSize: "1.2rem", fontWeight: 800, margin: "0 0 12px" }}>
-                Included Platinum Features (20 Days)
+              <h3 style={{ fontSize: "1.25rem", marginBottom: "14px" }}>
+                Included Features (20 Days)
               </h3>
 
-              <ul style={{ listStyle: "none", padding: 0, margin: "0 0 18px", display: "flex", flexDirection: "column", gap: "10px" }}>
+              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
                 {[
-                  "Up to 3 Active Goals with AI Planning & 30-Day Timetables",
-                  "Hourly WhatsApp Check-ins & In-App Alerts",
-                  "AI Calling Agent (Up to 20 calls @ 90s max with automatic termination, preview)",
-                  "Up to 15 Accountability Friends & Moderated World Chat",
-                  "Basic Google Calendar Activity Scheduling",
-                  "Focus Timer with Distraction Logging, XP Levels & Streaks",
-                  "Missed-Task Adaptive Timetable Recovery",
-                  "Daily & Advanced Weekly Progress Reports",
-                  "Direct Engineering Priority Feedback Channel",
-                  "Zero Auto-Renewals — Automatically expires in 20 days",
-                ].map((item, idx) => (
-                  <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.88rem", color: "var(--text-secondary)" }}>
-                    <span style={{ color: "var(--accent-primary)", fontWeight: 900 }}>✓</span>
+                  "Up to 3 Active Goals + 30-Day AI Timetables",
+                  "Hourly WhatsApp Check-Ins & In-App Alerts",
+                  "AI Calling Agent (Up to 20 calls @ 90s max cutoff)",
+                  "Up to 15 Friends & Moderated World Chat",
+                  "Google Calendar Activity Scheduling",
+                  "Focus Timer, XP Ranks & Adaptive Recovery",
+                  "Daily & Weekly Progress Reports",
+                  "Zero Auto-Renewal — Expires after 20 days",
+                ].map((item) => (
+                  <li key={item} style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.86rem", color: "var(--text-secondary)" }}>
+                    <span style={{ color: "var(--accent-primary)", flexShrink: 0, marginTop: "2px" }}>
+                      <IconCheck size={14} />
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div
-                style={{
-                  padding: "12px 14px",
-                  backgroundColor: "rgba(255, 255, 255, 0.03)",
-                  borderRadius: "8px",
-                  border: "1px solid var(--border-default)",
-                  fontSize: "0.8rem",
-                  color: "var(--text-muted)",
-                }}
-              >
-                <strong>Beta vs Diamond Notice:</strong> Beta unlocks the complete Platinum tier with strict beta safety limits (3 goals, 15 friends, 20 calls @ 90s max). Diamond-exclusive benefits (25 goals, 50 friends, 25 calls) are reserved for Diamond subscribers.
+              <div className="am-card-glass" style={{ padding: "14px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                <strong style={{ color: "var(--text-display)" }}>Beta Scope Notice:</strong> Includes Platinum experience capped at 3 goals, 15 friends, and 20 AI calls (90s max). Diamond quotas remain separate.
               </div>
-            </div>
+            </Card>
 
-            {/* BETA FAQ / GUARANTEES */}
-            <div
-              className="card"
-              style={{
-                backgroundColor: "var(--bg-card)",
-                border: "1px solid var(--border-default)",
-                borderRadius: "16px",
-                padding: "24px",
-              }}
-            >
-              <h4 style={{ fontSize: "1rem", fontWeight: 800, margin: "0 0 14px" }}>
-                Beta Programme Guidelines
-              </h4>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+            <Card variant="panel" padding="24px">
+              <h4 style={{ fontSize: "1rem", marginBottom: "14px" }}>Beta Guarantees</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "0.84rem" }}>
                 <div>
-                  <strong style={{ color: "#FFFFFF" }}>How long does verification take?</strong>
-                  <p style={{ margin: "2px 0 0", color: "var(--text-muted)" }}>
-                    Our team manually validates each UPI transaction within 6 hours. You will receive an in-app confirmation once active.
-                  </p>
+                  <strong style={{ color: "var(--text-display)" }}>6-Hour Verification SLA</strong>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.8rem" }}>Manual bank reconciliation confirms UTR credit cleanly.</p>
                 </div>
                 <div>
-                  <strong style={{ color: "#FFFFFF" }}>Will my card or account be auto-debited?</strong>
-                  <p style={{ margin: "2px 0 0", color: "var(--text-muted)" }}>
-                    Never. This is a one-time direct bank transfer of ₹99 via UPI. There is zero automatic renewal or recurring fee.
-                  </p>
+                  <strong style={{ color: "var(--text-display)" }}>No Recurring Billing</strong>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.8rem" }}>Single ₹99 UPI transfer with automatic 20-day expiry.</p>
                 </div>
                 <div>
-                  <strong style={{ color: "#FFFFFF" }}>How do I report issues during the beta?</strong>
-                  <p style={{ margin: "2px 0 0", color: "var(--text-muted)" }}>
-                    Beta users get an exclusive &ldquo;Submit Feedback&rdquo; button directly on the dashboard to report bugs and suggest improvements.
-                  </p>
+                  <strong style={{ color: "var(--text-display)" }}>Direct Feedback Channel</strong>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.8rem" }}>Submit bug reports anytime via Dashboard Feedback.</p>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
