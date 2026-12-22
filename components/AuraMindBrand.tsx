@@ -36,12 +36,12 @@ export function AuraMindLogo({
       }}
     >
       <img
-        src="/brand/auramind-symbol.png"
+        src="/brand/auramind-symbol.png?v=2"
         alt="AuraMind logo"
+        className="auramind-logo-mark"
         style={{
           height: `${height}px`,
           width: `${height}px`,
-          borderRadius: "50%",
           objectFit: "contain",
           display: "inline-block",
           flexShrink: 0,
@@ -100,14 +100,13 @@ export function AuraMindSymbol({
 }: AuraMindSymbolProps) {
   return (
     <img
-      src="/brand/auramind-symbol.png"
+      src="/brand/auramind-symbol.png?v=2"
       alt={alt}
-      className={className}
+      className={className ? `auramind-logo-mark ${className}` : "auramind-logo-mark"}
       style={{
         width: `${size}px`,
         height: `${size}px`,
         objectFit: "contain",
-        borderRadius: "50%",
         display: "inline-block",
         verticalAlign: "middle",
         flexShrink: 0,
