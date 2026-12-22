@@ -36,7 +36,7 @@ export function AuraMindLogo({
       }}
     >
       <img
-        src="/brand/auramind-symbol.png?v=2"
+        src="/brand/auramind-symbol.png?v=3"
         alt="AuraMind logo"
         className="auramind-logo-mark"
         style={{
@@ -100,7 +100,7 @@ export function AuraMindSymbol({
 }: AuraMindSymbolProps) {
   return (
     <img
-      src="/brand/auramind-symbol.png?v=2"
+      src="/brand/auramind-symbol.png?v=3"
       alt={alt}
       className={className ? `auramind-logo-mark ${className}` : "auramind-logo-mark"}
       style={{

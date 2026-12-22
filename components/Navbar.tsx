@@ -38,11 +38,19 @@ export default function Navbar() {
   const [plansDropdownOpen, setPlansDropdownOpen] = useState(false);
   const [workspaceDropdownOpen, setWorkspaceDropdownOpen] = useState(false);
   const [announcementIdx, setAnnouncementIdx] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [pendingRequests, setPendingRequests] = useState(0);
 
   const plansRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -219,7 +227,7 @@ export default function Navbar() {
       </div>
 
       {/* FLOATING FROSTED PILL HEADER */}
-      <header className="am-header">
+      <header className={isScrolled ? "am-header scrolled" : "am-header"}>
         <div
           className="container-wide"
           style={{
