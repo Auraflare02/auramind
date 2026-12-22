@@ -1452,6 +1452,32 @@ p {
   filter: drop-shadow(0 1px 2px rgba(10, 10, 11, 0.22));
 }
 
+.auramind-wordmark {
+  display: inline-block;
+  width: auto;
+  object-fit: contain;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.auramind-wordmark-light {
+  display: none;
+}
+
+[data-theme="light"] .auramind-wordmark-dark {
+  display: none;
+}
+
+[data-theme="light"] .auramind-wordmark-light {
+  display: inline-block;
+}
+
+@media (max-width: 480px) {
+  .auramind-wordmark.auramind-text-responsive {
+    max-width: 112px;
+  }
+}
+
 /* Chat & Friends Responsive Containers */
 .chat-private-container {
   display: grid;

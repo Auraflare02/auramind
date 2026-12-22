@@ -10,6 +10,33 @@ interface AuraMindLogoProps {
   compactOnMobile?: boolean;
 }
 
+export function AuraMindWordmark({
+  height = 18,
+  className = "",
+  alt = "AuraMind",
+}: {
+  height?: number;
+  className?: string;
+  alt?: string;
+}) {
+  return (
+    <>
+      <img
+        src="/brand/auramind-wordmark.png?v=4"
+        alt={alt}
+        className={`auramind-wordmark auramind-wordmark-dark ${className}`.trim()}
+        style={{ height: `${height}px` }}
+      />
+      <img
+        src="/brand/auramind-wordmark-light.png?v=4"
+        alt={alt}
+        className={`auramind-wordmark auramind-wordmark-light ${className}`.trim()}
+        style={{ height: `${height}px` }}
+      />
+    </>
+  );
+}
+
 export function AuraMindLogo({
   href = "/",
   height = 30,
@@ -18,11 +45,11 @@ export function AuraMindLogo({
   showText = true,
   compactOnMobile = false,
 }: AuraMindLogoProps) {
-  const calculatedFontSize = fontSize
+  const wordmarkHeight = fontSize
     ? typeof fontSize === "number"
-      ? `${fontSize}px`
-      : fontSize
-    : `${Math.round(height * 0.68)}px`;
+      ? fontSize
+      : Math.round(height * 0.62)
+    : Math.max(15, Math.round(height * 0.62));
 
   const content = (
     <div
@@ -49,20 +76,10 @@ export function AuraMindLogo({
       />
 
       {showText && (
-        <span
-          className={`auramind-brand-text ${compactOnMobile ? "auramind-text-responsive" : ""}`}
-          style={{
-            fontWeight: 800,
-            fontSize: calculatedFontSize,
-            letterSpacing: "-0.03em",
-            lineHeight: 1,
-            display: "inline-flex",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ color: "var(--text-display)" }}>AURA</span>
-          <span style={{ color: "var(--accent-primary)" }}>MIND</span>
-        </span>
+        <AuraMindWordmark
+          height={wordmarkHeight}
+          className={compactOnMobile ? "auramind-text-responsive" : ""}
+        />
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AuraMindSymbol } from "@/components/AuraMindBrand";
+import { AuraMindSymbol, AuraMindWordmark } from "@/components/AuraMindBrand";
 
 /**
  * First-visit branded entrance curtain inspired by nocturnal editorial loaders.
@@ -31,17 +31,7 @@ export function IntroCurtain() {
     <div className="am-intro-curtain" aria-hidden="true">
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
         <AuraMindSymbol size={36} alt="" />
-        <span
-          className="font-display"
-          style={{
-            fontSize: "1.45rem",
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            color: "var(--text-display)",
-          }}
-        >
-          AURA<span style={{ color: "var(--accent-primary)" }}>MIND</span>
-        </span>
+        <AuraMindWordmark height={22} alt="AuraMind" />
       </div>
       <div className="am-intro-bar-track">
         <div className="am-intro-bar-fill" />
