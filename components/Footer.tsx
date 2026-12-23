@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { AuraMindLogo } from "@/components/AuraMindBrand";
+import { AuraMindLogo, AuraMindWordmark } from "@/components/AuraMindBrand";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -151,53 +151,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Full-Width Atmospheric Outlined Wordmark (Kaze Bottom Signature) */}
+        {/* Full-Width Official Brand Wordmark (Kaze Bottom Signature) */}
         <div
           aria-hidden="true"
-          style={{
-            position: "relative",
-            width: "100%",
-            paddingTop: "12px",
-            paddingBottom: "28px",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
+          className="auramind-footer-watermark-wrap"
         >
-          <svg
-            viewBox="0 0 1200 185"
-            width="100%"
-            preserveAspectRatio="xMidYMid meet"
-            style={{ display: "block", overflow: "visible" }}
-          >
-            <defs>
-              <linearGradient id="auramindWordmarkFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.22" />
-                <stop offset="55%" stopColor="var(--text-display)" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="var(--bg-primary)" stopOpacity="0.01" />
-              </linearGradient>
-              <linearGradient id="auramindWordmarkStroke" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="var(--accent-primary)" stopOpacity="0.5" />
-                <stop offset="50%" stopColor="var(--text-display)" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="var(--accent-primary)" stopOpacity="0.35" />
-              </linearGradient>
-            </defs>
-            <text
-              x="50%"
-              y="156"
-              textAnchor="middle"
-              fill="url(#auramindWordmarkFill)"
-              stroke="url(#auramindWordmarkStroke)"
-              strokeWidth="1.5"
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 900,
-                fontSize: "194px",
-                letterSpacing: "-0.04em",
-              }}
-            >
-              AURAMIND
-            </text>
-          </svg>
+          <AuraMindWordmark
+            alt=""
+            fluid
+            className="auramind-footer-watermark"
+          />
         </div>
 
         {/* Bottom Legal & Motto Bar */}

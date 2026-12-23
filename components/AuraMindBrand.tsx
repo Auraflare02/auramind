@@ -14,10 +14,12 @@ export function AuraMindWordmark({
   height = 18,
   className = "",
   alt = "AuraMind",
+  fluid = false,
 }: {
   height?: number;
   className?: string;
   alt?: string;
+  fluid?: boolean;
 }) {
   return (
     <>
@@ -25,13 +27,13 @@ export function AuraMindWordmark({
         src="/brand/auramind-wordmark.png?v=4"
         alt={alt}
         className={`auramind-wordmark auramind-wordmark-dark ${className}`.trim()}
-        style={{ height: `${height}px` }}
+        style={fluid ? undefined : { height: `${height}px` }}
       />
       <img
         src="/brand/auramind-wordmark-light.png?v=4"
         alt={alt}
         className={`auramind-wordmark auramind-wordmark-light ${className}`.trim()}
-        style={{ height: `${height}px` }}
+        style={fluid ? undefined : { height: `${height}px` }}
       />
     </>
   );
