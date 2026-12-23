@@ -377,7 +377,7 @@ export default function HomePageClient() {
               <h1
                 className="display-title"
                 style={{
-                  fontSize: "clamp(2.65rem, 6vw, 5.15rem)",
+                  fontSize: "clamp(2.15rem, 6vw, 5.15rem)",
                   lineHeight: 0.96,
                   letterSpacing: "-0.038em",
                   marginBottom: "24px",
