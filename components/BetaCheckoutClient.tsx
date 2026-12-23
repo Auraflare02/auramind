@@ -24,16 +24,18 @@ export default function BetaCheckoutClient() {
           const data = await res.json();
           if (data?.user) {
             setUserProfile(data.user);
+            return;
           }
         }
+        router.replace(`/login?next=${encodeURIComponent("/beta/checkout")}`);
       } catch {
-        // Guest mode fallback
+        router.replace(`/login?next=${encodeURIComponent("/beta/checkout")}`);
       } finally {
         setIsLoadingAuth(false);
       }
     }
     loadUser();
-  }, []);
+  }, [router]);
 
   const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,22 +119,37 @@ export default function BetaCheckoutClient() {
           </p>
         </div>
 
-        {/* Auth Check Alerts */}
-        {!isLoadingAuth && !userProfile && (
-          <div className="alert alert-info" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>
-            <div>
-              <strong>Sign in required before payment proof submission.</strong>{" "}
-              <span style={{ color: "var(--text-secondary)" }}>
-                Link your 20-day beta membership cleanly to your account first.
-              </span>
+        {/* Auth Check Gate */}
+        {isLoadingAuth ? (
+          <Card variant="panel" padding="48px 32px" style={{ textAlign: "center", maxWidth: "560px", margin: "24px auto" }}>
+            <Badge variant="accent" dot>Verifying Session</Badge>
+            <h2 style={{ fontSize: "1.45rem", marginTop: "16px", marginBottom: "8px" }}>
+              Checking your AuraMind account...
+            </h2>
+            <p style={{ margin: 0, color: "var(--text-muted)" }}>
+              Beta pass checkout requires an authenticated account.
+            </p>
+          </Card>
+        ) : !userProfile ? (
+          <Card variant="featured" padding="48px 32px" style={{ textAlign: "center", maxWidth: "580px", margin: "24px auto" }}>
+            <Badge variant="urgent" dot>Authentication Required</Badge>
+            <h2 style={{ fontSize: "1.65rem", marginTop: "16px", marginBottom: "10px" }}>
+              Sign in to reserve your ₹99 Beta Pass
+            </h2>
+            <p style={{ margin: "0 auto 24px", maxWidth: "460px", color: "var(--text-secondary)" }}>
+              Sign in or create an account first so your 20-day Platinum Beta membership links securely to your profile. UPI QR details unlock immediately after sign in.
+            </p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+              <ButtonLink href="/login?next=%2Fbeta%2Fcheckout" variant="primary" size="lg" arrowBadge>
+                Sign In to Continue
+              </ButtonLink>
+              <ButtonLink href="/signup?next=%2Fbeta%2Fcheckout" variant="glass" size="lg">
+                Create Account
+              </ButtonLink>
             </div>
-            <ButtonLink href="/login?next=/beta/checkout" variant="primary" size="sm" arrowBadge>
-              Sign In to Continue
-            </ButtonLink>
-          </div>
-        )}
-
-        {userProfile && (
+          </Card>
+        ) : (
+        <>
           <div className="alert alert-success" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>
             <span>
               Activating beta pass for{" "}
@@ -140,7 +157,6 @@ export default function BetaCheckoutClient() {
             </span>
             <span className="font-mono text-xs text-muted">ID: {userProfile.id?.slice(0, 8)}</span>
           </div>
-        )}
 
         {/* Kaze 12-Column Sticky Checkout Split */}
         <div className="am-split-12">
@@ -297,6 +313,8 @@ export default function BetaCheckoutClient() {
             </Card>
           </div>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

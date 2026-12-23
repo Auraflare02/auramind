@@ -49,19 +49,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => ({}));
-    const tier = (body.tier || "").toLowerCase() as SubscriptionTier;
-    const cycle = (body.cycle || "monthly").toLowerCase() as BillingCycle;
-
-    if (!tier || !SUBSCRIPTION_PLANS[tier]) {
-      return NextResponse.json(
-        { error: "Valid subscription tier (gold, platinum, or diamond) is required." },
-        { status: 400 }
-      );
-    }
-
-    const result = await updateUserSubscription(user.id, tier, cycle);
-    return NextResponse.json(result);
+    return NextResponse.json(
+      {
+        error:
+          "Direct subscription changes require a verified payment. Please select a plan on /checkout or /beta/checkout.",
+      },
+      { status: 403 }
+    );
   } catch (err: any) {
     console.error("[api/subscription POST]", err);
     return NextResponse.json(

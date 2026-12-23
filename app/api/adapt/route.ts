@@ -3,7 +3,7 @@ import { J, guard, isUuid } from "@/lib/http";
 import { Ctx, Plan } from "@/lib/schemas";
 import { generateAdaptiveSchedule } from "@/lib/gemini";
 import { CheckinRecord } from "@/lib/types";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 
 export const POST = guard(async (req) => {
   const body = await req.json().catch(() => ({}));
@@ -13,35 +13,16 @@ export const POST = guard(async (req) => {
     return J({ error: "Invalid request ID." }, 400);
   }
 
-  const client = db();
-
-  // 1. Fetch current request & timetable
-  const rRes = await client
-    .from("requests")
-    .select("id, context, plan, user_id")
-    .eq("id", request_id)
-    .maybeSingle();
-
-  const r = maybeOk(rRes);
-  if (!r || !r.plan) {
+  const gate = await requireAuthorizedGoal(request_id, {
+    select: "id, context, plan, user_id",
+    deniedMessage: "Access denied: You cannot adapt a schedule belonging to another user.",
+  });
+  if (!gate.ok) return gate.response;
+  const r = gate.goal;
+  if (!r.plan) {
     return J({ error: "Plan not found for this goal." }, 404);
   }
-
-  // Security check: verify owner
-  if (r.user_id) {
-    try {
-      const supabaseServer = createServerClient();
-      const {
-        data: { user },
-      } = await supabaseServer.auth.getUser();
-
-      if (!user || user.id !== r.user_id) {
-        return J({ error: "Access denied: You cannot adapt a schedule belonging to another user." }, 403);
-      }
-    } catch {
-      return J({ error: "Authentication check failed." }, 401);
-    }
-  }
+  const client = db();
 
   const ctx = Ctx.parse(r.context);
   const plan = Plan.parse(r.plan);

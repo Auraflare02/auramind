@@ -293,6 +293,74 @@ export async function addWorldReaction(
   return updatedReactions;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Deletes a single World Chat message by ID from both Supabase and memory cache (Admin).
+ */
+export async function deleteWorldMessage(
+  messageId: string
+): Promise<{ ok: boolean; deletedMemoryCount: number; message: string }> {
+  const cleanId = messageId.trim();
+  if (!cleanId) {
+    throw new Error("Message ID is required.");
+  }
+
+  let deletedMemoryCount = 0;
+  for (let i = inMemoryWorldMessages.length - 1; i >= 0; i--) {
+    if (inMemoryWorldMessages[i].id === cleanId) {
+      inMemoryWorldMessages.splice(i, 1);
+      deletedMemoryCount++;
+    }
+  }
+
+  if (UUID_REGEX.test(cleanId)) {
+    const admin = getAdminClient();
+    const { error } = await admin
+      .from("auramind_world_messages")
+      .delete()
+      .eq("id", cleanId);
+
+    if (error && error.code !== "42P01" && error.code !== "PGRST205") {
+      throw new Error(error.message || "Failed to delete world chat message from database.");
+    }
+  }
+
+  return {
+    ok: true,
+    deletedMemoryCount,
+    message: "World chat message deleted.",
+  };
+}
+
+/**
+ * Deletes all messages in World Chat from both Supabase and memory cache (Admin).
+ */
+export async function clearAllWorldMessages(): Promise<{
+  ok: boolean;
+  clearedMemoryCount: number;
+  message: string;
+}> {
+  const clearedMemoryCount = inMemoryWorldMessages.length;
+  inMemoryWorldMessages.length = 0;
+
+  const admin = getAdminClient();
+  const { error } = await admin
+    .from("auramind_world_messages")
+    .delete()
+    .neq("id", "00000000-0000-0000-0000-000000000000");
+
+  if (error && error.code !== "42P01" && error.code !== "PGRST205") {
+    throw new Error(error.message || "Failed to clear world chat messages from database.");
+  }
+
+  return {
+    ok: true,
+    clearedMemoryCount,
+    message: "All World Chat messages have been permanently deleted.",
+  };
+}
+
 /**
  * Fetches private direct chat messages between current user and an accepted friend.
  */

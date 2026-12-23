@@ -6,6 +6,7 @@ import { synthesizePersonalizedPlan } from "@/lib/ai/planner";
 import { fallbackPlan } from "@/lib/fallback";
 import { searchTavily } from "@/lib/tavily";
 import { createClient as createServerClient } from "@/lib/supabase/server";
+import { requireAuthUser, requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 import { checkGoalLimit } from "@/lib/subscription/client";
 
 export const maxDuration = 60;
@@ -89,17 +90,20 @@ async function synthesizePlan(ctx: Ctx, allowDemo = false): Promise<{ researchDa
 }
 
 export const POST = guard(async (req) => {
+  const auth = await requireAuthUser();
+  if (!auth.ok) return auth.response;
+
   const body = await req.json().catch(() => null);
 
-  // Allow generating an existing pending goal on-demand
+  // Allow generating an existing pending goal on-demand (strictly authenticated owner only)
   if (body?.action === "generate_now" && body?.id && isUuid(body.id)) {
+    const gate = await requireAuthorizedGoal(body.id, {
+      select: "*",
+      deniedMessage: "Access denied. You cannot generate a plan for another user's goal.",
+    });
+    if (!gate.ok) return gate.response;
+    const existing = gate.goal;
     const client = db();
-    const fetchRes = await client.from("requests").select("*").eq("id", body.id).maybeSingle();
-    const existing = maybeOk(fetchRes);
-
-    if (!existing) {
-      return J({ error: "Goal request not found." }, 404);
-    }
 
     const ctx = Ctx.parse(existing.context);
     const { researchData, plan, planSource } = await synthesizePlan(ctx);
@@ -244,60 +248,14 @@ export const GET = guard(async (req) => {
     return J({ error: "Please provide a request ID or Request Code." }, 400);
   }
 
-  const client = db();
-  let query = client.from("requests").select("*");
-
-  if (isUuid(idOrCode)) {
-    query = query.eq("id", idOrCode);
-  } else if (isRequestCode(idOrCode)) {
-    query = query.eq("request_code", idOrCode);
-  } else {
-    // Attempt lookup by ID or request_code
-    query = query.or(`id.eq.${idOrCode},request_code.eq.${idOrCode}`);
-  }
-
-  const res = await query.maybeSingle();
-  const r = maybeOk(res);
-
-  if (!r) {
-    return J({ error: "Goal request not found. Check the code and try again." }, 404);
-  }
-
-  // Enforce Authenticated Access for Private Goals
-  if (r.user_id) {
-    try {
-      const supabaseServer = createServerClient();
-      const {
-        data: { user },
-      } = await supabaseServer.auth.getUser();
-
-      if (!user || user.id !== r.user_id) {
-        let isFriendShared = false;
-        if (user?.id && r.is_shared_with_friends) {
-          try {
-            const { data: friendship } = await client
-              .from("friendships")
-              .select("id")
-              .or(`and(user_id.eq.${r.user_id},friend_id.eq.${user.id}),and(user_id.eq.${user.id},friend_id.eq.${r.user_id})`)
-              .eq("status", "accepted")
-              .maybeSingle();
-            if (friendship) isFriendShared = true;
-          } catch {
-            isFriendShared = false;
-          }
-        }
-
-        if (!isFriendShared) {
-          return J(
-            { error: "Access denied. This goal is private to its account owner. Please sign in to access your goal hub." },
-            403
-          );
-        }
-      }
-    } catch {
-      return J({ error: "Authentication check failed. Please sign in." }, 401);
-    }
-  }
+  const gate = await requireAuthorizedGoal(idOrCode, {
+    select: "*",
+    allowCodeLookup: true,
+    allowFriendShared: true,
+    deniedMessage: "Access denied. This goal is private to its account owner. Please sign in to access your goal hub.",
+  });
+  if (!gate.ok) return gate.response;
+  const r = gate.goal;
 
   return J({
     id: r.id,

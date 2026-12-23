@@ -9,15 +9,29 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  const PROTECTED_ROUTE_PREFIXES = [
+    "/dashboard",
+    "/settings",
+    "/checkout",
+    "/beta/checkout",
+    "/payment",
+    "/goal",
+    "/chat",
+    "/friends",
+    "/community",
+  ];
   const pathname = request.nextUrl.pathname;
-  const isProtectedRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/settings");
+  const nextTarget = `${pathname}${request.nextUrl.search || ""}`;
+  const isProtectedRoute = PROTECTED_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   if (!isSupabaseAuthConfigured()) {
     if (isProtectedRoute) {
       const redirectUrl = new URL("/login", request.url);
-      if (pathname !== "/dashboard") {
-        redirectUrl.searchParams.set("next", pathname);
+      if (nextTarget !== "/dashboard") {
+        redirectUrl.searchParams.set("next", nextTarget);
       }
       return NextResponse.redirect(redirectUrl);
     }
@@ -78,22 +92,23 @@ export async function updateSession(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const pathname = request.nextUrl.pathname;
-    const isProtectedRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/settings");
-    const isAuthRoute = pathname === "/login" || pathname === "/signup";
-
     // Unauthenticated user attempting to access protected route
     if (!user && isProtectedRoute) {
       const redirectUrl = new URL("/login", request.url);
-      if (pathname !== "/dashboard") {
-        redirectUrl.searchParams.set("next", pathname);
+      if (nextTarget !== "/dashboard") {
+        redirectUrl.searchParams.set("next", nextTarget);
       }
       return NextResponse.redirect(redirectUrl);
     }
 
     // Authenticated user attempting to access login/signup
     if (user && isAuthRoute) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      const requestedNext = request.nextUrl.searchParams.get("next") || request.nextUrl.searchParams.get("redirect");
+      const safeDest =
+        requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("://")
+          ? requestedNext
+          : "/dashboard";
+      return NextResponse.redirect(new URL(safeDest, request.url));
     }
   } catch {
     // Session parsing error handled gracefully

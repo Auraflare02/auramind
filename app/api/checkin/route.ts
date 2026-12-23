@@ -4,9 +4,12 @@ import { Checkin, Ctx } from "@/lib/schemas";
 import { calculateDailyMetrics, calculateWeeklyMetrics } from "@/lib/analysis";
 import { generateCheckinCoaching } from "@/lib/gemini";
 import { CheckinRecord } from "@/lib/types";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { requireAuthUser, requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 
 export const POST = guard(async (req) => {
+  const auth = await requireAuthUser();
+  if (!auth.ok) return auth.response;
+
   const body = await req.json().catch(() => null);
   const p = Checkin.safeParse(body);
 
@@ -20,35 +23,13 @@ export const POST = guard(async (req) => {
     return J({ error: "Invalid request ID." }, 400);
   }
 
+  const gate = await requireAuthorizedGoal(requestId, {
+    select: "id, status, started_at, context, user_id",
+    deniedMessage: "Access denied: You cannot record check-ins for another user's goal.",
+  });
+  if (!gate.ok) return gate.response;
+  const r = gate.goal;
   const client = db();
-
-  // Verify request is active
-  const rRes = await client
-    .from("requests")
-    .select("id, status, started_at, context, user_id")
-    .eq("id", requestId)
-    .maybeSingle();
-
-  const r = maybeOk(rRes);
-  if (!r) {
-    return J({ error: "Goal not found." }, 404);
-  }
-
-  // Security check: verify owner
-  if (r.user_id) {
-    try {
-      const supabaseServer = createServerClient();
-      const {
-        data: { user },
-      } = await supabaseServer.auth.getUser();
-
-      if (!user || user.id !== r.user_id) {
-        return J({ error: "Access denied: You cannot record check-ins for another user's goal." }, 403);
-      }
-    } catch {
-      return J({ error: "Authentication check failed." }, 401);
-    }
-  }
 
   if (!r.started_at) {
     return J({ error: "Please start your 30-day goal before recording check-ins." }, 409);
@@ -131,33 +112,13 @@ export const GET = guard(async (req) => {
   }
 
   const day = dayParam ? Number(dayParam) : 1;
+
+  const gate = await requireAuthorizedGoal(id, {
+    select: "id, user_id",
+    deniedMessage: "Access denied: Private goal check-ins.",
+  });
+  if (!gate.ok) return gate.response;
   const client = db();
-
-  const rRes = await client
-    .from("requests")
-    .select("id, user_id")
-    .eq("id", id)
-    .maybeSingle();
-
-  const r = maybeOk(rRes);
-  if (!r) {
-    return J({ error: "Goal not found." }, 404);
-  }
-
-  if (r.user_id) {
-    try {
-      const supabaseServer = createServerClient();
-      const {
-        data: { user },
-      } = await supabaseServer.auth.getUser();
-
-      if (!user || user.id !== r.user_id) {
-        return J({ error: "Access denied: Private goal check-ins." }, 403);
-      }
-    } catch {
-      return J({ error: "Authentication check failed." }, 401);
-    }
-  }
 
   const res = await client
     .from("checkins")

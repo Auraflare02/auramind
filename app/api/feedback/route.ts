@@ -36,7 +36,15 @@ export async function POST(request: Request) {
     const supabase = createClient();
     const {
       data: { user },
+      error: authErr,
     } = await supabase.auth.getUser();
+
+    if (authErr || !user) {
+      return NextResponse.json(
+        { error: "Authentication required to submit feedback." },
+        { status: 401 }
+      );
+    }
 
     const body = await request.json().catch(() => ({}));
     const category = (body.category || "other") as FeedbackCategory;

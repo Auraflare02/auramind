@@ -240,7 +240,7 @@ export default function HomePageClient() {
     if (e) e.preventDefault();
     if (!currentUser) {
       setErr("Authentication required. Please sign in or create an account before creating a goal plan.");
-      router.push("/login?redirect=/#create-goal");
+      router.push("/login?next=%2F%23create-goal");
       return;
     }
     if (busy) return;
@@ -1079,10 +1079,10 @@ export default function HomePageClient() {
               </p>
 
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-                <ButtonLink href="/login?redirect=/#create-goal" variant="primary" size="lg" arrowBadge>
+                <ButtonLink href="/login?next=%2F%23create-goal" variant="primary" size="lg" arrowBadge>
                   Sign In to Continue
                 </ButtonLink>
-                <ButtonLink href="/signup?redirect=/#create-goal" variant="glass" size="lg">
+                <ButtonLink href="/signup?next=%2F%23create-goal" variant="glass" size="lg">
                   Create Account
                 </ButtonLink>
               </div>
@@ -1689,8 +1689,14 @@ export default function HomePageClient() {
                 "Focus timer & XP progression system",
                 "Daily and weekly reports",
               ]}
-              ctaLabel="Choose Gold"
-              onSelect={() => router.push("/pricing?plan=gold")}
+              ctaLabel={authChecked && !currentUser ? "Sign In for Gold" : "Choose Gold"}
+              onSelect={() =>
+                router.push(
+                  authChecked && !currentUser
+                    ? `/login?next=${encodeURIComponent("/checkout?plan=gold")}`
+                    : "/checkout?plan=gold"
+                )
+              }
             />
 
             <PricingCard
@@ -1708,8 +1714,14 @@ export default function HomePageClient() {
                 "15 conversational AI calls/month (Hindi & English)",
                 "Google Calendar integration & recovery",
               ]}
-              ctaLabel="Choose Platinum"
-              onSelect={() => router.push("/pricing?plan=platinum")}
+              ctaLabel={authChecked && !currentUser ? "Sign In for Platinum" : "Choose Platinum"}
+              onSelect={() =>
+                router.push(
+                  authChecked && !currentUser
+                    ? `/login?next=${encodeURIComponent("/checkout?plan=platinum")}`
+                    : "/checkout?plan=platinum"
+                )
+              }
             />
 
             <PricingCard
@@ -1726,8 +1738,14 @@ export default function HomePageClient() {
                 "25 AI calls/month on custom preferred windows",
                 "Full Google Calendar & comparative reports",
               ]}
-              ctaLabel="Choose Diamond"
-              onSelect={() => router.push("/pricing?plan=diamond")}
+              ctaLabel={authChecked && !currentUser ? "Sign In for Diamond" : "Choose Diamond"}
+              onSelect={() =>
+                router.push(
+                  authChecked && !currentUser
+                    ? `/login?next=${encodeURIComponent("/checkout?plan=diamond")}`
+                    : "/checkout?plan=diamond"
+                )
+              }
             />
           </div>
         </div>

@@ -1,11 +1,14 @@
-import { db, ok, maybeOk } from "@/lib/db";
+import { db, maybeOk } from "@/lib/db";
 import { J, guard, isUuid } from "@/lib/http";
 import { ChatInput, Ctx } from "@/lib/schemas";
 import { chatWithAuraMindAI } from "@/lib/gemini";
 import { ChatMessageRecord } from "@/lib/types";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { requireAuthUser, requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 
 export const POST = guard(async (req) => {
+  const auth = await requireAuthUser();
+  if (!auth.ok) return auth.response;
+
   const body = await req.json().catch(() => null);
   const parsed = ChatInput.safeParse(body);
 
@@ -17,35 +20,20 @@ export const POST = guard(async (req) => {
 
   const client = db();
 
-  // 1. If a valid request_id is provided, retrieve goal context
+  // 1. If a valid request_id is provided, verify ownership and retrieve goal context
   let goalContext: any = undefined;
   let serverHistory: { role: "user" | "assistant" | "model" | "system"; content: string }[] = [];
 
   if (request_id && isUuid(request_id)) {
+    const gate = await requireAuthorizedGoal(request_id, {
+      select: "id, status, category, current_level, target_level, started_at, context, plan, user_id",
+      deniedMessage: "Access denied: Unauthorized access to goal chat.",
+    });
+    if (!gate.ok) return gate.response;
+
     try {
-      const rRes = await client
-        .from("requests")
-        .select("id, status, category, current_level, target_level, started_at, context, plan, user_id")
-        .eq("id", request_id)
-        .maybeSingle();
-
-      const r = maybeOk(rRes);
+      const r = gate.goal;
       if (r) {
-        if (r.user_id) {
-          try {
-            const supabaseServer = createServerClient();
-            const {
-              data: { user },
-            } = await supabaseServer.auth.getUser();
-
-            if (!user || user.id !== r.user_id) {
-              return J({ error: "Access denied: Unauthorized access to goal chat." }, 403);
-            }
-          } catch {
-            return J({ error: "Authentication check failed." }, 401);
-          }
-        }
-
         let currentDay = 1;
         if (r.started_at) {
           currentDay = Math.min(30, Math.max(1, Math.floor((Date.now() - Date.parse(r.started_at)) / 864e5) + 1));
@@ -147,8 +135,16 @@ export const GET = guard(async (req) => {
   const requestId = url.searchParams.get("request_id") || url.searchParams.get("id");
 
   if (!requestId || !isUuid(requestId)) {
+    const auth = await requireAuthUser();
+    if (!auth.ok) return auth.response;
     return J({ messages: [] });
   }
+
+  const gate = await requireAuthorizedGoal(requestId, {
+    select: "id, user_id",
+    deniedMessage: "Access denied: Private goal chat history.",
+  });
+  if (!gate.ok) return gate.response;
 
   const client = db();
   const res = await client

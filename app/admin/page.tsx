@@ -13,12 +13,19 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   // Tab & Operations State
-  const [activeTab, setActiveTab] = useState<"payments" | "requests" | "feedback" | "spending">("payments");
+  const [activeTab, setActiveTab] = useState<"payments" | "requests" | "feedback" | "spending" | "world_chat">("payments");
   const [payments, setPayments] = useState<any[]>([]);
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>("all");
   const [paymentSearch, setPaymentSearch] = useState<string>("");
   const [copiedTxId, setCopiedTxId] = useState<string | null>(null);
   const [processingPaymentId, setProcessingPaymentId] = useState<string | null>(null);
+
+  // World Chat Moderation State
+  const [worldMessages, setWorldMessages] = useState<any[]>([]);
+  const [isLoadingWorldChat, setIsLoadingWorldChat] = useState<boolean>(false);
+  const [deletingWorldMsgId, setDeletingWorldMsgId] = useState<string | null>(null);
+  const [isClearingWorldChat, setIsClearingWorldChat] = useState<boolean>(false);
+  const [confirmClearWorldChat, setConfirmClearWorldChat] = useState<boolean>(false);
 
   // Spending & Cost Controls State
   const [spendingData, setSpendingData] = useState<any>(null);
@@ -96,6 +103,27 @@ export default function AdminPage() {
     }
   }, [adminKey]);
 
+  const loadWorldChat = useCallback(async (keyToUse = adminKey) => {
+    if (!keyToUse) return;
+    setIsLoadingWorldChat(true);
+    try {
+      const res = await fetch("/api/admin/world-chat", {
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": keyToUse,
+        },
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.messages)) {
+        setWorldMessages(data.messages);
+      }
+    } catch (e) {
+      console.warn("Failed to load world chat:", e);
+    } finally {
+      setIsLoadingWorldChat(false);
+    }
+  }, [adminKey]);
+
   // Attempt to restore adminKey from sessionStorage
   useEffect(() => {
     const saved = sessionStorage.getItem("auramind_admin_key");
@@ -105,8 +133,9 @@ export default function AdminPage() {
       loadPayments(saved);
       loadFeedback(saved);
       loadSpending(saved);
+      loadWorldChat(saved);
     }
-  }, [loadPayments, loadFeedback, loadSpending]);
+  }, [loadPayments, loadFeedback, loadSpending, loadWorldChat]);
 
   const syncSelectedRequestState = (req: any) => {
     const rd = req.research_data;
@@ -140,6 +169,7 @@ export default function AdminPage() {
       loadPayments(keyToUse);
       loadFeedback(keyToUse);
       loadSpending(keyToUse);
+      loadWorldChat(keyToUse);
 
       // Keep selected request in sync
       if (selectedId) {
@@ -152,7 +182,7 @@ export default function AdminPage() {
       setErrorMsg(e.message || "Failed to load requests.");
       setIsAuthenticated(false);
     }
-  }, [adminKey, selectedId, loadPayments, loadFeedback]);
+  }, [adminKey, selectedId, loadPayments, loadFeedback, loadSpending, loadWorldChat]);
 
   const handleSelectRequest = (r: any) => {
     setSelectedId(r.id);
@@ -316,6 +346,59 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteWorldMessage = async (id: string) => {
+    setDeletingWorldMsgId(id);
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      const res = await fetch("/api/admin/world-chat", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": adminKey,
+        },
+        body: JSON.stringify({ action: "delete_one", id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete message.");
+      if (Array.isArray(data.messages)) {
+        setWorldMessages(data.messages);
+      } else {
+        setWorldMessages((prev) => prev.filter((m) => m.id !== id));
+      }
+      setSuccessMsg("World Chat message deleted.");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Error deleting World Chat message.");
+    } finally {
+      setDeletingWorldMsgId(null);
+    }
+  };
+
+  const handleClearAllWorldChat = async () => {
+    setIsClearingWorldChat(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      const res = await fetch("/api/admin/world-chat", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": adminKey,
+        },
+        body: JSON.stringify({ action: "clear_all" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to clear World Chat.");
+      setWorldMessages([]);
+      setConfirmClearWorldChat(false);
+      setSuccessMsg(data.message || "All World Chat messages deleted.");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Error clearing World Chat.");
+    } finally {
+      setIsClearingWorldChat(false);
+    }
+  };
+
   const openFeedbackCount = feedbackList.filter((f) => f.status === "open").length;
   const criticalFeedbackCount = feedbackList.filter((f) => f.priority === "critical" && f.status === "open").length;
   const highFeedbackCount = feedbackList.filter((f) => f.priority === "high" && f.status === "open").length;
@@ -368,6 +451,7 @@ export default function AdminPage() {
               loadPayments(adminKey);
               loadFeedback(adminKey);
               loadSpending(adminKey);
+              loadWorldChat(adminKey);
             }}
           >
             <div className="form-group" style={{ marginBottom: "20px" }}>
@@ -434,6 +518,7 @@ export default function AdminPage() {
               loadPayments();
               loadFeedback();
               loadSpending();
+              loadWorldChat();
             }}
             disabled={Boolean(busyAction) || Boolean(processingPaymentId)}
           >
@@ -530,6 +615,17 @@ export default function AdminPage() {
               ₹{Math.round(spendingData.spending.totalSpentInr)} / ₹30k ({spendingData.spending.percentSpent}%)
             </span>
           )}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("world_chat");
+            loadWorldChat();
+          }}
+          className={activeTab === "world_chat" ? "btn btn-primary" : "btn btn-secondary"}
+          style={{ padding: "10px 20px", fontWeight: 700, fontSize: "0.9rem" }}
+        >
+          🌍 World Chat ({worldMessages.length})
         </button>
       </div>
 
@@ -2107,6 +2203,158 @@ export default function AdminPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: WORLD CHAT MODERATION */}
+      {activeTab === "world_chat" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          <div className="card" style={{ padding: "24px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "14px" }}>
+              <div>
+                <h2 style={{ fontSize: "1.2rem", fontWeight: 800, margin: "0 0 4px" }}>
+                  World Chat Moderation ({worldMessages.length} messages)
+                </h2>
+                <p className="text-xs text-muted" style={{ margin: 0 }}>
+                  Inspect public community feed entries, remove individual messages, or wipe the entire World Chat history.
+                </p>
+              </div>
+
+              <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => loadWorldChat()}
+                  disabled={isLoadingWorldChat || isClearingWorldChat}
+                  className="btn btn-secondary btn-sm"
+                >
+                  {isLoadingWorldChat ? "Loading..." : "↻ Refresh Feed"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearWorldChat(true)}
+                  disabled={isClearingWorldChat || worldMessages.length === 0}
+                  className="btn btn-sm"
+                  style={{
+                    backgroundColor: "var(--error-bg)",
+                    color: "var(--error)",
+                    border: "1px solid var(--error-border)",
+                    fontWeight: 700,
+                  }}
+                >
+                  🗑 Delete All World Chat
+                </button>
+              </div>
+            </div>
+
+            {confirmClearWorldChat && (
+              <div
+                className="alert alert-error"
+                style={{
+                  marginTop: "16px",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                }}
+              >
+                <div>
+                  <strong>Confirm permanent deletion:</strong> This will delete all {worldMessages.length} World Chat messages from Supabase and server memory.
+                </div>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button
+                    type="button"
+                    disabled={isClearingWorldChat}
+                    onClick={handleClearAllWorldChat}
+                    className="btn btn-sm"
+                    style={{
+                      backgroundColor: "var(--error)",
+                      color: "var(--bg-primary)",
+                      fontWeight: 800,
+                      border: "none",
+                    }}
+                  >
+                    {isClearingWorldChat ? "Deleting All..." : "Yes, Delete All Messages"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isClearingWorldChat}
+                    onClick={() => setConfirmClearWorldChat(false)}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="card" style={{ padding: "24px" }}>
+            {worldMessages.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "36px", color: "var(--text-muted)" }}>
+                World Chat is empty. No messages found.
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                {[...worldMessages].reverse().map((msg) => (
+                  <div
+                    key={msg.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: "16px",
+                      padding: "16px",
+                      borderRadius: "12px",
+                      backgroundColor: "var(--bg-secondary)",
+                      border: "1px solid var(--border-subtle)",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: "240px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "6px" }}>
+                        <strong style={{ color: "var(--text-display)", fontSize: "0.92rem" }}>
+                          {msg.user?.fullName || "AuraMind User"}
+                        </strong>
+                        <span className="text-xs text-muted font-mono">
+                          @{msg.user?.username || "pioneer"}
+                        </span>
+                        {msg.user?.auramindId && (
+                          <span className="badge badge-yellow" style={{ fontSize: "0.68rem", padding: "1px 6px" }}>
+                            {msg.user.auramindId}
+                          </span>
+                        )}
+                        <span className="text-xs text-muted">
+                          {msg.createdAt ? new Date(msg.createdAt).toLocaleString() : ""}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9rem", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                        {msg.message}
+                      </p>
+                      <div className="text-xs text-muted font-mono" style={{ marginTop: "6px" }}>
+                        ID: {msg.id}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={deletingWorldMsgId === msg.id || isClearingWorldChat}
+                      onClick={() => handleDeleteWorldMessage(msg.id)}
+                      className="btn btn-sm"
+                      style={{
+                        backgroundColor: "var(--error-bg)",
+                        color: "var(--error)",
+                        border: "1px solid var(--error-border)",
+                        fontWeight: 700,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {deletingWorldMsgId === msg.id ? "Deleting..." : "Delete Message"}
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
           </div>

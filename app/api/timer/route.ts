@@ -1,8 +1,12 @@
 import { db, ok, maybeOk } from "@/lib/db";
 import { J, guard, isUuid } from "@/lib/http";
 import { TimerSessionInput } from "@/lib/schemas";
+import { requireAuthUser, requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 
 export const POST = guard(async (req) => {
+  const auth = await requireAuthUser();
+  if (!auth.ok) return auth.response;
+
   const body = await req.json().catch(() => null);
   const parsed = TimerSessionInput.safeParse(body);
 
@@ -16,14 +20,12 @@ export const POST = guard(async (req) => {
     return J({ error: "Invalid request ID." }, 400);
   }
 
+  const gate = await requireAuthorizedGoal(request_id, {
+    select: "id, started_at, user_id",
+    deniedMessage: "Access denied: You cannot record focus sessions for another user's goal.",
+  });
+  if (!gate.ok) return gate.response;
   const client = db();
-
-  // Verify request exists
-  const rRes = await client.from("requests").select("id, started_at").eq("id", request_id).maybeSingle();
-  const r = maybeOk(rRes);
-  if (!r) {
-    return J({ error: "Goal request not found." }, 404);
-  }
 
   // Prevent duplicate insertion of identical session within 10 seconds
   const tenSecAgo = new Date(Date.now() - 10000).toISOString();
@@ -79,6 +81,12 @@ export const GET = guard(async (req) => {
   if (!isUuid(requestId)) {
     return J({ error: "Invalid request ID." }, 400);
   }
+
+  const gate = await requireAuthorizedGoal(requestId, {
+    select: "id, user_id",
+    deniedMessage: "Access denied: Private focus timer history.",
+  });
+  if (!gate.ok) return gate.response;
 
   const client = db();
   const res = await client

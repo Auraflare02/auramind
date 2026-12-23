@@ -64,6 +64,11 @@ export default function PricingClient() {
   }, []);
 
   const handleSelectPlan = (tier: SubscriptionTier) => {
+    if (loading || !isAuthenticated) {
+      const checkoutTarget = `/checkout?plan=${tier}&cycle=${billingCycle}`;
+      window.location.href = `/login?next=${encodeURIComponent(checkoutTarget)}`;
+      return;
+    }
     setSelectedPlanModal(tier);
     setTransactionId("");
     setPayerNote("");
@@ -264,6 +269,28 @@ export default function PricingClient() {
               Billed in INR &bull; Cancel or switch tier anytime
             </span>
           </div>
+
+          {!loading && !isAuthenticated && (
+            <div
+              className="alert alert-info"
+              style={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                marginTop: "20px",
+              }}
+            >
+              <div>
+                <strong style={{ color: "var(--accent-primary)" }}>Account required for checkout:</strong>{" "}
+                <span style={{ color: "var(--text-secondary)" }}>
+                  Browse plan specs below freely. Sign in or create an account before subscribing or unlocking UPI payment.
+                </span>
+              </div>
+              <ButtonLink href="/login?next=/pricing" variant="primary" size="sm" arrowBadge>
+                Sign In to Subscribe
+              </ButtonLink>
+            </div>
+          )}
         </div>
       </section>
 
@@ -283,7 +310,11 @@ export default function PricingClient() {
                 "In-App Check-ins",
               ]}
               features={SUBSCRIPTION_PLANS.gold.keyHighlights}
-              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.gold.name}`}
+              ctaLabel={
+                !loading && !isAuthenticated
+                  ? `Sign In for ${SUBSCRIPTION_PLANS.gold.name}`
+                  : `Choose ${SUBSCRIPTION_PLANS.gold.name}`
+              }
               isCurrentPlan={isAuthenticated && activeTier === "gold"}
               onSelect={() => handleSelectPlan("gold")}
             />
@@ -303,7 +334,11 @@ export default function PricingClient() {
                 "WhatsApp",
               ]}
               features={SUBSCRIPTION_PLANS.platinum.keyHighlights}
-              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.platinum.name}`}
+              ctaLabel={
+                !loading && !isAuthenticated
+                  ? `Sign In for ${SUBSCRIPTION_PLANS.platinum.name}`
+                  : `Choose ${SUBSCRIPTION_PLANS.platinum.name}`
+              }
               isCurrentPlan={isAuthenticated && activeTier === "platinum"}
               onSelect={() => handleSelectPlan("platinum")}
             />
@@ -322,7 +357,11 @@ export default function PricingClient() {
                 "Full Calendar",
               ]}
               features={SUBSCRIPTION_PLANS.diamond.keyHighlights}
-              ctaLabel={`Choose ${SUBSCRIPTION_PLANS.diamond.name}`}
+              ctaLabel={
+                !loading && !isAuthenticated
+                  ? `Sign In for ${SUBSCRIPTION_PLANS.diamond.name}`
+                  : `Choose ${SUBSCRIPTION_PLANS.diamond.name}`
+              }
               isCurrentPlan={isAuthenticated && activeTier === "diamond"}
               onSelect={() => handleSelectPlan("diamond")}
             />
@@ -381,7 +420,7 @@ export default function PricingClient() {
                     fullWidth
                     onClick={() => handleSelectPlan(lvl.tier)}
                   >
-                    Select {lvl.title} &rarr;
+                    {!loading && !isAuthenticated ? `Sign In for ${lvl.title}` : `Select ${lvl.title}`} &rarr;
                   </Button>
                 </div>
               </Card>
@@ -533,9 +572,9 @@ export default function PricingClient() {
         </div>
       </section>
 
-      {/* 7. UPI PAYMENT & ACTIVATION MODAL */}
+      {/* 7. UPI PAYMENT & ACTIVATION MODAL (STRICTLY AUTHENTICATED USERS ONLY) */}
       <Modal
-        isOpen={Boolean(selectedPlanModal && planConfig)}
+        isOpen={Boolean(isAuthenticated && selectedPlanModal && planConfig)}
         onClose={() => setSelectedPlanModal(null)}
         title={submittedSuccess ? "Payment Under Review" : `Subscribe to ${planConfig?.name || ""} (₹${payableAmount})`}
         subtitle={
@@ -544,7 +583,8 @@ export default function PricingClient() {
             : "Scan the UPI QR code with any app, then submit your 12-digit UTR number."
         }
       >
-        {planConfig &&
+        {isAuthenticated &&
+          planConfig &&
           (submittedSuccess ? (
             <div>
               <div className="am-card-glass" style={{ padding: "18px", marginBottom: "20px", fontSize: "0.88rem" }}>
@@ -665,20 +705,9 @@ export default function PricingClient() {
                 )}
 
                 <div style={{ display: "flex", gap: "10px", marginTop: "4px", flexWrap: "wrap" }}>
-                  {!isAuthenticated ? (
-                    <ButtonLink
-                      href={`/login?next=${encodeURIComponent(`/pricing?plan=${selectedPlanModal}`)}`}
-                      variant="primary"
-                      fullWidth
-                      arrowBadge
-                    >
-                      Log In to Submit Payment
-                    </ButtonLink>
-                  ) : (
-                    <Button type="submit" variant="primary" fullWidth arrowBadge disabled={isProcessingUpgrade}>
-                      {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID"}
-                    </Button>
-                  )}
+                  <Button type="submit" variant="primary" fullWidth arrowBadge disabled={isProcessingUpgrade}>
+                    {isProcessingUpgrade ? "Submitting..." : "Submit Transaction ID"}
+                  </Button>
                 </div>
 
                 <div style={{ textAlign: "center" }}>

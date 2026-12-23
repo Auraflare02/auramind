@@ -28,22 +28,30 @@ export default function CheckoutClient() {
   const [userProfile, setUserProfile] = useState<{ id?: string; email?: string; full_name?: string } | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
+  const initialPlan = planParam && ["gold", "platinum", "diamond"].includes(planParam) ? planParam : "platinum";
+  const initialCycle = cycleParam === "annual" ? "annual" : "monthly";
+  const checkoutNextPath = `/checkout?plan=${encodeURIComponent(initialPlan)}&cycle=${encodeURIComponent(initialCycle)}`;
+
   useEffect(() => {
     async function loadUser() {
       try {
         const res = await fetch("/api/auth/profile");
         if (res.ok) {
           const data = await res.json();
-          if (data?.user) setUserProfile(data.user);
+          if (data?.user) {
+            setUserProfile(data.user);
+            return;
+          }
         }
+        router.replace(`/login?next=${encodeURIComponent(checkoutNextPath)}`);
       } catch {
-        // Guest fallback
+        router.replace(`/login?next=${encodeURIComponent(checkoutNextPath)}`);
       } finally {
         setIsLoadingAuth(false);
       }
     }
     loadUser();
-  }, []);
+  }, [checkoutNextPath, router]);
 
   const plan = SUBSCRIPTION_PLANS[selectedTier] || SUBSCRIPTION_PLANS.platinum;
 
@@ -136,20 +144,35 @@ export default function CheckoutClient() {
           </div>
         </div>
 
-        {!isLoadingAuth && !userProfile && (
-          <div className="alert alert-info" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>
-            <div>
-              <strong>Not signed in?</strong>{" "}
-              <span style={{ color: "var(--text-secondary)" }}>
-                Sign in first so your subscription unlocks automatically upon bank verification.
-              </span>
+        {isLoadingAuth ? (
+          <Card variant="panel" padding="48px 32px" style={{ textAlign: "center", maxWidth: "560px", margin: "24px auto" }}>
+            <Badge variant="accent" dot>Verifying Session</Badge>
+            <h2 style={{ fontSize: "1.45rem", marginTop: "16px", marginBottom: "8px" }}>
+              Checking your AuraMind account...
+            </h2>
+            <p style={{ margin: 0, color: "var(--text-muted)" }}>
+              Payment details unlock only for verified signed-in accounts.
+            </p>
+          </Card>
+        ) : !userProfile ? (
+          <Card variant="featured" padding="48px 32px" style={{ textAlign: "center", maxWidth: "580px", margin: "24px auto" }}>
+            <Badge variant="urgent" dot>Authentication Required</Badge>
+            <h2 style={{ fontSize: "1.65rem", marginTop: "16px", marginBottom: "10px" }}>
+              Sign in to continue to checkout
+            </h2>
+            <p style={{ margin: "0 auto 24px", maxWidth: "460px", color: "var(--text-secondary)" }}>
+              To protect your subscription, UPI payment QR codes and UTR proof submission are available only after signing in.
+            </p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+              <ButtonLink href={`/login?next=${encodeURIComponent(checkoutNextPath)}`} variant="primary" size="lg" arrowBadge>
+                Sign In to Continue
+              </ButtonLink>
+              <ButtonLink href={`/signup?next=${encodeURIComponent(checkoutNextPath)}`} variant="glass" size="lg">
+                Create Account
+              </ButtonLink>
             </div>
-            <ButtonLink href="/login?next=/checkout" variant="primary" size="sm" arrowBadge>
-              Sign In to Continue
-            </ButtonLink>
-          </div>
-        )}
-
+          </Card>
+        ) : (
         <div className="am-split-12">
           {/* Left Column */}
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -332,6 +355,7 @@ export default function CheckoutClient() {
             </Card>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

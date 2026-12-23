@@ -44,7 +44,8 @@ function SignupForm() {
   const [errorMessage, setErrorMessage] = useState("");
   const [confirmationNotice, setConfirmationNotice] = useState(false);
 
-  const nextPath = searchParams.get("next") || "/dashboard";
+  const rawNext = searchParams.get("next") || searchParams.get("redirect") || "/dashboard";
+  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("://") ? rawNext : "/dashboard";
 
   useEffect(() => {
     if (resendCountdown <= 0) return;

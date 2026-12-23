@@ -4,6 +4,7 @@ import { Ctx } from "@/lib/schemas";
 import { calculateDailyMetrics, calculateWeeklyMetrics } from "@/lib/analysis";
 import { generateDailyNarrative, generateWeeklyNarrative } from "@/lib/gemini";
 import { CheckinRecord } from "@/lib/types";
+import { requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
 
 export const POST = guard(async (req) => {
   const body = await req.json().catch(() => ({}));
@@ -13,12 +14,13 @@ export const POST = guard(async (req) => {
     return J({ error: "Invalid request ID." }, 400);
   }
 
+  const gate = await requireAuthorizedGoal(request_id, {
+    select: "id, context, user_id",
+    deniedMessage: "Access denied: You cannot generate reports for another user's goal.",
+  });
+  if (!gate.ok) return gate.response;
+  const r = gate.goal;
   const client = db();
-
-  // 1. Fetch goal context
-  const rRes = await client.from("requests").select("id, context").eq("id", request_id).maybeSingle();
-  const r = maybeOk(rRes);
-  if (!r) return J({ error: "Goal request not found." }, 404);
 
   const ctx = Ctx.parse(r.context);
 
@@ -120,6 +122,12 @@ export const GET = guard(async (req) => {
   if (!isUuid(requestId)) {
     return J({ error: "Invalid request ID." }, 400);
   }
+
+  const gate = await requireAuthorizedGoal(requestId, {
+    select: "id, user_id",
+    deniedMessage: "Access denied: Private goal reports.",
+  });
+  if (!gate.ok) return gate.response;
 
   const client = db();
   const res = await client

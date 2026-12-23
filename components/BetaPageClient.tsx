@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Badge,
@@ -44,6 +44,32 @@ const BETA_FAQS = [
 
 export default function BetaPageClient() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    async function checkSession() {
+      try {
+        const res = await fetch("/api/auth/user");
+        if (mounted && res.ok) {
+          const data = await res.json();
+          setIsAuthenticated(Boolean(data?.user?.id));
+        }
+      } catch {
+        if (mounted) setIsAuthenticated(false);
+      } finally {
+        if (mounted) setAuthChecked(true);
+      }
+    }
+    checkSession();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const betaCheckoutHref =
+    authChecked && !isAuthenticated ? `/login?next=${encodeURIComponent("/beta/checkout")}` : "/beta/checkout";
 
   return (
     <div style={{ minHeight: "100vh" }}>
@@ -133,8 +159,8 @@ export default function BetaPageClient() {
           </Card>
 
           <div style={{ display: "flex", justifyContent: "center", gap: "14px", flexWrap: "wrap" }}>
-            <ButtonLink href="/beta/checkout" variant="primary" size="lg" arrowBadge>
-              Claim Your ₹99 Beta Pass
+            <ButtonLink href={betaCheckoutHref} variant="primary" size="lg" arrowBadge>
+              {authChecked && !isAuthenticated ? "Sign In to Claim ₹99 Beta Pass" : "Claim Your ₹99 Beta Pass"}
             </ButtonLink>
             <ButtonLink href="/pricing" variant="glass" size="lg">
               Compare All Tiers
@@ -310,8 +336,8 @@ export default function BetaPageClient() {
             <p style={{ marginBottom: "22px", fontSize: "0.92rem" }}>
               Pick one genuine 20–30 day goal, log daily sessions honestly, and submit bug reports using the Feedback button so we make the final public launch bulletproof.
             </p>
-            <ButtonLink href="/beta/checkout" variant="primary" size="lg" arrowBadge>
-              Reserve Your ₹99 Beta Spot
+            <ButtonLink href={betaCheckoutHref} variant="primary" size="lg" arrowBadge>
+              {authChecked && !isAuthenticated ? "Sign In to Reserve Beta Spot" : "Reserve Your ₹99 Beta Spot"}
             </ButtonLink>
           </Card>
         </div>
@@ -333,8 +359,8 @@ export default function BetaPageClient() {
               <p style={{ marginBottom: "24px" }}>
                 Clear pricing, transparent calling caps, and no automatic renewals.
               </p>
-              <Link href="/beta/checkout" className="am-btn am-btn-primary am-btn-glow">
-                Proceed to ₹99 Checkout &rarr;
+              <Link href={betaCheckoutHref} className="am-btn am-btn-primary am-btn-glow">
+                {authChecked && !isAuthenticated ? "Sign In to Proceed to ₹99 Checkout →" : "Proceed to ₹99 Checkout →"}
               </Link>
             </div>
 
