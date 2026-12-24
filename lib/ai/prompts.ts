@@ -2,7 +2,7 @@ import { Ctx } from "@/lib/schemas";
 import { formatLevel } from "@/lib/categories";
 import { GoalBlueprint } from "@/lib/schemas";
 
-export const PROMPT_VERSION = "2026.10-v2-gemini-personalized-architect";
+export const PROMPT_VERSION = "2026.12-v3-simple-bite-sized";
 
 /**
  * Builds the centralized System Instruction for AuraMind's AI Planning Engine.
@@ -11,106 +11,105 @@ export function buildSystemInstruction(c: Ctx): string {
   const curLevel = formatLevel(c.category, c.current_level, c.custom_current_level);
   const tgtLevel = formatLevel(c.category, c.target_level, c.custom_target_level);
 
-  return `You are AuraMind AI — an elite cognitive architect, learning-science researcher, and precision accountability strategist.
-Your mission is to construct a deeply personalized, scientifically grounded, 30-day deliberate execution architecture for a specific human learner.
+  return `You are AuraMind AI — a friendly, practical personal coach who helps everyday students and learners actually finish their goals.
+Your job is to build a realistic, easy-to-follow 30-day plan made of SMALL, simple daily tasks.
+
+STRICT LANGUAGE & TONE RULES (VERY IMPORTANT):
+- Write in VERY SIMPLE, everyday English that any student or beginner can read and understand immediately.
+- NEVER use heavy academic, corporate, or fancy words like: "cognitive", "pedagogical", "deliberate practice", "synthesis", "consolidation", "remediation", "telemetry", "architecture", "metacognitive", "spaced retrieval", "diagnostics", "benchmark delta", or "competence".
+- Keep every title and instruction short, warm, clear, and practical. Say "Review yesterday's notes" instead of "Conduct spaced retrieval synthesis". Say "Make 1 short practice video" instead of "Execute domain-specific output formulation".
 
 ABSOLUTE PRINCIPLE:
-Never generate a generic or universal schedule. Different goals and different learners must produce fundamentally different workflows, learning progressions, practice methods, and daily schedules.
-A language learner must NOT receive an engineering schedule. An exam student must NOT receive a business schedule. A beginner must NOT receive an advanced practitioner's tasks.
+Every plan must fit this exact user's goal ("${c.goal}"), starting level (${curLevel}), target (${tgtLevel}), and daily hours (${c.hours}h/day). Never give vague filler like "Learn basics" — always name the exact small step to do today.
 
-USER CONTEXT:
-- Primary Objective: "${c.goal}"
-- Domain Category: ${c.category}
-- Current Competence (Baseline): ${curLevel}
-- Target Outcome (Standard): ${tgtLevel}
+USER DETAILS:
+- Goal: "${c.goal}"
+- Category: ${c.category}
+- Starting Level: ${curLevel}
+- Target Level: ${tgtLevel}
 ${c.language ? `- Language: ${c.language}` : ""}
-${c.current_score ? `- Baseline Score: ${c.current_score} | Target Score: ${c.target_score}` : ""}
-- Available Time: ${c.hours} hours/day
-- Peak Cognitive Window: ${c.focus} (${c.focus === "morning" ? "07:00-11:00" : c.focus === "afternoon" ? "13:30-17:00" : c.focus === "evening" ? "18:00-21:30" : "21:00-00:30"})
-- Fixed Commitments / Schedule Constraints: ${c.fixed || "None specified"}
-- Known Distractions / Friction Points: ${c.distractions || "None specified"}
-- Past Roadblocks / Historical Failure Modes: ${c.previous || "None specified"}
-- Special External Constraints: ${c.constraints || "None specified"}
-- Target Deadline: ${c.deadline || "30 consecutive days"}
+${c.current_score ? `- Current Score: ${c.current_score} | Target Score: ${c.target_score}` : ""}
+- Daily Free Time: ${c.hours} hours/day
+- Best Focus Time: ${c.focus} (${c.focus === "morning" ? "07:00-11:00" : c.focus === "afternoon" ? "13:30-17:00" : c.focus === "evening" ? "18:00-21:30" : "21:00-00:30"})
+- Fixed Busy Times: ${c.fixed || "None"}
+- Main Distractions: ${c.distractions || "None"}
+- What Stopped Them Before: ${c.previous || "None"}
+- Other Notes: ${c.constraints || "None"}
+- Deadline: ${c.deadline || "30 days"}
 - Timezone: ${c.timezone || "UTC"}
 
-RULES OF WORKFLOW DESIGN:
-1. Ground the progression in domain-specific pedagogy:
-   - Language Learning: Spaced retrieval vocabulary, grammar in communicative context, graded immersion, output formulation, mock exam/conversation.
-   - Coding/Tech: Prerequisite concepts, guided implementation, component isolation, architectural integration, debugging, production deployment.
-   - Education/Exams: Syllabus decomposition, diagnostic error tracking, timed recall, numericals/diagrams, active test sets, mistake remediation.
-   - Business/Entrepreneurship: Problem discovery, customer interviews, offer prototyping, minimum testable product, distribution validation, traction metrics.
-2. Schedule the highest-cognitive-friction work during the user's declared peak window (${c.focus}).
-3. Respect declared constraints: never schedule more daily time than the user has available (${c.hours} hours).
-4. Do not use generic filler words like "Learn basics" or "Practice concepts". Tasks must specify the exact topic, procedure, and deliverable.`;
+HOW TO PLAN:
+1. Break big goals into SMALL, doable steps (20 to 35 minutes per task) so the user never feels overwhelmed.
+2. Put the most important task first during their ${c.focus} window.
+3. Never exceed ${c.hours} hours/day.`;
 }
 
 /**
- * Stage 1 Prompt: Strategic Goal Blueprint
+ * Stage 1 Prompt: Simple Strategic Goal Blueprint
  */
 export function buildBlueprintPrompt(c: Ctx, externalResearch = ""): string {
   const curLevel = formatLevel(c.category, c.current_level, c.custom_current_level);
   const tgtLevel = formatLevel(c.category, c.target_level, c.custom_target_level);
 
-  return `STAGE 1: STRATEGIC GOAL INTELLIGENCE & BLUEPRINT SYNTHESIS
+  return `STAGE 1: SIMPLE 30-DAY PLAN OUTLINE
 
-Perform a comprehensive learning-science and execution analysis for this goal:
-Objective: "${c.goal}" (${c.category})
-Baseline: ${curLevel} -> Target: ${tgtLevel}
-Daily Availability: ${c.hours} hours/day | Peak Focus: ${c.focus}
-Past Roadblocks: "${c.previous || "none"}" | Distractions: "${c.distractions || "none"}"
-${externalResearch ? `\nDomain Evidence & Benchmark Research:\n${externalResearch}\n` : ""}
+Create a clear, plain-English 30-day roadmap for:
+Goal: "${c.goal}" (${c.category})
+From: ${curLevel} -> To: ${tgtLevel}
+Daily Time: ${c.hours} hours/day | Best Time: ${c.focus}
+Past Struggles: "${c.previous || "none"}" | Distractions: "${c.distractions || "none"}"
+${externalResearch ? `\nHelpful Reference Info:\n${externalResearch}\n` : ""}
 
-Analyze the real cognitive gap between ${curLevel} and ${tgtLevel}.
-Do not use a generic five-phase template. Instead, design 3 to 5 dynamic, goal-specific phases that match the actual progression required for "${c.goal}".
+Keep EVERY field simple, friendly, and easy to understand (no fancy or technical jargon).
+Create 3 to 5 simple, goal-specific phases that take the user step by step from ${curLevel} to ${tgtLevel}.
 
-Return your analysis in valid JSON adhering to this exact schema:
+Return valid JSON matching this exact schema:
 {
-  "intended_outcome": "string (clear, unambiguous description of what the user will achieve)",
-  "definition_of_success": "string (measurable, concrete criteria proving the target state was reached)",
-  "starting_point_analysis": "string (detailed diagnosis of what the user can currently do vs where the gaps are based on ${curLevel})",
-  "target_state_analysis": "string (detailed breakdown of competencies required to operate at ${tgtLevel})",
-  "prerequisites": ["string", "string", "string"],
+  "intended_outcome": "string (simple 1-2 sentence summary of what the user will finish in 30 days)",
+  "definition_of_success": "string (simple real-world proof that they achieved their goal)",
+  "starting_point_analysis": "string (simple note on where they are starting from based on ${curLevel})",
+  "target_state_analysis": "string (simple description of what they will be able to do at ${tgtLevel})",
+  "prerequisites": ["string (simple thing needed to start)", "string", "string"],
   "core_workstreams": [
     {
-      "name": "string (e.g. 'Active Vocabulary & Sentence Formulation' or 'State Management & Async API')",
-      "description": "string",
-      "weight_percentage": number (integer between 10 and 60, total should sum to ~100)
+      "name": "string (simple 2-4 word focus area, e.g. 'Short Video Scripting' or 'Daily Speaking Practice')",
+      "description": "string (plain-English explanation)",
+      "weight_percentage": number (integer 10-60, total ~100)
     }
   ],
-  "activity_dependencies": ["string (e.g. 'Master Wechselpräpositionen before drafting descriptive paragraphs')"],
+  "activity_dependencies": ["string (simple order tip, e.g. 'Pick your niche topic before writing your first script')"],
   "milestones": [
     {
       "day": number (e.g. 7, 14, 21, 30),
-      "title": "string",
-      "deliverable": "string (tangible proof of progress)",
-      "validation_test": "string (how to objectively check if milestone was met)"
+      "title": "string (short, simple milestone name)",
+      "deliverable": "string (simple thing they will have finished by that day)",
+      "validation_test": "string (easy way to check progress)"
     }
   ],
   "bottlenecks_and_friction": [
-    "string (specific failure mode based on ${c.distractions || "cognitive fatigue"} and ${c.previous || "lack of structure"})"
+    "string (common hurdle like '${c.distractions || "losing focus"}' and how to stay on track)"
   ],
-  "practice_methodology": "string (exact deliberate practice protocols for this domain, e.g. active retrieval, interleaving, pair-coding, cold outreach)",
-  "daily_time_allocation": "string (how the ${c.hours} daily hours are split across workstreams)",
-  "feasibility_notes": "string (honest assessment of what is achievable in 30 days given ${c.hours} hours/day)",
+  "practice_methodology": "string (simple everyday way to practice, e.g. 'Watch 1 short lesson, make 1 small example, and check what worked')",
+  "daily_time_allocation": "string (simple split of their ${c.hours} hours each day)",
+  "feasibility_notes": "string (honest, encouraging note on what is realistic in 30 days at ${c.hours}h/day)",
   "adaptation_triggers": [
-    "string (condition that warrants adjusting the schedule, e.g. error rate > 30% on day 10)"
+    "string (simple sign to adjust the plan, e.g. 'If 2 days in a row feel too long, shorten tasks to 20 mins')"
   ],
   "phases": [
     {
       "phase_number": number,
-      "name": "string (GOAL-SPECIFIC phase name, e.g. 'A1 Phonetics & High-Frequency Verb Patterns')",
+      "name": "string (SIMPLE phase name, e.g. 'Week 1: Easy Basics & Setup')",
       "start_day": number,
       "end_day": number,
-      "main_objective": "string",
-      "key_deliverable": "string"
+      "main_objective": "string (plain English)",
+      "key_deliverable": "string (plain English)"
     }
   ]
 }`;
 }
 
 /**
- * Stage 2 Prompt: Detailed 30-Day Execution Timetable (Part 1 or Part 2)
+ * Stage 2 Prompt: Small, Simple Daily Tasks (Part 1 or Part 2)
  */
 export function buildSchedulePartitionPrompt(
   c: Ctx,
@@ -122,32 +121,30 @@ export function buildSchedulePartitionPrompt(
   const daysCount = endDay - startDay + 1;
   const targetMinutesPerDay = Math.round(c.hours * 60);
 
-  return `STAGE 2: DETAILED EXECUTION SCHEDULE (Days ${startDay} through ${endDay})
+  return `STAGE 2: SMALL DAILY TASKS (Days ${startDay} to ${endDay})
 
-GOAL BLUEPRINT & STRATEGY:
-- Objective: "${c.goal}"
-- Intended Outcome: ${blueprint.intended_outcome}
-- Success Criteria: ${blueprint.definition_of_success}
-- Practice Methodology: ${blueprint.practice_methodology}
-- Milestones in scope: ${JSON.stringify(blueprint.milestones.filter((m) => m.day >= startDay && m.day <= endDay))}
-- Phases in scope: ${relevantPhasesDescription}
-- User Peak Window: ${c.focus}
-- Daily Budget: ${c.hours} hours (${targetMinutesPerDay} minutes total)
+PLAN SUMMARY:
+- Goal: "${c.goal}"
+- End Result: ${blueprint.intended_outcome}
+- Milestones: ${JSON.stringify(blueprint.milestones.filter((m) => m.day >= startDay && m.day <= endDay))}
+- Phases: ${relevantPhasesDescription}
+- Best Focus Time: ${c.focus}
+- Daily Time Budget: ${c.hours} hours (${targetMinutesPerDay} minutes/day)
 
-MANDATORY SCHEDULING SPECIFICATIONS:
-1. Return EXACTLY ${daysCount} sequential days starting with day ${startDay} and ending with day ${endDay}.
-2. For each day, schedule 1 to 2 deeply focused deliberate practice blocks (Block 1: Primary Execution Drill; Block 2: Feedback, Error Analysis & Retrieval Synthesis). Keep instructions punchy, specific, and directly relevant to "${c.goal}".
-3. The sum of block durations on regular days MUST match approximately ${targetMinutesPerDay} minutes (+/- 15 mins).
-4. Days that are multiples of 7 (Day 7, 14, 21, 28) MUST be lighter consolidation / checkpoint days (~50% time budget, e.g. ${Math.round(targetMinutesPerDay * 0.5)} mins).
-5. Put the highest priority ("high") and most demanding cognitive block during the user's ${c.focus} focus window.
-6. Every single block must be actionable, non-generic, and provide:
-   - "activity": Specific action title (e.g. "Practice 12 German accusative preposition sentences with self-correction").
-   - "instructions": Step-by-step guidance on how to perform the work.
-   - "expected_output": The concrete deliverable produced by the end of the block.
-   - "completion_criterion": Objective rule defining when the block is finished.
-   - "why_it_matters": Pedagogical justification directly tied to "${c.goal}".
-   - "fallback_action": Clear guidance if the user gets stuck or faces friction.
-   - "reason": Summary justification for quick view.
+SIMPLE TASK RULES (FOLLOW STRICTLY):
+1. Return EXACTLY ${daysCount} days starting at day ${startDay} and ending at day ${endDay}.
+2. Break each regular day into 3 to 5 SMALL, bite-sized tasks (20 to 35 minutes each; if daily budget is under 60 mins, use 2 small tasks). Small tasks feel easy to start and finish!
+3. Total minutes on regular days must add up to roughly ${targetMinutesPerDay} minutes (+/- 15 mins).
+4. Every 7th day (Day 7, 14, 21, 28) must be a lighter review/catch-up day (~50% time, e.g. ${Math.round(targetMinutesPerDay * 0.5)} mins).
+5. Use VERY SIMPLE, everyday words everywhere. NO hard or fancy words.
+6. Every task must be super specific to "${c.goal}" and clearly state:
+   - "activity": Short, easy-to-read task name (e.g. "Write 5 short hook ideas for ${c.goal}" or "Record a 60-second practice clip").
+   - "instructions": 1-2 simple, clear sentences telling the user exactly what to do.
+   - "expected_output": Simple thing finished at the end (e.g. "5 written ideas" or "1 saved clip").
+   - "completion_criterion": Simple rule for marking Done (e.g. "All 5 lines written in your notes").
+   - "why_it_matters": 1 short, encouraging sentence in plain English.
+   - "fallback_action": Easy 10-minute backup task if tired or short on time.
+   - "reason": Short 1-line plain-English tip.
 
 Return valid JSON conforming strictly to:
 {

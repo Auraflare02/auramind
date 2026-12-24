@@ -2,11 +2,11 @@ import { Ctx, Plan, Day, Block } from "./schemas";
 import { formatLevel } from "./categories";
 
 export const PHASES = [
-  "Foundation & Prerequisites",
-  "Deliberate Practice & Skill Deepening",
-  "Real-World Application & Project Work",
-  "Error Diagnostics & Repair",
-  "Consolidation & Milestone Checkpoint",
+  "Getting Started & Easy Basics",
+  "Daily Step-by-Step Practice",
+  "Small Real-World Projects",
+  "Fixing Weak Spots",
+  "Final Review & Confidence Check",
 ];
 
 export const phaseOf = (d: number): string =>
@@ -47,11 +47,10 @@ export function fallbackPlan(c: Ctx, startDate?: Date): Plan {
     const phase = phaseOf(d);
     const isLightDay = d % 7 === 0;
 
-    // Daily study time in minutes
+    // Daily study time split into small, easy-to-start tasks (20-35 mins each)
     const targetMins = Math.round((isLightDay ? Math.max(0.5, c.hours * 0.5) : c.hours) * 60);
-    // Determine number of blocks (1 to 4)
-    const blockCount = Math.max(1, Math.min(4, Math.round(targetMins / 45)));
-    const blockDuration = Math.min(60, Math.max(25, Math.floor(targetMins / blockCount)));
+    const blockCount = Math.max(1, Math.min(5, Math.round(targetMins / 30)));
+    const blockDuration = Math.min(35, Math.max(20, Math.floor(targetMins / blockCount)));
 
     let currentStart = START_TIMES[c.focus] || START_TIMES.morning;
     const blocks: Block[] = [];
@@ -67,106 +66,101 @@ export function fallbackPlan(c: Ctx, startDate?: Date): Plan {
 
       if (isLightDay) {
         if (k === 0) {
-          activity = `Weekly Consolidation & Review: ${c.goal}`;
+          activity = `Light weekly recap for "${c.goal}"`;
           category = "review";
           priority = "medium";
-          reason = "Lighter pace protects stamina and reinforces memory consolidation.";
+          reason = "An easy recap day helps your mind rest and remember what you did all week.";
         } else {
-          activity = `Low-stress practice and planning next week`;
+          activity = `Pick 2 small goals for next week`;
           category = "checkpoint";
           priority = "low";
-          reason = "Assess weekly takeaways without cognitive overload.";
+          reason = "Keep your next week simple and easy to start.";
         }
       } else {
         if (d <= 7) {
-          // Foundation
           if (k === 0) {
-            activity = `Core Principles & Concept Study: ${c.goal} (${curLevelStr} → ${tgtLevelStr})`;
+            activity = `Learn 1 small basic topic for "${c.goal}"`;
             category = "learn";
             priority = "high";
-            reason = "Hardest cognitive intake scheduled during your peak focus window.";
+            reason = "Starting with one small topic keeps things simple and stress-free.";
           } else if (k === 1) {
-            activity = `Guided drills and deliberate exercises`;
+            activity = `Try 2-3 quick hands-on examples for "${c.goal}"`;
             category = "practice";
             priority = "medium";
-            reason = "Immediate practice reinforces freshly learned neural connections.";
+            reason = "Doing a tiny task right away makes it stick faster than just reading.";
           } else {
-            activity = `Self-quiz and summary in your own words`;
+            activity = `Write 3 short notes on what you learned today`;
             category = "review";
             priority = "low";
-            reason = "Active retrieval proves whether concepts actually stuck.";
+            reason = "Simple notes in your own words make revision quick tomorrow.";
           }
         } else if (d <= 15) {
-          // Deliberate practice
           if (k === 0) {
-            activity = `High-difficulty problem set / deliberate execution`;
+            activity = `Complete 1 small practice task for "${c.goal}"`;
             category = "practice";
             priority = "high";
-            reason = "Targeting edge cases at the boundary of your current ability.";
+            reason = "Step-by-step daily practice builds real confidence.";
           } else if (k === 1) {
-            activity = `Error breakdown and solution study`;
+            activity = `Check yesterday's mistakes and fix 1-2 of them`;
             category = "repair";
             priority = "medium";
-            reason = "Analyzing why mistakes occurred turns errors into permanent progress.";
+            reason = "Fixing small mistakes early stops them from turning into habits.";
           } else {
-            activity = `Speed & fluency repetition`;
+            activity = `Do a quick 20-minute speed warm-up on "${c.goal}"`;
             category = "practice";
             priority = "low";
-            reason = "Building automaticity on foundational mechanics.";
+            reason = "Short repeat tasks make the basics feel automatic.";
           }
         } else if (d <= 22) {
-          // Application
           if (k === 0) {
-            activity = `Realistic project work / full scenario test`;
+            activity = `Work on 1 small real-life piece of "${c.goal}"`;
             category = "practice";
             priority = "high";
-            reason = "Synthetic tasks must transition to realistic complex problems.";
+            reason = "Creating something real makes your progress visible.";
           } else if (k === 1) {
-            activity = `Debugging and constraint handling`;
+            activity = `Test your work and clean up small rough edges`;
             category = "repair";
             priority = "medium";
-            reason = "Fixing gaps revealed by real-world friction.";
+            reason = "Small polish steps turn practice work into something you can be proud of.";
           } else {
-            activity = `Documentation / reflective logging`;
+            activity = `Save today's best tip or checklist`;
             category = "review";
             priority = "low";
-            reason = "Codifying what was learned into durable reference notes.";
+            reason = "Saving simple checklists saves time next week.";
           }
         } else if (d <= 27) {
-          // Error Repair
           if (k === 0) {
-            activity = `Weak-point targeted remediation drill`;
+            activity = `Practice the 1 part of "${c.goal}" that felt tricky`;
             category = "repair";
             priority = "high";
-            reason = "Directly targeting the lowest-performing sub-skills from check-ins.";
+            reason = "Giving extra care to one tricky step boosts your overall skill fast.";
           } else if (k === 1) {
-            activity = `Retesting previously failed exercises`;
+            activity = `Retry an older task you missed or found hard`;
             category = "practice";
             priority = "medium";
-            reason = "Verification that previous bottlenecks are completely cleared.";
+            reason = "Seeing how much easier an old task feels shows your real progress.";
           } else {
-            activity = `Confidence booster & fluency run`;
+            activity = `Quick easy win session on "${c.goal}"`;
             category = "review";
             priority = "low";
-            reason = "Rebuilding speed and positive momentum.";
+            reason = "Finishing on an easy win keeps your motivation high.";
           }
         } else {
-          // Consolidation
           if (k === 0) {
-            activity = `Full Mock Milestone Simulation / Final Assessment`;
+            activity = `Finish 1 complete mini-project or practice test for "${c.goal}"`;
             category = "checkpoint";
             priority = "high";
-            reason = "Objective benchmark measuring delta from ${curLevelStr} toward ${tgtLevelStr}.";
+            reason = "Putting everything together proves how far you came from ${curLevelStr} to ${tgtLevelStr}.";
           } else if (k === 1) {
-            activity = `Comprehensive review and gap audit`;
+            activity = `Quick final check on any remaining questions`;
             category = "repair";
             priority = "medium";
-            reason = "Finalizing remaining uncertainties.";
+            reason = "Clears up any last small doubts.";
           } else {
-            activity = `Long-term maintenance strategy & roadmap`;
+            activity = `Write a simple 15-minute daily habit plan for next month`;
             category = "review";
             priority = "low";
-            reason = "Establishing habits to maintain gains beyond the 30-day program.";
+            reason = "Helps you keep your new habit going smoothly after Day 30.";
           }
         }
       }
@@ -180,8 +174,8 @@ export function fallbackPlan(c: Ctx, startDate?: Date): Plan {
         reason,
       });
 
-      // 10-minute rest buffer between blocks
-      currentStart += blockDuration + 10;
+      // 5-minute quick break between small tasks
+      currentStart += blockDuration + 5;
     }
 
     return {
@@ -194,50 +188,50 @@ export function fallbackPlan(c: Ctx, startDate?: Date): Plan {
   });
 
   return Plan.parse({
-    goal_summary: `[DEMO PREVIEW] 30-day foundational roadmap for "${c.goal}" (${curLevelStr} → ${tgtLevelStr}).`,
-    definition_of_success: `[OFFLINE DEMO PREVIEW] Deliberate practice template. Connect Google Gemini API for your live AI plan.`,
-    strategy_overview: `Demo preview progression for ${c.goal}.`,
+    goal_summary: `Simple 30-day step-by-step plan for "${c.goal}" (${curLevelStr} → ${tgtLevelStr}), broken into easy daily tasks.`,
+    definition_of_success: `Finish your small daily tasks for "${c.goal}" consistently over 30 days and see clear progress every week.`,
+    strategy_overview: `Easy bite-sized daily steps for ${c.goal} during your ${c.focus} time.`,
     weekly_focus: [
       {
         week: 1,
-        title: "Foundation & Habit Architecture",
-        focus: "Establish core terminology, diagnostic baseline, and steady execution cadence.",
-        expected_outcome: "Zero missed setup steps and rock-solid foundational fluency.",
+        title: "Easy Basics & Daily Routine",
+        focus: "Start with simple basics, small examples, and an easy daily habit.",
+        expected_outcome: "You feel comfortable starting your tasks without overthinking.",
       },
       {
         week: 2,
-        title: "Deliberate Practice & Edge Cases",
-        focus: "Tackle harder problem sets at the edge of current ability.",
-        expected_outcome: "Rapid error detection and elimination of recurring rookie mistakes.",
+        title: "Daily Practice & Small Fixes",
+        focus: "Practice one small thing each day and gently fix common mistakes.",
+        expected_outcome: "Noticeable speed and fewer small errors.",
       },
       {
         week: 3,
-        title: "Real-World Application",
-        focus: "Apply learned sub-skills to authentic, unprompted scenarios or projects.",
-        expected_outcome: "Independent problem solving without relying on step-by-step guides.",
+        title: "Small Real Projects",
+        focus: "Use what you learned to create small real pieces of work.",
+        expected_outcome: "You can complete small real tasks on your own.",
       },
       {
         week: 4,
-        title: "Error Repair & Mock Milestone",
-        focus: "Simulated exam/project under realistic pressure conditions and final consolidation.",
-        expected_outcome: "Demonstrated competence reaching the target benchmark level.",
+        title: "Polish & Final Check",
+        focus: "Clean up weak spots and finish one complete end-to-end sample.",
+        expected_outcome: "Ready and confident at your target level.",
       },
     ],
     risk_notes: [
-      `Avoid cramming: research indicates 30-day consistency beats marathon 6-hour weekend sessions.`,
-      c.distractions ? `Proactively guard against identified distractions: ${c.distractions}.` : `Protect your designated focus window from incoming notifications.`,
-      c.fixed ? `Schedule is adjusted around your commitments: ${c.fixed}.` : `Keep scheduled study blocks at the same time each day to build an automatic habit.`,
+      `Keep it light and steady: 20-30 minute small tasks every day beat long exhausting marathons.`,
+      c.distractions ? `Watch out for your main distraction: ${c.distractions}. Keep your phone away during each short block.` : `Silence notifications during your short 25-minute task blocks.`,
+      c.fixed ? `Timed around your busy hours: ${c.fixed}.` : `Try doing your first small task at the same time each day so it becomes automatic.`,
     ],
     milestones: [
-      { day: 7, milestone: "Foundation Diagnostic: 80%+ accuracy on core fundamentals." },
-      { day: 14, milestone: "Deliberate Practice Milestone: Successfully solve 3 complex challenge problems." },
-      { day: 21, milestone: "Application Milestone: First standalone mini-project or mock section complete." },
-      { day: 30, milestone: "Final Milestone Evaluation: Complete end-to-end benchmark assessment." },
+      { day: 7, milestone: "Week 1 Check: Finished basic setup and 7 days of small steps." },
+      { day: 14, milestone: "Week 2 Check: Completed daily practice tasks and fixed early mistakes." },
+      { day: 21, milestone: "Week 3 Check: Built your first small real example on your own." },
+      { day: 30, milestone: "Day 30 Finish: Completed one full final project or practice check." },
     ],
     relevant_research_findings: [
-      "Spaced repetition and deliberate practice produce up to 2.5x higher retention than passive reading.",
-      "Hourly check-ins and reflection turn missed tasks into diagnostic signals instead of demoralizing failures.",
-      "Protecting 1 light day per 7 days prevents burnout and boosts long-term habit adherence.",
+      "Small 20-30 minute tasks are much easier to start and stick to every day.",
+      "Quick check-ins help you catch missed days early and adjust without stress.",
+      "One lighter day every week keeps your energy fresh for the next 6 days.",
     ],
     days,
     quality_score: 50,
