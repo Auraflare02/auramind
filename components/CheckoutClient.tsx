@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SUBSCRIPTION_PLANS } from "@/lib/subscription/config";
 import { SubscriptionTier, BillingCycle } from "@/lib/subscription/types";
 import { Badge, Button, ButtonLink, Card, IconShield } from "@/components/ui";
+import PaymentGatewayLoader from "@/components/payments/PaymentGatewayLoader";
 
 export default function CheckoutClient() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function CheckoutClient() {
   const [submitError, setSubmitError] = useState("");
   const [userProfile, setUserProfile] = useState<{ id?: string; email?: string; full_name?: string } | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [gatewayReady, setGatewayReady] = useState(false);
 
   const initialPlan = planParam && ["gold", "platinum", "diamond"].includes(planParam) ? planParam : "platinum";
   const initialCycle = cycleParam === "annual" ? "annual" : "monthly";
@@ -172,6 +174,12 @@ export default function CheckoutClient() {
               </ButtonLink>
             </div>
           </Card>
+        ) : !gatewayReady ? (
+          <PaymentGatewayLoader
+            planName={plan.name}
+            amount={payableAmount}
+            onComplete={() => setGatewayReady(true)}
+          />
         ) : (
         <div className="am-split-12">
           {/* Left Column */}

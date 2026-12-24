@@ -15,6 +15,7 @@ import {
   PricingCard,
   SectionHeader,
 } from "@/components/ui";
+import PaymentGatewayLoader from "@/components/payments/PaymentGatewayLoader";
 
 export default function PricingClient() {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
@@ -22,6 +23,7 @@ export default function PricingClient() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedPlanModal, setSelectedPlanModal] = useState<SubscriptionTier | null>(null);
+  const [modalGatewayReady, setModalGatewayReady] = useState<boolean>(false);
   const [isProcessingUpgrade, setIsProcessingUpgrade] = useState<boolean>(false);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -70,6 +72,7 @@ export default function PricingClient() {
       return;
     }
     setSelectedPlanModal(tier);
+    setModalGatewayReady(false);
     setTransactionId("");
     setPayerNote("");
     setSubmittedSuccess(false);
@@ -615,6 +618,13 @@ export default function PricingClient() {
                 </Button>
               </div>
             </div>
+          ) : !modalGatewayReady ? (
+            <PaymentGatewayLoader
+              compact
+              planName={planConfig.name}
+              amount={payableAmount}
+              onComplete={() => setModalGatewayReady(true)}
+            />
           ) : (
             <div>
               <div

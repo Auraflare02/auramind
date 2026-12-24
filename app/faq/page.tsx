@@ -49,7 +49,7 @@ export default function FaqPage() {
     {
       category: "Subscription Plans & Pricing",
       q: "What are the exact prices and quotas for each plan?",
-      a: "Gold is ₹199/month (1 active goal, 5 friends, in-app notifications, focus timer, reports). Platinum is ₹399/month (3 active goals, 15 friends, hourly WhatsApp check-ins, up to 15 AI calls/month, Google Calendar integration). Diamond is ₹1,299/month (25 active goals, 50 friends, WhatsApp check-ins, up to 25 AI calls/month, full Google Calendar sync).",
+      a: "Gold is ₹199/month (1 active goal, 5 friends, in-app notifications, focus timer, reports). Platinum is ₹399/month (3 active goals, 15 friends, hourly WhatsApp check-ins, up to 15 AI calls/month, Google Calendar integration). Diamond is ₹899/month (25 active goals, 50 friends, WhatsApp check-ins, up to 25 AI calls/month, full Google Calendar sync).",
     },
     {
       category: "Subscription Plans & Pricing",

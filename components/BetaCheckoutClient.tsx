@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuraMindLogo } from "@/components/AuraMindBrand";
 import { Badge, Button, ButtonLink, Card, IconCheck, IconShield } from "@/components/ui";
+import PaymentGatewayLoader from "@/components/payments/PaymentGatewayLoader";
 
 export default function BetaCheckoutClient() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function BetaCheckoutClient() {
   const [submitError, setSubmitError] = useState("");
   const [userProfile, setUserProfile] = useState<{ id?: string; email?: string; full_name?: string } | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [gatewayReady, setGatewayReady] = useState(false);
 
   useEffect(() => {
     async function loadUser() {
@@ -148,6 +150,12 @@ export default function BetaCheckoutClient() {
               </ButtonLink>
             </div>
           </Card>
+        ) : !gatewayReady ? (
+          <PaymentGatewayLoader
+            planName="Platinum Beta Pass"
+            amount={99}
+            onComplete={() => setGatewayReady(true)}
+          />
         ) : (
         <>
           <div className="alert alert-success" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", marginBottom: "28px" }}>

@@ -26,7 +26,7 @@ const BETA_FAQS = [
   },
   {
     q: "What happens after the 20 days are over?",
-    a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically while your goal history, check-in logs, and records stay safely saved in your account. You can choose Gold (₹199/mo), Platinum (₹399/mo), or Diamond (₹1,299/mo) anytime.",
+    a: "There are zero auto-renewals or unexpected charges. After 20 days, your Platinum Beta access expires automatically while your goal history, check-in logs, and records stay safely saved in your account. You can choose Gold (₹199/mo), Platinum (₹399/mo), or Diamond (₹899/mo) anytime.",
   },
   {
     q: "How does payment verification work?",

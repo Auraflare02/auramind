@@ -163,9 +163,9 @@ export const SUBSCRIPTION_PLANS: Record<SubscriptionTier, PlanConfig> = {
     badge: "💎 Ultimate Accountability",
     popular: false,
     accentColor: "#38BDF8", // Brilliant Diamond Blue
-    monthlyPriceIntro: 1299,
-    monthlyPriceRegular: 1299,
-    annualPriceMonthly: 999,
+    monthlyPriceIntro: 899,
+    monthlyPriceRegular: 899,
+    annualPriceMonthly: 719,
     maxGoals: 25,
     maxFriends: 50,
     aiCallsPerMonth: 25,
@@ -476,7 +476,7 @@ export const AI_CALLING_CONFIG = {
 };
 
 export const COMPARISON_TABLE_ROWS = [
-  { feature: "Monthly Subscription Price", gold: "₹199/mo", platinum: "₹399/mo", diamond: "₹1,299/mo", highlight: true },
+  { feature: "Monthly Subscription Price", gold: "₹199/mo", platinum: "₹399/mo", diamond: "₹899/mo", highlight: true },
   { feature: "Active Goals", gold: "1", platinum: "3", diamond: "25", highlight: true },
   { feature: "Friends Limit", gold: "5", platinum: "15", diamond: "50", highlight: true },
   { feature: "AI Goal Planner", gold: true, platinum: true, diamond: true },

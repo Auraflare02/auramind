@@ -193,7 +193,7 @@ export function getSoftwareApplicationSchema() {
       {
         "@type": "Offer",
         name: "Diamond Plan",
-        price: "1299",
+        price: "899",
         priceCurrency: "INR",
         description: "Complete AI Accountability: 25 goals, 50 friends, WhatsApp check-ins, 25 AI calls/month, full Google Calendar synchronization.",
         url: `${SITE_URL}/pricing`,

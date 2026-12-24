@@ -1674,7 +1674,7 @@ export default function HomePageClient() {
         </div>
       </section>
 
-      {/* 7. STORE-STYLE PRICING SHOWCASE (Gold ₹199 / Platinum ₹399 / Diamond ₹1,299) */}
+      {/* 7. STORE-STYLE PRICING SHOWCASE (Gold ₹199 / Platinum ₹399 / Diamond ₹899) */}
       <section className="am-section-glow" style={{ padding: "88px 0", borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="container-wide">
           <SectionHeader
@@ -1739,7 +1739,7 @@ export default function HomePageClient() {
               kicker="Complete Power"
               name="Diamond Plan"
               tagline="Multi-goal orchestration with maximum check-ins and calling allowance."
-              priceDisplay="₹1,299"
+              priceDisplay="₹899"
               pricePeriod="/month"
               statusLabel="Complete"
               chips={["25 Goals", "50 Friends", "25 AI Calls", "2-Way Cal"]}
