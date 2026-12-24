@@ -455,7 +455,7 @@ export default function AdminPage() {
             }}
           >
             <div className="form-group" style={{ marginBottom: "20px" }}>
-              <label htmlFor="adminKey">Admin Secret Key</label>
+              <label htmlFor="adminKey" className="form-label">Admin Secret Key</label>
               <input
                 id="adminKey"
                 type="password"
@@ -463,7 +463,7 @@ export default function AdminPage() {
                 value={adminKey}
                 onChange={(e) => setAdminKey(e.target.value)}
                 required
-                style={{ fontFamily: "monospace" }}
+                className="am-input font-mono"
               />
             </div>
 
@@ -958,7 +958,8 @@ export default function AdminPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: "4px 8px", minHeight: "28px", fontSize: "0.75rem", width: "auto" }}
+              className="am-select"
+              style={{ padding: "4px 10px", minHeight: "32px", fontSize: "0.78rem", width: "auto" }}
             >
               <option value="all">All</option>
               <option value="pending">Pending</option>
@@ -1159,9 +1160,10 @@ export default function AdminPage() {
                 </div>
 
                 <div className="form-group">
-                  <label>Research Summary &amp; Trajectory</label>
+                  <label className="form-label">Research Summary &amp; Trajectory</label>
                   <textarea
                     rows={3}
+                    className="am-textarea"
                     value={researchSummary}
                     onChange={(e) => setResearchSummary(e.target.value)}
                     placeholder="Provide overview of skill acquisition stages..."
@@ -1170,17 +1172,19 @@ export default function AdminPage() {
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label>Key Requirements (One per line)</label>
+                    <label className="form-label">Key Requirements (One per line)</label>
                     <textarea
-                      rows={3}
+                      rows={4}
+                      className="am-textarea"
                       value={requirements.join("\n")}
                       onChange={(e) => setRequirements(e.target.value.split("\n").filter(Boolean))}
                     />
                   </div>
                   <div className="form-group">
-                    <label>Prerequisites (One per line)</label>
+                    <label className="form-label">Prerequisites (One per line)</label>
                     <textarea
-                      rows={3}
+                      rows={4}
+                      className="am-textarea"
                       value={prerequisites.join("\n")}
                       onChange={(e) => setPrerequisites(e.target.value.split("\n").filter(Boolean))}
                     />
@@ -1189,17 +1193,19 @@ export default function AdminPage() {
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label>Common Bottlenecks (One per line)</label>
+                    <label className="form-label">Common Bottlenecks (One per line)</label>
                     <textarea
-                      rows={3}
+                      rows={4}
+                      className="am-textarea"
                       value={bottlenecks.join("\n")}
                       onChange={(e) => setBottlenecks(e.target.value.split("\n").filter(Boolean))}
                     />
                   </div>
                   <div className="form-group">
-                    <label>Deliberate Practice Strategy</label>
+                    <label className="form-label">Deliberate Practice Strategy</label>
                     <textarea
-                      rows={3}
+                      rows={4}
+                      className="am-textarea"
                       value={strategy}
                       onChange={(e) => setStrategy(e.target.value)}
                       placeholder="Pedagogical structure to eliminate bottlenecks..."

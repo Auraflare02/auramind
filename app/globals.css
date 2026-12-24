@@ -844,6 +844,7 @@ p {
   margin-bottom: 20px;
 }
 
+.form-group > label,
 .form-label {
   display: block;
   font-size: 0.85rem;
@@ -860,12 +861,16 @@ p {
   margin-left: 6px;
 }
 
+.form-group > input:not([type="checkbox"]):not([type="radio"]),
+.form-group > select,
+.form-group > textarea,
 .am-input,
 .am-select,
 .am-textarea,
 .form-input,
 .form-select,
 .form-textarea {
+  display: block;
   width: 100%;
   min-height: 48px;
   background-color: var(--glass-2);
@@ -873,9 +878,16 @@ p {
   border: 1px solid var(--border-default);
   border-radius: 14px;
   padding: 12px 18px;
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: 0.94rem;
+  line-height: 1.55;
   transition: border-color var(--transition-fast), box-shadow var(--transition-normal), background-color var(--transition-fast);
+}
+
+.form-group > textarea,
+.am-textarea,
+.form-textarea {
+  resize: vertical;
 }
 
 .am-input-pill {
