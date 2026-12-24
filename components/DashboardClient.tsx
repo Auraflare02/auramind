@@ -17,6 +17,7 @@ import {
   IconShield,
   IconTarget,
   IconUsers,
+  Modal,
 } from "@/components/ui";
 
 interface UserProfile {
@@ -40,6 +41,10 @@ interface GoalRequest {
     goal?: string;
     hours?: number;
     focus?: string;
+    deadline?: string;
+    constraints?: string;
+    is_frozen?: boolean;
+    frozen_reason?: string | null;
   };
   plan?: {
     goal_summary?: string;
@@ -94,6 +99,24 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
   const [copiedId, setCopiedId] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 
+  // Goal Management & Delete State
+  const [goalList, setGoalList] = useState<GoalRequest[]>(goals);
+  const [editingGoal, setEditingGoal] = useState<GoalRequest | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editCategory, setEditCategory] = useState("other");
+  const [editHours, setEditHours] = useState(2);
+  const [editFocus, setEditFocus] = useState<"morning" | "afternoon" | "evening" | "night">("morning");
+  const [editDeadline, setEditDeadline] = useState("");
+  const [editConstraints, setEditConstraints] = useState("");
+  const [isSavingGoal, setIsSavingGoal] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingGoalId, setDeletingGoalId] = useState<string | null>(null);
+  const [goalActionNotice, setGoalActionNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    setGoalList(goals);
+  }, [goals]);
+
   useEffect(() => {
     async function loadFriendsMeta() {
       try {
@@ -142,11 +165,98 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
     }
   };
 
-  const filteredGoals = goals.filter((g) => {
+  const filteredGoals = goalList.filter((g) => {
     if (filter === "active") return g.status !== "completed" && g.status !== "archived";
     if (filter === "completed") return g.status === "completed";
     return true;
   });
+
+  const openManageGoalModal = (g: GoalRequest) => {
+    setGoalActionNotice(null);
+    setEditingGoal(g);
+    setEditTitle(g.context?.goal || "");
+    setEditCategory(g.category || "other");
+    setEditHours(Number(g.context?.hours) || 2);
+    const f = g.context?.focus;
+    setEditFocus(f === "afternoon" || f === "evening" || f === "night" ? f : "morning");
+    setEditDeadline(g.context?.deadline || "");
+    setEditConstraints(g.context?.constraints || "");
+  };
+
+  const handleSaveGoalEdits = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingGoal || isSavingGoal) return;
+    setIsSavingGoal(true);
+    setGoalActionNotice(null);
+
+    try {
+      const res = await fetch("/api/requests", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingGoal.id,
+          goal: editTitle.trim(),
+          category: editCategory,
+          hours: Number(editHours),
+          focus: editFocus,
+          deadline: editDeadline.trim() || null,
+          constraints: editConstraints.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update goal.");
+
+      setGoalList((prev) =>
+        prev.map((item) =>
+          item.id === editingGoal.id
+            ? {
+                ...item,
+                category: data.goal?.category || editCategory,
+                context: {
+                  ...item.context,
+                  goal: data.goal?.goal || editTitle.trim(),
+                  hours: Number(editHours),
+                  focus: editFocus,
+                  deadline: editDeadline.trim() || undefined,
+                  constraints: editConstraints.trim(),
+                },
+              }
+            : item
+        )
+      );
+      setEditingGoal(null);
+      setGoalActionNotice({ type: "success", text: "Goal updated cleanly." });
+      router.refresh();
+    } catch (err: any) {
+      setGoalActionNotice({ type: "error", text: err?.message || "Failed to update goal." });
+    } finally {
+      setIsSavingGoal(false);
+    }
+  };
+
+  const handleDeleteGoal = async (id: string) => {
+    if (deletingGoalId) return;
+    setDeletingGoalId(id);
+    setGoalActionNotice(null);
+
+    try {
+      const res = await fetch(`/api/requests?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete goal.");
+
+      setGoalList((prev) => prev.filter((item) => item.id !== id));
+      setConfirmDeleteId(null);
+      setGoalActionNotice({ type: "success", text: "Goal permanently deleted." });
+      router.refresh();
+    } catch (err: any) {
+      setGoalActionNotice({ type: "error", text: err?.message || "Failed to delete goal." });
+    } finally {
+      setDeletingGoalId(null);
+    }
+  };
 
   const displayName = profile.full_name || profile.email?.split("@")[0] || "AuraMind Pioneer";
   const initials = displayName
@@ -426,15 +536,26 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
             </p>
           </div>
 
-          <div className="tabs-nav">
-            <button type="button" className={`tabs-nav-btn ${filter === "all" ? "active" : ""}`} onClick={() => setFilter("all")}>
-              All Goals ({goals.length})
-            </button>
-            <button type="button" className={`tabs-nav-btn ${filter === "active" ? "active" : ""}`} onClick={() => setFilter("active")}>
-              Active ({stats.activeGoals})
-            </button>
+          <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+            <div className="tabs-nav">
+              <button type="button" className={`tabs-nav-btn ${filter === "all" ? "active" : ""}`} onClick={() => setFilter("all")}>
+                All Goals ({goalList.length})
+              </button>
+              <button type="button" className={`tabs-nav-btn ${filter === "active" ? "active" : ""}`} onClick={() => setFilter("active")}>
+                Active ({goalList.filter((g) => g.status !== "completed" && g.status !== "archived").length})
+              </button>
+            </div>
+            <ButtonLink href="/#create-goal" variant="primary" size="sm">
+              + New Goal
+            </ButtonLink>
           </div>
         </div>
+
+        {goalActionNotice && (
+          <div className={`alert ${goalActionNotice.type === "success" ? "alert-success" : "alert-error"}`} style={{ marginBottom: "16px" }}>
+            {goalActionNotice.text}
+          </div>
+        )}
 
         {filteredGoals.length === 0 ? (
           <Card variant="glass" padding="48px 24px" style={{ textAlign: "center" }}>
@@ -451,6 +572,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
             {filteredGoals.map((g) => {
               const goalTitle = g.context?.goal || "30-Day Structured Plan";
               const isStarted = Boolean(g.started_at);
+              const isFrozen = Boolean(g.context?.is_frozen);
 
               return (
                 <Card
@@ -465,14 +587,23 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
                     gap: "18px",
                   }}
                 >
-                  <div style={{ maxWidth: "700px" }}>
+                  <div style={{ maxWidth: "660px", flex: "1 1 320px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px", flexWrap: "wrap" }}>
                       <Badge variant="accent">{g.category.replace("_", " ").toUpperCase()}</Badge>
                       <Badge variant="glass" className="font-mono">{g.request_code}</Badge>
                       <Badge variant={isStarted ? "success" : "glass"}>{isStarted ? "In Progress" : "Ready to Start"}</Badge>
+                      {isFrozen && (
+                        <Badge variant="urgent">Frozen by Admin</Badge>
+                      )}
                     </div>
 
                     <h3 style={{ fontSize: "1.2rem", margin: "0 0 6px" }}>{goalTitle}</h3>
+
+                    {isFrozen && (
+                      <p style={{ margin: "0 0 8px", fontSize: "0.82rem", color: "var(--warning)" }}>
+                        Locked by administrator{g.context?.frozen_reason ? `: ${g.context.frozen_reason}` : "."}
+                      </p>
+                    )}
 
                     {g.plan?.goal_summary && (
                       <p
@@ -489,15 +620,57 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
                       </p>
                     )}
 
-                    <div style={{ marginTop: "10px", display: "flex", gap: "18px", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    <div style={{ marginTop: "10px", display: "flex", gap: "18px", fontSize: "0.78rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
                       <span>Level: {g.current_level} &rarr; {g.target_level}</span>
                       <span>Commitment: {g.context?.hours || 2}h / day</span>
+                      <span>Window: {g.context?.focus || "morning"}</span>
                     </div>
                   </div>
 
-                  <ButtonLink href={`/goal/${g.id}`} variant="primary" arrowBadge>
-                    {isStarted ? "Open Workspace" : "Start Day 1"}
-                  </ButtonLink>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <Button
+                      variant="glass"
+                      size="sm"
+                      disabled={isFrozen}
+                      onClick={() => openManageGoalModal(g)}
+                      title={isFrozen ? "Cannot edit a frozen goal" : "Edit goal settings"}
+                    >
+                      Manage
+                    </Button>
+
+                    {confirmDeleteId === g.id ? (
+                      <>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          disabled={deletingGoalId === g.id}
+                          onClick={() => handleDeleteGoal(g.id)}
+                        >
+                          {deletingGoalId === g.id ? "Deleting..." : "Confirm Delete"}
+                        </Button>
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          disabled={deletingGoalId === g.id}
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setConfirmDeleteId(g.id)}
+                      >
+                        Delete
+                      </Button>
+                    )}
+
+                    <ButtonLink href={`/goal/${g.id}`} variant="primary" size="sm" arrowBadge>
+                      {isStarted ? "Open Workspace" : "Start Day 1"}
+                    </ButtonLink>
+                  </div>
                 </Card>
               );
             })}
@@ -548,6 +721,108 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
         defaultCategory="other"
         defaultFeature="Dashboard"
       />
+
+      {/* MANAGE GOAL MODAL */}
+      <Modal
+        isOpen={Boolean(editingGoal)}
+        onClose={() => setEditingGoal(null)}
+        title="Manage Goal Settings"
+        subtitle="Update your goal title, daily hours, focus window, or target deadline."
+      >
+        {editingGoal && (
+          <form onSubmit={handleSaveGoalEdits} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label htmlFor="editGoalTitle" className="form-label">Goal Title</label>
+              <input
+                id="editGoalTitle"
+                type="text"
+                required
+                minLength={3}
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="am-input"
+              />
+            </div>
+
+            <div className="grid-2" style={{ gap: "12px" }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="editGoalHours" className="form-label">Daily Hours</label>
+                <input
+                  id="editGoalHours"
+                  type="number"
+                  min={0.5}
+                  max={16}
+                  step={0.5}
+                  required
+                  value={editHours}
+                  onChange={(e) => setEditHours(Number(e.target.value))}
+                  className="am-input"
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="editGoalFocus" className="form-label">Focus Window</label>
+                <select
+                  id="editGoalFocus"
+                  value={editFocus}
+                  onChange={(e) => setEditFocus(e.target.value as "morning" | "afternoon" | "evening" | "night")}
+                  className="am-select"
+                >
+                  <option value="morning">Morning</option>
+                  <option value="afternoon">Afternoon</option>
+                  <option value="evening">Evening</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid-2" style={{ gap: "12px" }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="editGoalCategory" className="form-label">Category</label>
+                <input
+                  id="editGoalCategory"
+                  type="text"
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value)}
+                  className="am-input"
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="editGoalDeadline" className="form-label">Target Deadline</label>
+                <input
+                  id="editGoalDeadline"
+                  type="date"
+                  value={editDeadline}
+                  onChange={(e) => setEditDeadline(e.target.value)}
+                  className="am-input"
+                />
+              </div>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label htmlFor="editGoalConstraints" className="form-label">Schedule Notes / Constraints</label>
+              <textarea
+                id="editGoalConstraints"
+                rows={3}
+                value={editConstraints}
+                onChange={(e) => setEditConstraints(e.target.value)}
+                className="am-textarea"
+                placeholder="Any fixed classes, work hours, or personal constraints..."
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: "10px", marginTop: "6px" }}>
+              <Button type="submit" variant="primary" fullWidth disabled={isSavingGoal}>
+                {isSavingGoal ? "Saving Changes..." : "Save Changes"}
+              </Button>
+              <Button variant="glass" fullWidth onClick={() => setEditingGoal(null)} disabled={isSavingGoal}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

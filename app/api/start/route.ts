@@ -16,6 +16,7 @@ export const POST = guard(async (req) => {
 
   const gate = await requireAuthorizedGoal(id, {
     select: "id, status, plan, started_at, session_token, context, user_id",
+    blockIfFrozen: true,
     deniedMessage: "Access denied. You cannot activate a goal belonging to another user.",
   });
   if (!gate.ok) return gate.response;

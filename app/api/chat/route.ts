@@ -27,6 +27,7 @@ export const POST = guard(async (req) => {
   if (request_id && isUuid(request_id)) {
     const gate = await requireAuthorizedGoal(request_id, {
       select: "id, status, category, current_level, target_level, started_at, context, plan, user_id",
+      blockIfFrozen: true,
       deniedMessage: "Access denied: Unauthorized access to goal chat.",
     });
     if (!gate.ok) return gate.response;

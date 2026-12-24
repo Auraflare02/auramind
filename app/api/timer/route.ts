@@ -21,7 +21,8 @@ export const POST = guard(async (req) => {
   }
 
   const gate = await requireAuthorizedGoal(request_id, {
-    select: "id, started_at, user_id",
+    select: "id, started_at, context, user_id",
+    blockIfFrozen: true,
     deniedMessage: "Access denied: You cannot record focus sessions for another user's goal.",
   });
   if (!gate.ok) return gate.response;

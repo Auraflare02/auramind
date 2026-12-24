@@ -25,6 +25,7 @@ export const POST = guard(async (req) => {
 
   const gate = await requireAuthorizedGoal(requestId, {
     select: "id, status, started_at, context, user_id",
+    blockIfFrozen: true,
     deniedMessage: "Access denied: You cannot record check-ins for another user's goal.",
   });
   if (!gate.ok) return gate.response;

@@ -36,6 +36,39 @@ export async function requireAuthUser(): Promise<AuthSuccess | AuthFailure> {
 
 type GoalAuthSuccess<T = any> = { ok: true; user: User; goal: T };
 
+export function isGoalFrozen(goal: any): boolean {
+  return Boolean(goal?.context?.is_frozen);
+}
+
+/**
+ * Deletes a goal and its dependent child rows cleanly.
+ */
+export async function deleteGoalCascade(requestId: string): Promise<void> {
+  const client = db();
+  const childTables = [
+    "checkins",
+    "auramind_focus_sessions",
+    "auramind_messages",
+    "auramind_run_reports",
+    "auramind_goal_runs",
+  ];
+
+  await Promise.all(
+    childTables.map(async (table) => {
+      try {
+        await client.from(table).delete().eq("request_id", requestId);
+      } catch {
+        // Ignore if optional child table is absent
+      }
+    })
+  );
+
+  const { error } = await client.from("requests").delete().eq("id", requestId);
+  if (error) {
+    throw new Error(error.message || "Failed to delete goal.");
+  }
+}
+
 /**
  * Verifies the caller is signed in AND owns the target goal request
  * (or is an accepted friend when `allowFriendShared` is enabled).
@@ -46,6 +79,7 @@ export async function requireAuthorizedGoal(
     select?: string;
     allowCodeLookup?: boolean;
     allowFriendShared?: boolean;
+    blockIfFrozen?: boolean;
     deniedMessage?: string;
   } = {}
 ): Promise<GoalAuthSuccess | AuthFailure> {
@@ -74,6 +108,18 @@ export async function requireAuthorizedGoal(
 
   const ownerId = (goal as any).user_id as string | null | undefined;
   if (ownerId === auth.user.id) {
+    if (options.blockIfFrozen && isGoalFrozen(goal)) {
+      return {
+        ok: false,
+        response: J(
+          {
+            error:
+              "This goal is currently frozen by an administrator and cannot be modified right now.",
+          },
+          403
+        ),
+      };
+    }
     return { ok: true, user: auth.user, goal };
   }
 

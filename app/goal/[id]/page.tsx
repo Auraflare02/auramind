@@ -97,6 +97,26 @@ export default function GoalHub() {
   // Total XP & Stats
   const [userXp, setUserXp] = useState(50);
 
+  // Goal Delete State
+  const [confirmDeleteGoal, setConfirmDeleteGoal] = useState(false);
+  const [isDeletingGoal, setIsDeletingGoal] = useState(false);
+
+  const handleDeleteCurrentGoal = async () => {
+    if (!goalData?.id || isDeletingGoal) return;
+    setIsDeletingGoal(true);
+    try {
+      const res = await fetch(`/api/requests?id=${encodeURIComponent(goalData.id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete goal.");
+      window.location.href = "/dashboard";
+    } catch (e: any) {
+      setErrorMsg(e?.message || "Failed to delete goal.");
+      setIsDeletingGoal(false);
+    }
+  };
+
   // Friends Social Accountability Sharing State
   const [isSharedWithFriends, setIsSharedWithFriends] = useState(false);
   const [isSharingLoading, setIsSharingLoading] = useState(false);
@@ -817,10 +837,17 @@ export default function GoalHub() {
   // 4. READY BUT UNSTARTED STATE
   if (!goalData.started_at) {
     const plan = goalData.plan;
+    const isFrozen = Boolean(goalData.is_frozen || goalData.context?.is_frozen);
 
     return (
       <div className="container-narrow" style={{ paddingTop: "50px", paddingBottom: "80px" }}>
         <div className="card card-highlight" style={{ padding: "36px 30px" }}>
+          {isFrozen && (
+            <div className="alert alert-error" style={{ marginBottom: "18px" }}>
+              <strong>Frozen by Administrator:</strong>{" "}
+              {goalData.frozen_reason || "This goal is currently locked by an admin and cannot be started right now."}
+            </div>
+          )}
           <div className="flex-between" style={{ marginBottom: "16px", flexWrap: "wrap", gap: "8px" }}>
             <span className="badge badge-success">&#10003; 30-Day Timetable Synthesized</span>
             <button
@@ -897,11 +924,11 @@ export default function GoalHub() {
               <button
                 type="button"
                 className="btn btn-primary btn-lg"
-                disabled={isStarting}
+                disabled={isStarting || isFrozen}
                 onClick={handleStartGoal}
                 style={{ flex: "1 1 240px" }}
               >
-                {isStarting ? "Activating Session..." : "Start 30-Day Goal \u2192"}
+                {isFrozen ? "Frozen by Admin" : isStarting ? "Activating Session..." : "Start 30-Day Goal \u2192"}
               </button>
               <button
                 type="button"
@@ -922,6 +949,7 @@ export default function GoalHub() {
 
   // 5. ACTIVE DASHBOARD (GOAL STARTED)
   const plan = goalData.plan;
+  const isFrozen = Boolean(goalData.is_frozen || goalData.context?.is_frozen);
   const currentDay = Math.min(30, Math.max(1, Math.floor((Date.now() - Date.parse(goalData.started_at)) / 864e5) + 1));
   const activeDayPlan = plan?.days?.find((d: any) => d.day === selectedDay) || plan?.days?.[0];
 
@@ -951,11 +979,16 @@ export default function GoalHub() {
         <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <AuraMindSymbol size={36} />
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <h1 style={{ fontSize: "1.25rem", margin: 0, fontWeight: 700 }}>{goalData.goal}</h1>
               <span className="badge badge-yellow" style={{ fontSize: "0.7rem", padding: "1px 6px" }}>
                 Day {currentDay} of 30
               </span>
+              {isFrozen && (
+                <span className="badge badge-red" style={{ fontSize: "0.7rem", padding: "1px 8px" }}>
+                  Frozen by Admin
+                </span>
+              )}
             </div>
             <div className="text-xs text-muted" style={{ marginTop: "2px" }}>
               {formatLevel(goalData.category, goalData.current_level, goalData.context?.custom_current_level)} &bull; {goalData.context?.hours || 2}h/day &bull; Phase: {activeDayPlan?.phase || "Foundation"}
@@ -1029,8 +1062,56 @@ export default function GoalHub() {
               {userXp} XP
             </span>
           </div>
+
+          {confirmDeleteGoal ? (
+            <div style={{ display: "flex", gap: "6px" }}>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={isDeletingGoal}
+                onClick={handleDeleteCurrentGoal}
+                style={{
+                  backgroundColor: "var(--error-bg)",
+                  color: "var(--error)",
+                  border: "1px solid var(--error-border)",
+                  fontWeight: 700,
+                }}
+              >
+                {isDeletingGoal ? "Deleting..." : "Confirm Delete"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={isDeletingGoal}
+                onClick={() => setConfirmDeleteGoal(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setConfirmDeleteGoal(true)}
+              style={{
+                backgroundColor: "var(--error-bg)",
+                color: "var(--error)",
+                border: "1px solid var(--error-border)",
+                fontWeight: 600,
+              }}
+            >
+              Delete Goal
+            </button>
+          )}
         </div>
       </div>
+
+      {isFrozen && (
+        <div className="alert alert-error" style={{ marginBottom: "18px" }}>
+          <strong>Frozen by Administrator:</strong>{" "}
+          {goalData.frozen_reason || "This goal is currently frozen. Check-ins, timer logs, schedule updates, and AI chat are locked until unfrozen."}
+        </div>
+      )}
 
       {/* WORKSPACE LAYOUT: SIDEBAR + MAIN STAGE */}
       <div className="workspace-layout">

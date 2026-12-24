@@ -6,8 +6,14 @@ import { synthesizePersonalizedPlan } from "@/lib/ai/planner";
 import { fallbackPlan } from "@/lib/fallback";
 import { searchTavily } from "@/lib/tavily";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { requireAuthUser, requireAuthorizedGoal } from "@/lib/supabase/auth-guard";
+import {
+  deleteGoalCascade,
+  isGoalFrozen,
+  requireAuthUser,
+  requireAuthorizedGoal,
+} from "@/lib/supabase/auth-guard";
 import { checkGoalLimit } from "@/lib/subscription/client";
+import { z } from "zod";
 
 export const maxDuration = 60;
 
@@ -99,6 +105,7 @@ export const POST = guard(async (req) => {
   if (body?.action === "generate_now" && body?.id && isUuid(body.id)) {
     const gate = await requireAuthorizedGoal(body.id, {
       select: "*",
+      blockIfFrozen: true,
       deniedMessage: "Access denied. You cannot generate a plan for another user's goal.",
     });
     if (!gate.ok) return gate.response;
@@ -274,5 +281,105 @@ export const GET = guard(async (req) => {
     plan: r.plan,
     has_plan: Boolean(r.plan),
     has_session: Boolean(r.started_at),
+    is_frozen: isGoalFrozen(r),
+    frozen_at: r.context?.frozen_at || null,
+    frozen_reason: r.context?.frozen_reason || null,
   });
+});
+
+const UpdateGoalSchema = z.object({
+  id: z.string().uuid("Valid goal ID is required."),
+  goal: z.string().trim().min(3, "Goal title must be at least 3 characters.").max(300).optional(),
+  category: z.string().trim().min(1).max(60).optional(),
+  hours: z.number().min(0.5).max(16).optional(),
+  focus: z.enum(["morning", "afternoon", "evening", "night"]).optional(),
+  deadline: z.string().max(40).optional().nullable(),
+  current_level: z.string().trim().min(1).max(100).optional(),
+  target_level: z.string().trim().min(1).max(100).optional(),
+  constraints: z.string().max(600).optional(),
+  distractions: z.string().max(600).optional(),
+});
+
+export const PATCH = guard(async (req) => {
+  const body = await req.json().catch(() => null);
+  const parsed = UpdateGoalSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return J(
+      { error: "Invalid goal update payload.", details: parsed.error.issues },
+      400
+    );
+  }
+
+  const { id, ...updates } = parsed.data;
+  const gate = await requireAuthorizedGoal(id, {
+    select: "*",
+    blockIfFrozen: true,
+    deniedMessage: "Access denied. You can only edit your own goals.",
+  });
+  if (!gate.ok) return gate.response;
+
+  const existing = gate.goal;
+  const nextContext = {
+    ...(existing.context || {}),
+    ...(updates.goal !== undefined ? { goal: updates.goal } : {}),
+    ...(updates.category !== undefined ? { category: updates.category } : {}),
+    ...(updates.hours !== undefined ? { hours: updates.hours } : {}),
+    ...(updates.focus !== undefined ? { focus: updates.focus } : {}),
+    ...(updates.deadline !== undefined ? { deadline: updates.deadline || undefined } : {}),
+    ...(updates.current_level !== undefined ? { current_level: updates.current_level } : {}),
+    ...(updates.target_level !== undefined ? { target_level: updates.target_level } : {}),
+    ...(updates.constraints !== undefined ? { constraints: updates.constraints } : {}),
+    ...(updates.distractions !== undefined ? { distractions: updates.distractions } : {}),
+  };
+
+  const client = db();
+  const res = await client
+    .from("requests")
+    .update({
+      ...(updates.category !== undefined ? { category: updates.category } : {}),
+      ...(updates.current_level !== undefined ? { current_level: updates.current_level } : {}),
+      ...(updates.target_level !== undefined ? { target_level: updates.target_level } : {}),
+      context: nextContext,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  const updated = ok(res);
+  return J({
+    ok: true,
+    message: "Goal settings updated.",
+    goal: {
+      id: updated.id,
+      goal: updated.context?.goal || "Goal",
+      category: updated.category || updated.context?.category,
+      current_level: updated.current_level,
+      target_level: updated.target_level,
+      context: updated.context,
+    },
+  });
+});
+
+export const DELETE = guard(async (req) => {
+  const url = new URL(req.url);
+  let id = url.searchParams.get("id");
+  if (!id) {
+    const body = await req.json().catch(() => null);
+    id = body?.id || null;
+  }
+
+  if (!isUuid(id)) {
+    return J({ error: "Valid goal ID is required." }, 400);
+  }
+
+  const gate = await requireAuthorizedGoal(id, {
+    select: "id, user_id",
+    deniedMessage: "Access denied. You can only delete your own goals.",
+  });
+  if (!gate.ok) return gate.response;
+
+  await deleteGoalCascade(id);
+  return J({ ok: true, id, message: "Goal permanently deleted." });
 });

@@ -42,6 +42,22 @@ export default function AdminPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
+  // Admin Goal Management State (Add to User, Freeze, Delete)
+  const [adminUsers, setAdminUsers] = useState<any[]>([]);
+  const [showAddGoalForm, setShowAddGoalForm] = useState<boolean>(false);
+  const [newGoalUser, setNewGoalUser] = useState<string>("");
+  const [newGoalTitle, setNewGoalTitle] = useState<string>("");
+  const [newGoalCategory, setNewGoalCategory] = useState<string>("other");
+  const [newGoalHours, setNewGoalHours] = useState<number>(2);
+  const [newGoalFocus, setNewGoalFocus] = useState<"morning" | "afternoon" | "evening" | "night">("morning");
+  const [newGoalCurrentLevel, setNewGoalCurrentLevel] = useState<string>("beginner");
+  const [newGoalTargetLevel, setNewGoalTargetLevel] = useState<string>("intermediate");
+  const [newGoalAutoPlan, setNewGoalAutoPlan] = useState<boolean>(true);
+  const [newGoalRelease, setNewGoalRelease] = useState<boolean>(true);
+  const [isCreatingGoalForUser, setIsCreatingGoalForUser] = useState<boolean>(false);
+  const [confirmDeleteAdminGoalId, setConfirmDeleteAdminGoalId] = useState<string | null>(null);
+  const [freezeReasonInput, setFreezeReasonInput] = useState<string>("");
+
   // Editable research state for selected request
   const [researchSummary, setResearchSummary] = useState("");
   const [requirements, setRequirements] = useState<string[]>([]);
@@ -164,6 +180,9 @@ export default function AdminPage() {
       }
 
       setRequests(data.requests || []);
+      if (Array.isArray(data.users)) {
+        setAdminUsers(data.users);
+      }
       setIsAuthenticated(true);
       sessionStorage.setItem("auramind_admin_key", keyToUse);
       loadPayments(keyToUse);
@@ -235,6 +254,79 @@ export default function AdminPage() {
         strategy,
       },
     });
+  };
+
+  const handleCreateGoalForUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isCreatingGoalForUser) return;
+    setIsCreatingGoalForUser(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+
+    try {
+      const res = await fetch("/api/admin/requests", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": adminKey,
+        },
+        body: JSON.stringify({
+          action: "create_for_user",
+          target_user: newGoalUser.trim(),
+          goal: newGoalTitle.trim(),
+          category: newGoalCategory.trim() || "other",
+          hours: Number(newGoalHours) || 2,
+          focus: newGoalFocus,
+          current_level: newGoalCurrentLevel.trim() || "beginner",
+          target_level: newGoalTargetLevel.trim() || "intermediate",
+          auto_generate_plan: newGoalAutoPlan,
+          release_immediately: newGoalRelease,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to create goal for user.");
+
+      setSuccessMsg(data.message || "Goal created and assigned to user.");
+      setShowAddGoalForm(false);
+      setNewGoalTitle("");
+      if (data.request?.id) {
+        setSelectedId(data.request.id);
+      }
+      await loadRequests(adminKey);
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to create goal for user.");
+    } finally {
+      setIsCreatingGoalForUser(false);
+    }
+  };
+
+  const handleDeleteAdminGoal = async (id: string) => {
+    setBusyAction("delete_goal");
+    setErrorMsg("");
+    setSuccessMsg("");
+    try {
+      const res = await fetch("/api/admin/requests", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-key": adminKey,
+        },
+        body: JSON.stringify({ id, action: "delete_goal" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete goal.");
+
+      setConfirmDeleteAdminGoalId(null);
+      if (selectedId === id) {
+        setSelectedId(null);
+      }
+      setSuccessMsg(data.message || "Goal permanently deleted.");
+      await loadRequests(adminKey);
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to delete goal.");
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const selectedRequest = requests.find((r) => r.id === selectedId);
@@ -940,15 +1032,163 @@ export default function AdminPage() {
 
       {/* TAB 2: CURRICULUM RESEARCH & DISPATCH QUEUE */}
       {activeTab === "requests" && (
-        <div
-          className="admin-layout"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "340px 1fr",
-            gap: "20px",
-            alignItems: "start",
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div className="card" style={{ padding: "18px 22px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+              <div>
+                <h2 style={{ fontSize: "1.15rem", margin: "0 0 2px", fontWeight: 800 }}>
+                  User Goal Operations
+                </h2>
+                <p className="text-xs text-muted" style={{ margin: 0 }}>
+                  Create &amp; assign a goal directly to any user, freeze/unfreeze active goals, or delete goals cleanly.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={showAddGoalForm ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm"}
+                onClick={() => setShowAddGoalForm((prev) => !prev)}
+              >
+                {showAddGoalForm ? "Close Form" : "+ Add Goal to User"}
+              </button>
+            </div>
+
+            {showAddGoalForm && (
+              <form onSubmit={handleCreateGoalForUser} style={{ marginTop: "18px", paddingTop: "18px", borderTop: "1px solid var(--border-subtle)" }}>
+                <div className="grid-2" style={{ gap: "14px" }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Select Registered User</label>
+                    <select
+                      className="am-select"
+                      value={adminUsers.some((u) => u.id === newGoalUser) ? newGoalUser : ""}
+                      onChange={(e) => {
+                        if (e.target.value) setNewGoalUser(e.target.value);
+                      }}
+                    >
+                      <option value="">-- Choose user from directory --</option>
+                      {adminUsers.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {(u.full_name || u.username || "User")} — {u.email || u.auramind_id || u.id.slice(0, 8)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Or Enter Email / AM-ID / User UUID *</label>
+                    <input
+                      type="text"
+                      required
+                      className="am-input"
+                      placeholder="user@example.com or AM-XXXXXX or UUID"
+                      value={newGoalUser}
+                      onChange={(e) => setNewGoalUser(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid-2" style={{ gap: "14px", marginTop: "14px" }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Goal Title *</label>
+                    <input
+                      type="text"
+                      required
+                      minLength={5}
+                      className="am-input"
+                      placeholder="e.g. Complete Full-Stack Python & FastAPI Mastery"
+                      value={newGoalTitle}
+                      onChange={(e) => setNewGoalTitle(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Category</label>
+                    <input
+                      type="text"
+                      className="am-input"
+                      value={newGoalCategory}
+                      onChange={(e) => setNewGoalCategory(e.target.value)}
+                      placeholder="coding_project, education_exams, fitness..."
+                    />
+                  </div>
+                </div>
+
+                <div className="grid-4" style={{ gap: "12px", marginTop: "14px" }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Hours / Day</label>
+                    <input
+                      type="number"
+                      min={0.5}
+                      max={16}
+                      step={0.5}
+                      className="am-input"
+                      value={newGoalHours}
+                      onChange={(e) => setNewGoalHours(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Focus Window</label>
+                    <select
+                      className="am-select"
+                      value={newGoalFocus}
+                      onChange={(e) => setNewGoalFocus(e.target.value as "morning" | "afternoon" | "evening" | "night")}
+                    >
+                      <option value="morning">Morning</option>
+                      <option value="afternoon">Afternoon</option>
+                      <option value="evening">Evening</option>
+                      <option value="night">Night</option>
+                    </select>
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Current Level</label>
+                    <input
+                      type="text"
+                      className="am-input"
+                      value={newGoalCurrentLevel}
+                      onChange={(e) => setNewGoalCurrentLevel(e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Target Level</label>
+                    <input
+                      type="text"
+                      className="am-input"
+                      value={newGoalTargetLevel}
+                      onChange={(e) => setNewGoalTargetLevel(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: "18px", alignItems: "center", flexWrap: "wrap", marginTop: "16px" }}>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "var(--text-secondary)", cursor: "pointer" }}>
+                    <input type="checkbox" checked={newGoalAutoPlan} onChange={(e) => setNewGoalAutoPlan(e.target.checked)} />
+                    <span>Auto-generate 30-day timetable</span>
+                  </label>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "var(--text-secondary)", cursor: "pointer" }}>
+                    <input type="checkbox" checked={newGoalRelease} onChange={(e) => setNewGoalRelease(e.target.checked)} />
+                    <span>Release immediately to user</span>
+                  </label>
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-sm"
+                    disabled={isCreatingGoalForUser || !newGoalUser.trim() || !newGoalTitle.trim()}
+                    style={{ marginLeft: "auto" }}
+                  >
+                    {isCreatingGoalForUser ? "Creating & Assigning..." : "Assign Goal to User"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          <div
+            className="admin-layout"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "340px 1fr",
+              gap: "20px",
+              alignItems: "start",
+            }}
+          >
           {/* LEFT COLUMN: REQUEST QUEUE */}
           <aside className="workspace-sidebar" style={{ maxHeight: "calc(100vh - 120px)", overflowY: "auto" }}>
           <div className="flex-between" style={{ paddingBottom: "10px", borderBottom: "1px solid var(--border-subtle)", marginBottom: "8px" }}>
@@ -992,19 +1232,26 @@ export default function AdminPage() {
                       transition: "all var(--transition-fast)",
                     }}
                   >
-                    <div className="flex-between" style={{ marginBottom: "4px" }}>
-                      <span
-                        className={`badge ${
-                          r.status === "ready"
-                            ? "badge-success"
-                            : r.status === "review"
-                            ? "badge-yellow"
-                            : "badge-gray"
-                        }`}
-                        style={{ fontSize: "0.65rem", padding: "1px 6px" }}
-                      >
-                        {r.status}
-                      </span>
+                    <div className="flex-between" style={{ marginBottom: "4px", gap: "6px", flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+                        <span
+                          className={`badge ${
+                            r.status === "ready"
+                              ? "badge-success"
+                              : r.status === "review"
+                              ? "badge-yellow"
+                              : "badge-gray"
+                          }`}
+                          style={{ fontSize: "0.65rem", padding: "1px 6px" }}
+                        >
+                          {r.status}
+                        </span>
+                        {(r.is_frozen || ctx.is_frozen) && (
+                          <span className="badge badge-red" style={{ fontSize: "0.62rem", padding: "1px 6px" }}>
+                            FROZEN
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs font-mono text-muted">
                         {r.request_code || r.id.slice(0, 8)}
                       </span>
@@ -1016,6 +1263,7 @@ export default function AdminPage() {
 
                     <div className="text-xs text-muted">
                       {r.category || ctx.category} &bull; {ctx.hours || 2}h/day
+                      {r.owner_email ? ` • ${r.owner_email}` : r.owner_auramind_id ? ` • ${r.owner_auramind_id}` : ""}
                     </div>
                   </div>
                 );
@@ -1066,6 +1314,75 @@ export default function AdminPage() {
                       Open User View &#8599;
                     </Link>
 
+                    {/* FREEZE / UNFREEZE BUTTON */}
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={Boolean(busyAction)}
+                      onClick={() =>
+                        executeAction(
+                          selectedRequest.is_frozen || selectedRequest.context?.is_frozen
+                            ? "unfreeze_goal"
+                            : "freeze_goal",
+                          { reason: freezeReasonInput.trim() || undefined }
+                        )
+                      }
+                      style={
+                        selectedRequest.is_frozen || selectedRequest.context?.is_frozen
+                          ? { borderColor: "var(--accent-border)", color: "var(--accent-primary)", fontWeight: 700 }
+                          : { borderColor: "var(--warning-border)", color: "var(--warning)", fontWeight: 700 }
+                      }
+                    >
+                      {busyAction === "freeze_goal" || busyAction === "unfreeze_goal"
+                        ? "Updating..."
+                        : selectedRequest.is_frozen || selectedRequest.context?.is_frozen
+                        ? "Unfreeze Goal"
+                        : "Freeze Goal"}
+                    </button>
+
+                    {/* DELETE GOAL BUTTON */}
+                    {confirmDeleteAdminGoalId === selectedRequest.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          disabled={Boolean(busyAction)}
+                          onClick={() => handleDeleteAdminGoal(selectedRequest.id)}
+                          style={{
+                            backgroundColor: "var(--error)",
+                            color: "var(--bg-primary)",
+                            border: "none",
+                            fontWeight: 800,
+                          }}
+                        >
+                          {busyAction === "delete_goal" ? "Deleting..." : "Confirm Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={Boolean(busyAction)}
+                          onClick={() => setConfirmDeleteAdminGoalId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={Boolean(busyAction)}
+                        onClick={() => setConfirmDeleteAdminGoalId(selectedRequest.id)}
+                        style={{
+                          backgroundColor: "var(--error-bg)",
+                          color: "var(--error)",
+                          border: "1px solid var(--error-border)",
+                          fontWeight: 700,
+                        }}
+                      >
+                        Delete Goal
+                      </button>
+                    )}
+
                     {/* RELEASE BUTTON */}
                     <button
                       type="button"
@@ -1086,6 +1403,26 @@ export default function AdminPage() {
                     </button>
                   </div>
                 </div>
+
+                {(selectedRequest.is_frozen || selectedRequest.context?.is_frozen) && (
+                  <div className="alert alert-error" style={{ marginTop: "14px", marginBottom: "10px" }}>
+                    <strong>Goal Frozen:</strong>{" "}
+                    {selectedRequest.context?.frozen_reason || "User actions are currently locked until an administrator unfreezes this goal."}
+                  </div>
+                )}
+
+                {!(selectedRequest.is_frozen || selectedRequest.context?.is_frozen) && (
+                  <div style={{ marginTop: "12px", marginBottom: "12px" }}>
+                    <input
+                      type="text"
+                      className="am-input"
+                      placeholder="Optional freeze reason (used if you click Freeze Goal)..."
+                      value={freezeReasonInput}
+                      onChange={(e) => setFreezeReasonInput(e.target.value)}
+                      style={{ minHeight: "38px", padding: "8px 14px", fontSize: "0.82rem" }}
+                    />
+                  </div>
+                )}
 
                 {/* USER CONTEXT DETAILS */}
                 <details style={{ backgroundColor: "var(--bg-secondary)", padding: "12px 16px", borderRadius: "var(--radius-xs)", border: "1px solid var(--border-subtle)" }}>
@@ -1348,6 +1685,7 @@ export default function AdminPage() {
           )}
         </main>
       </div>
+        </div>
       )}
 
       {/* TAB 3: BETA FEEDBACK TRIAGE CONSOLE */}

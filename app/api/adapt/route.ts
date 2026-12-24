@@ -15,6 +15,7 @@ export const POST = guard(async (req) => {
 
   const gate = await requireAuthorizedGoal(request_id, {
     select: "id, context, plan, user_id",
+    blockIfFrozen: true,
     deniedMessage: "Access denied: You cannot adapt a schedule belonging to another user.",
   });
   if (!gate.ok) return gate.response;
