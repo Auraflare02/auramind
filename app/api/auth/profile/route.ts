@@ -2,6 +2,53 @@ import { createClient } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  try {
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+      return NextResponse.json({ authenticated: false, user: null }, { status: 401 });
+    }
+
+    let fullName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "AuraMind User";
+
+    try {
+      const admin = getAdminClient();
+      const { data: dbProfile } = await admin
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (dbProfile?.full_name) {
+        fullName = dbProfile.full_name;
+      }
+    } catch {
+      // Non-blocking
+    }
+
+    return NextResponse.json({
+      authenticated: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        full_name: fullName,
+      },
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || "Failed to load profile." }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const supabase = createClient();

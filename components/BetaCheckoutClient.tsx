@@ -21,11 +21,18 @@ export default function BetaCheckoutClient() {
   useEffect(() => {
     async function loadUser() {
       try {
-        const res = await fetch("/api/auth/profile");
+        const res = await fetch("/api/auth/user", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (data?.user) {
-            setUserProfile(data.user);
+          if (data?.authenticated && data?.user) {
+            setUserProfile({
+              id: data.user.id,
+              email: data.user.email,
+              full_name:
+                data.profile?.full_name ||
+                data.user.user_metadata?.full_name ||
+                data.user.user_metadata?.name,
+            });
             return;
           }
         }

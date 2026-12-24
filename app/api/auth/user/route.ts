@@ -2,6 +2,8 @@ import { createClient, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     if (!isSupabaseAuthConfigured()) {
