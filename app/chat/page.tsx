@@ -597,20 +597,12 @@ export default function ChatPage() {
               <div style={{ margin: "auto", maxWidth: "580px", textAlign: "center", padding: "40px 16px" }}>
                 <div
                   style={{
-                    width: "48px",
-                    height: "48px",
-                    borderRadius: "var(--radius-xs)",
-                    backgroundColor: "var(--accent-solid)",
-                    color: "var(--accent-solid-text)",
                     display: "flex",
-                    alignItems: "center",
                     justifyContent: "center",
-                    fontWeight: 900,
-                    fontSize: "1.5rem",
                     margin: "0 auto 16px",
                   }}
                 >
-                  A
+                  <AuraMindSymbol size={52} alt="AuraMind official logo" />
                 </div>
                 <h2 style={{ fontSize: "1.5rem", marginBottom: "8px", fontWeight: 700 }}>
                   Hey! I'm AuraMind AI.
