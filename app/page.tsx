@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { createClient, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { loadDashboardData } from "@/lib/dashboard/loader";
+import DashboardClient from "@/components/DashboardClient";
 import HomePageClient from "@/components/HomePageClient";
 import { constructMetadata } from "@/lib/seo/config";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = constructMetadata({
   title: "AuraMind AI – Your Personal AI Accountability & Productivity Assistant",
@@ -24,6 +29,22 @@ export const metadata: Metadata = constructMetadata({
   ],
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  if (isSupabaseAuthConfigured()) {
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        const { profile, goals, stats } = await loadDashboardData(user);
+        return <DashboardClient profile={profile} goals={goals} stats={stats} />;
+      }
+    } catch {
+      // Fall back to public homepage if auth check fails
+    }
+  }
+
   return <HomePageClient />;
 }
