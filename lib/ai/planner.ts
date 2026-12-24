@@ -33,7 +33,7 @@ export async function callGeminiJson<T>(
   prompt: string,
   schema: z.ZodType<T, any, any>,
   systemInstruction?: string,
-  timeoutMs = 60000
+  timeoutMs = 15000
 ): Promise<{ data: T; model: string }> {
   if (!isGeminiConfigured()) {
     throw new Error("ENV_GEMINI: GEMINI_API_KEY is not configured in server environment.");
@@ -41,16 +41,24 @@ export async function callGeminiJson<T>(
 
   const client = getGeminiClient();
   const attempted = new Set<string>();
+  const perModelTimeoutMs = Math.min(timeoutMs, 18000);
+  const overallDeadline = Date.now() + 30000;
   let lastError: any = null;
 
   const tryModels = async (models: string[]): Promise<{ data: T; model: string } | null> => {
     for (const model of models) {
       if (attempted.has(model)) continue;
+      const remaining = overallDeadline - Date.now();
+      if (remaining < 2500) {
+        console.warn("[ai-planner] Stopping model retries early to preserve serverless time budget.");
+        break;
+      }
       attempted.add(model);
+      const effectiveTimeout = Math.min(perModelTimeoutMs, remaining);
       const startTime = Date.now();
       try {
         const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error(`Gemini timeout after ${timeoutMs}ms on model ${model}`)), timeoutMs)
+          setTimeout(() => reject(new Error(`Gemini timeout after ${effectiveTimeout}ms on model ${model}`)), effectiveTimeout)
         );
 
         const requestPromise = client.models.generateContent({
@@ -115,7 +123,7 @@ export async function generateGoalBlueprint(ctx: Ctx, externalResearch = ""): Pr
   const prompt = buildBlueprintPrompt(ctx, externalResearch);
 
   console.log(`[ai-planner] Stage 1: Synthesizing Goal Blueprint for "${ctx.goal}"...`);
-  const { data, model } = await callGeminiJson(prompt, GoalBlueprintSchema, sys, 45000);
+  const { data, model } = await callGeminiJson(prompt, GoalBlueprintSchema, sys, 12000);
   return { blueprint: data, model };
 }
 
@@ -170,7 +178,7 @@ export async function generateExecutionSchedule(
   const partitionResults = await Promise.all(
     partitions.map(async (part) => {
       const prompt = buildSchedulePartitionPrompt(ctx, blueprint, part.start, part.end, part.phases);
-      const res = await callGeminiJson(prompt, PartitionSchema, sys, 60000);
+      const res = await callGeminiJson(prompt, PartitionSchema, sys, 18000);
       return res;
     })
   );

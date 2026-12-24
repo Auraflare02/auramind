@@ -275,9 +275,20 @@ export default function HomePageClient() {
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(
+          res.status >= 500
+            ? "Goal generation took longer than expected on the server. Please click Generate again."
+            : "Unexpected server response while generating your timetable."
+        );
+      }
+
       if (!res.ok) {
-        throw new Error(data.error || "Failed to generate goal timetable.");
+        throw new Error(data?.error || "Failed to generate goal timetable.");
       }
 
       setCreatedRequest({

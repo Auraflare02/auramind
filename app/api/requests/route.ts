@@ -38,10 +38,15 @@ async function synthesizePlan(ctx: Ctx, allowDemo = false): Promise<{ researchDa
     console.warn("[requests-api] Tavily search skipped or timed out:", err);
   }
 
-  // 2. Synthesize using Real Gemini Multi-Stage Pipeline
+  // 2. Synthesize using Real Gemini Multi-Stage Pipeline (strict 38s ceiling before Vercel 60s limit)
   if (isGeminiConfigured()) {
     try {
-      const result = await synthesizePersonalizedPlan(ctx, { externalResearch: externalEvidence });
+      const result = await Promise.race([
+        synthesizePersonalizedPlan(ctx, { externalResearch: externalEvidence }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("AI plan synthesis exceeded 38s time budget")), 38000)
+        ),
+      ]);
       return {
         researchData: {
           summary: `${result.blueprint.intended_outcome}\n\nSuccess Definition: ${result.blueprint.definition_of_success}`,

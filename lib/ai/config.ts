@@ -1,18 +1,19 @@
 import { GoogleGenAI } from "@google/genai";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 const KNOWN_GEMINI_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-3.5-flash",
-  "gemini-3.1-flash-lite",
-  "gemini-3-flash",
   "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
   "gemini-2.5-pro",
+  "gemini-3-flash",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
 ];
 
-const RETIRED_OR_UNAVAILABLE_DEFAULTS = /^gemini-(1\.0|1\.5|2\.0|2\.5)\b/i;
+const RETIRED_OR_UNAVAILABLE_DEFAULTS = /^gemini-(1\.0|1\.5)\b/i;
 const VALID_GEMINI_ID_RE = /^gemini-[a-z0-9.-]+$/i;
 const MODEL_CACHE_TTL_MS = 60 * 60 * 1000;
 
