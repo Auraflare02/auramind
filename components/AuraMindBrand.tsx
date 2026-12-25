@@ -22,20 +22,12 @@ export function AuraMindWordmark({
   fluid?: boolean;
 }) {
   return (
-    <>
-      <img
-        src="/brand/auramind-wordmark.png?v=4"
-        alt={alt}
-        className={`auramind-wordmark auramind-wordmark-dark ${className}`.trim()}
-        style={fluid ? undefined : { height: `${height}px` }}
-      />
-      <img
-        src="/brand/auramind-wordmark-light.png?v=4"
-        alt={alt}
-        className={`auramind-wordmark auramind-wordmark-light ${className}`.trim()}
-        style={fluid ? undefined : { height: `${height}px` }}
-      />
-    </>
+    <img
+      src="/brand/auramind-wordmark.png?v=4"
+      alt={alt}
+      className={`auramind-wordmark auramind-wordmark-dark ${className}`.trim()}
+      style={fluid ? undefined : { height: `${height}px` }}
+    />
   );
 }
 

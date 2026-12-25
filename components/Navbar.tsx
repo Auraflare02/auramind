@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AuraMindLogo } from "@/components/AuraMindBrand";
-import ThemeToggle from "@/components/ThemeToggle";
 import AuthNav from "@/components/AuthNav";
 import { IconChevronDown, IconMenu, IconMessage, IconX } from "@/components/ui/Icons";
 
@@ -463,7 +462,6 @@ export default function Navbar() {
             >
               <IconMessage size={16} />
             </Link>
-            <ThemeToggle />
             <AuthNav />
           </div>
 
@@ -499,8 +497,6 @@ export default function Navbar() {
                 }}
               />
             </Link>
-
-            <ThemeToggle />
 
             <button
               type="button"

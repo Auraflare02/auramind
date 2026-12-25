@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={[getOrganizationSchema(), getWebSiteSchema(), getSoftwareApplicationSchema()]} />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('auramind_theme')||'dark';document.documentElement.setAttribute('data-theme',s);document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(s);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',s==='light'?'#f7f6f2':'#0a0a0b');}catch(e){}})();`,
+            __html: `(function(){try{document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.remove('light');document.documentElement.classList.add('dark');localStorage.removeItem('auramind_theme');}catch(e){}})();`,
           }}
         />
       </head>
