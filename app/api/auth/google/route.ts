@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { buildPersistentCookieOptions } from "@/lib/supabase/cookies";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -34,19 +35,18 @@ export async function GET(request: Request) {
   const cookieStore = cookies();
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
-      get(name: string) {
-        return cookieStore.get(name)?.value;
+      getAll() {
+        return cookieStore.getAll();
       },
-      set(name: string, value: string, options) {
+      setAll(cookiesToSet) {
         try {
-          cookieStore.set({ name, value, ...options, path: "/" });
-        } catch {
-          // Handled if headers already sent
-        }
-      },
-      remove(name: string, options) {
-        try {
-          cookieStore.set({ name, value: "", ...options, path: "/" });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(
+              name,
+              value,
+              buildPersistentCookieOptions(name, value, options, !isLocal)
+            );
+          });
         } catch {
           // Handled if headers already sent
         }

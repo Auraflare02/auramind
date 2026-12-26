@@ -1,6 +1,13 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { buildPersistentCookieOptions } from "@/lib/supabase/cookies";
+
+function copyResponseCookies(source: NextResponse, target: NextResponse) {
+  for (const cookie of source.cookies.getAll()) {
+    target.cookies.set(cookie);
+  }
+}
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -27,6 +34,11 @@ export async function updateSession(request: NextRequest) {
   );
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
+  // Keep-alive endpoint manages its own single-flight refresh atomically
+  if (pathname === "/api/auth/keepalive") {
+    return response;
+  }
+
   if (!isSupabaseAuthConfigured()) {
     if (isProtectedRoute) {
       const redirectUrl = new URL("/login", request.url);
@@ -45,44 +57,29 @@ export async function updateSession(request: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
     "";
 
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || request.nextUrl.host;
+  const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
+  const isSecure = !isLocal && (request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https" || process.env.NODE_ENV === "production");
+
   try {
     const supabase = createServerClient(url, key, {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value;
+        getAll() {
+          return request.cookies.getAll();
         },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value,
-            ...options,
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
           });
           response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
+            request,
           });
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          });
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value: "",
-            ...options,
-          });
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          });
-          response.cookies.set({
-            name,
-            value: "",
-            ...options,
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(
+              name,
+              value,
+              buildPersistentCookieOptions(name, value, options, isSecure)
+            );
           });
         },
       },
@@ -98,20 +95,29 @@ export async function updateSession(request: NextRequest) {
       if (nextTarget !== "/dashboard") {
         redirectUrl.searchParams.set("next", nextTarget);
       }
-      return NextResponse.redirect(redirectUrl);
+      const redirectResponse = NextResponse.redirect(redirectUrl);
+      copyResponseCookies(response, redirectResponse);
+      return redirectResponse;
     }
 
     // Authenticated user attempting to access login/signup
     if (user && isAuthRoute) {
-      const requestedNext = request.nextUrl.searchParams.get("next") || request.nextUrl.searchParams.get("redirect");
+      const requestedNext =
+        request.nextUrl.searchParams.get("next") ||
+        request.nextUrl.searchParams.get("redirect");
       const safeDest =
-        requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("://")
+        requestedNext &&
+        requestedNext.startsWith("/") &&
+        !requestedNext.startsWith("//") &&
+        !requestedNext.includes("://")
           ? requestedNext
           : "/dashboard";
-      return NextResponse.redirect(new URL(safeDest, request.url));
+      const redirectResponse = NextResponse.redirect(new URL(safeDest, request.url));
+      copyResponseCookies(response, redirectResponse);
+      return redirectResponse;
     }
   } catch {
-    // Session parsing error handled gracefully
+    // Session parsing error handled gracefully without wiping user cookies
   }
 
   return response;

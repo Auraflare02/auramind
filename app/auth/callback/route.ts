@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { recordConsent, POLICY_VERSIONS } from "@/lib/consent";
+import { buildPersistentCookieOptions } from "@/lib/supabase/cookies";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -50,36 +51,18 @@ export async function GET(request: Request) {
 
       const supabase = createServerClient(supabaseUrl, supabaseKey, {
         cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value;
+          getAll() {
+            return cookieStore.getAll();
           },
-          set(name: string, value: string, options: CookieOptions) {
-            try {
-              cookieStore.set({ name, value, ...options });
-            } catch {
-              // Ignore if headers sent
-            }
-            response.cookies.set({
-              name,
-              value,
-              ...options,
-              path: "/",
-              sameSite: "lax",
-              secure: !isLocal,
-            });
-          },
-          remove(name: string, options: CookieOptions) {
-            try {
-              cookieStore.set({ name, value: "", ...options });
-            } catch {
-              // Ignore if headers sent
-            }
-            response.cookies.set({
-              name,
-              value: "",
-              ...options,
-              path: "/",
-              maxAge: 0,
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) => {
+              const cookieOpts = buildPersistentCookieOptions(name, value, options, !isLocal);
+              try {
+                cookieStore.set(name, value, cookieOpts);
+              } catch {
+                // Ignore if headers sent
+              }
+              response.cookies.set(name, value, cookieOpts);
             });
           },
         },

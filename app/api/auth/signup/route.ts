@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { recordConsent, POLICY_VERSIONS } from "@/lib/consent";
 import { getAdminClient } from "@/lib/supabase/admin";
+import { buildPersistentCookieOptions } from "@/lib/supabase/cookies";
 
 export async function POST(request: Request) {
   try {
@@ -52,21 +53,21 @@ export async function POST(request: Request) {
     const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 
     const cookieStore = cookies();
+    const isSecure = request.url.startsWith("https://") || process.env.NODE_ENV === "production";
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
       cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
+        getAll() {
+          return cookieStore.getAll();
         },
-        set(name: string, value: string, options) {
+        setAll(cookiesToSet) {
           try {
-            cookieStore.set({ name, value, ...options });
-          } catch {
-            // Handled
-          }
-        },
-        remove(name: string, options) {
-          try {
-            cookieStore.set({ name, value: "", ...options });
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(
+                name,
+                value,
+                buildPersistentCookieOptions(name, value, options, isSecure)
+              );
+            });
           } catch {
             // Handled
           }

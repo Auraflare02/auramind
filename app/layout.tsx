@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/goo
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import SessionKeepAlive from "@/components/SessionKeepAlive";
 import { IntroCurtain } from "@/components/ui/IntroCurtain";
 import JsonLd from "@/components/seo/JsonLd";
 import {
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <SessionKeepAlive />
         <IntroCurtain />
         <Navbar />
         <main style={{ flex: 1 }}>{children}</main>
