@@ -201,6 +201,9 @@ export default function HomeMindmapPoster() {
             <ButtonLink href="#create-goal" variant="primary" size="lg" arrowBadge>
               Create Your Goal
             </ButtonLink>
+            <ButtonLink href="/chat" variant="glass" size="lg">
+              24/7 AI Chatbot
+            </ButtonLink>
             <ButtonLink href="/beta" variant="glass" size="lg">
               Join ₹99 Beta
             </ButtonLink>

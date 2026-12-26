@@ -76,9 +76,9 @@ export default function MobileBottomNav() {
       ),
     },
     {
-      label: "Chat",
-      href: "/community",
-      isActive: pathname.startsWith("/community"),
+      label: "24/7 AI Chatbot",
+      href: "/chat",
+      isActive: pathname.startsWith("/chat"),
       hasLivePulse: true,
       icon: (active: boolean) => (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? "2.2" : "1.8"} strokeLinecap="round" strokeLinejoin="round">
@@ -187,7 +187,9 @@ export default function MobileBottomNav() {
 
             <span
               style={{
-                fontSize: "0.68rem",
+                fontSize: item.label.length > 10 ? "0.58rem" : "0.68rem",
+                lineHeight: 1.08,
+                textAlign: "center",
                 fontWeight: active || item.isSpecial ? 700 : 500,
                 letterSpacing: "-0.01em",
               }}

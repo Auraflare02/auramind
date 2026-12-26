@@ -404,7 +404,7 @@ export default function Navbar() {
                   {[
                     { href: "/#create-goal", label: "Start 30-Day Goal", desc: "5-step AI plan builder" },
                     { href: "/dashboard", label: "My Dashboard", desc: "Timetable, focus timer & reports" },
-                    { href: "/chat", label: "AI Coach Chat", desc: "Direct Gemini guidance" },
+                    { href: "/chat", label: "24/7 AI Chatbot", desc: "Direct Gemini guidance anytime" },
                     { href: "/friends", label: "Friends Circle", desc: "Shared goals & direct messages" },
                     { href: "/community", label: "Live World Chat", desc: "Moderated peer accountability" },
                     { href: "/#lookup", label: "Access Request Code", desc: "Resume your saved plan" },
@@ -444,23 +444,28 @@ export default function Navbar() {
           <div className="desktop-nav" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <Link
               href="/chat"
-              aria-label="Open AI Coach Chat"
-              title="AI Coach Chat"
+              aria-label="Open 24/7 AI Chatbot"
+              title="24/7 AI Chatbot"
               style={{
-                width: "40px",
                 height: "40px",
+                padding: "0 14px",
                 borderRadius: "9999px",
-                backgroundColor: "var(--glass-2)",
+                backgroundColor: pathname.startsWith("/chat") ? "var(--glass-3)" : "var(--glass-2)",
                 border: "1px solid var(--border-subtle)",
                 color: "var(--text-display)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
+                gap: "7px",
+                fontSize: "0.82rem",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
                 textDecoration: "none",
                 transition: "all var(--transition-fast)",
               }}
             >
-              <IconMessage size={16} />
+              <IconMessage size={15} />
+              <span>24/7 AI Chatbot</span>
             </Link>
             <AuthNav />
           </div>
@@ -468,8 +473,9 @@ export default function Navbar() {
           {/* Mobile Controls */}
           <div className="mobile-nav-trigger" style={{ display: "none", alignItems: "center", gap: "8px" }}>
             <Link
-              href="/community"
-              aria-label="Open Live Chat"
+              href="/chat"
+              aria-label="Open 24/7 AI Chatbot"
+              title="24/7 AI Chatbot"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -663,7 +669,7 @@ export default function Navbar() {
               { href: "/ai-goal-planner", label: "AI Goal Planner" },
               { href: "/ai-accountability", label: "AI Accountability" },
               { href: "/dashboard", label: "My Dashboard" },
-              { href: "/chat", label: "AI Coach Assistant", tag: "Gemini" },
+              { href: "/chat", label: "24/7 AI Chatbot", tag: "24/7 AI" },
               {
                 href: "/friends",
                 label: "Friends & Accountability",

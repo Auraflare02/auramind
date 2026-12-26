@@ -106,7 +106,7 @@ export default function Footer() {
                 Dashboard
               </Link>
               <Link href="/chat" style={{ color: "var(--text-secondary)", fontSize: "0.875rem", textDecoration: "none" }}>
-                AI Assistant
+                24/7 AI Chatbot
               </Link>
               <Link href="/friends" style={{ color: "var(--text-secondary)", fontSize: "0.875rem", textDecoration: "none" }}>
                 Friends Circle

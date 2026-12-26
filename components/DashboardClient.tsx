@@ -697,7 +697,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
         <div className="grid-4">
           {[
             { icon: <IconTarget size={18} />, title: "30-Day Builder", desc: "Generate personalized roadmaps around real commitments.", href: "/#create-goal", label: "New Goal" },
-            { icon: <IconClock size={18} />, title: "AI Coach Chat", desc: "24/7 context-aware answers tuned to your timetable.", href: "/chat", label: "Open Chat" },
+            { icon: <IconMessage size={18} />, title: "24/7 AI Chatbot", desc: "24/7 context-aware answers tuned to your timetable.", href: "/chat", label: "Open 24/7 AI Chatbot" },
             { icon: <IconPhone size={18} />, title: "WhatsApp & Calls", desc: "Configure Meta check-ins and Bolna Hindi voice calls.", href: "/settings#accountability", label: "Configure" },
             { icon: <IconShield size={18} />, title: "Friends Circle", desc: "Share streaks privately or join World Chat safely.", href: "/friends", label: "Open Friends" },
           ].map((item) => (
