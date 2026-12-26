@@ -166,7 +166,7 @@ export default function BlogIndexPage() {
           <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", marginBottom: "28px" }}>
             Create your first goal and let AuraMind build a personalized 30-day execution timetable.
           </p>
-          <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+          <Link href="/create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
             Start Your 30-Day Goal Now &rarr;
           </Link>
         </div>

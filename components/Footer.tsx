@@ -99,7 +99,7 @@ export default function Footer() {
               Workspace
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              <Link href="/#create-goal" style={{ color: "var(--text-secondary)", fontSize: "0.875rem", textDecoration: "none" }}>
+              <Link href="/create-goal" style={{ color: "var(--text-secondary)", fontSize: "0.875rem", textDecoration: "none" }}>
                 Create 30-Day Goal
               </Link>
               <Link href="/dashboard" style={{ color: "var(--text-secondary)", fontSize: "0.875rem", textDecoration: "none" }}>

@@ -56,7 +56,7 @@ export default function AboutPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+            <Link href="/create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Start Your First Goal
             </Link>
             <Link href="/features" className="am-btn am-btn-glass am-btn-lg">
@@ -181,7 +181,7 @@ export default function AboutPage() {
           </p>
 
           <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+            <Link href="/create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Start Your Goal Today
             </Link>
             <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">

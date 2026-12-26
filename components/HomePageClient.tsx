@@ -115,8 +115,10 @@ function hasTagInCommaList(currentValue: string, tag: string): boolean {
     .includes(tag.toLowerCase());
 }
 
-export default function HomePageClient() {
+export default function HomePageClient({ showPoster = true }: { showPoster?: boolean }) {
   const router = useRouter();
+  const nextGoalPath = showPoster ? "/#create-goal" : "/create-goal";
+  const encodedNextGoalPath = encodeURIComponent(nextGoalPath);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
 
@@ -229,7 +231,7 @@ export default function HomePageClient() {
     if (e) e.preventDefault();
     if (!currentUser) {
       setErr("Authentication required. Please sign in or create an account before creating a goal plan.");
-      router.push("/login?next=%2F%23create-goal");
+      router.push(`/login?next=${encodedNextGoalPath}`);
       return;
     }
     if (busy) return;
@@ -347,19 +349,33 @@ export default function HomePageClient() {
 
   return (
     <div>
-      {/* 1. CLEAN MINDMAP POSTER */}
-      <HomeMindmapPoster />
+      {showPoster && <HomeMindmapPoster />}
 
-      {/* 6. 5-STEP GOAL ONBOARDING WIZARD (#create-goal) */}
+      {/* 5-STEP GOAL ONBOARDING WIZARD (#create-goal) */}
       <section
         id="create-goal"
         style={{
-          padding: "88px 0",
+          padding: showPoster ? "88px 0" : "48px 0 88px",
           borderBottom: "1px solid var(--border-subtle)",
-          backgroundColor: "var(--bg-secondary)",
+          backgroundColor: showPoster ? "var(--bg-secondary)" : "var(--bg-primary)",
         }}
       >
         <div className="container-narrow">
+          {!showPoster && (
+            <div style={{ marginBottom: "18px" }}>
+              <Link
+                href="/dashboard"
+                style={{
+                  color: "var(--text-secondary)",
+                  textDecoration: "none",
+                  fontSize: "0.88rem",
+                  fontWeight: 600,
+                }}
+              >
+                &larr; Back to Dashboard
+              </Link>
+            </div>
+          )}
           {createdRequest ? (
             <Card variant="featured" padding="36px 32px">
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px", flexWrap: "wrap" }}>
@@ -568,10 +584,10 @@ export default function HomePageClient() {
               </p>
 
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-                <ButtonLink href="/login?next=%2F%23create-goal" variant="primary" size="lg" arrowBadge>
+                <ButtonLink href={`/login?next=${encodedNextGoalPath}`} variant="primary" size="lg" arrowBadge>
                   Sign In to Continue
                 </ButtonLink>
-                <ButtonLink href="/signup?next=%2F%23create-goal" variant="glass" size="lg">
+                <ButtonLink href={`/signup?next=${encodedNextGoalPath}`} variant="glass" size="lg">
                   Create Account
                 </ButtonLink>
               </div>

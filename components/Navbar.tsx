@@ -27,7 +27,7 @@ const ANNOUNCEMENTS = [
   },
   {
     text: "Generate Your Personalized 30-Day Timetable in 60s",
-    href: "/#create-goal",
+    href: "/create-goal",
   },
 ];
 
@@ -402,7 +402,7 @@ export default function Navbar() {
                   }}
                 >
                   {[
-                    { href: "/#create-goal", label: "Start 30-Day Goal", desc: "5-step AI plan builder" },
+                    { href: "/create-goal", label: "Start 30-Day Goal", desc: "5-step AI plan builder" },
                     { href: "/dashboard", label: "My Dashboard", desc: "Timetable, focus timer & reports" },
                     { href: "/chat", label: "24/7 AI Chatbot", desc: "Direct Gemini guidance anytime" },
                     { href: "/friends", label: "Friends Circle", desc: "Shared goals & direct messages" },
@@ -663,7 +663,7 @@ export default function Navbar() {
             </Link>
 
             {[
-              { href: "/#create-goal", label: "Start 30-Day Goal", tag: "Instant AI" },
+              { href: "/create-goal", label: "Start 30-Day Goal", tag: "Instant AI" },
               { href: "/pricing", label: "Subscription Plans", tag: "From ₹199" },
               { href: "/features", label: "Platform Features" },
               { href: "/ai-goal-planner", label: "AI Goal Planner" },

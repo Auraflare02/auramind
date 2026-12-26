@@ -118,6 +118,12 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
   }, [goals]);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#create-goal") {
+      router.replace("/create-goal");
+    }
+  }, [router]);
+
+  useEffect(() => {
     async function loadFriendsMeta() {
       try {
         const res = await fetch("/api/friends/data");
@@ -378,7 +384,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
           <ButtonLink href="/pricing" variant="glass" size="sm">
             Plans
           </ButtonLink>
-          <ButtonLink href="/#create-goal" variant="primary" size="sm">
+          <ButtonLink href="/create-goal" variant="primary" size="sm">
             + New Goal
           </ButtonLink>
           <ButtonLink href="/friends" variant="glass" size="sm">
@@ -520,7 +526,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
               Submit one goal to receive a realistic 30-day plan calibrated to your daily free hours.
             </p>
           </div>
-          <ButtonLink href="/#create-goal" variant="primary" size="lg" arrowBadge>
+          <ButtonLink href="/create-goal" variant="primary" size="lg" arrowBadge>
             Create New Goal
           </ButtonLink>
         </Card>
@@ -545,7 +551,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
                 Active ({goalList.filter((g) => g.status !== "completed" && g.status !== "archived").length})
               </button>
             </div>
-            <ButtonLink href="/#create-goal" variant="primary" size="sm">
+            <ButtonLink href="/create-goal" variant="primary" size="sm">
               + New Goal
             </ButtonLink>
           </div>
@@ -563,7 +569,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
             <p style={{ maxWidth: "440px", margin: "0 auto 20px", fontSize: "0.9rem" }}>
               Create a new 30-day trajectory to start tracking focus sessions and check-ins.
             </p>
-            <ButtonLink href="/#create-goal" variant="primary" arrowBadge>
+            <ButtonLink href="/create-goal" variant="primary" arrowBadge>
               Create Your First Goal
             </ButtonLink>
           </Card>
@@ -696,7 +702,7 @@ export default function DashboardClient({ profile, goals, stats }: DashboardClie
 
         <div className="grid-4">
           {[
-            { icon: <IconTarget size={18} />, title: "30-Day Builder", desc: "Generate personalized roadmaps around real commitments.", href: "/#create-goal", label: "New Goal" },
+            { icon: <IconTarget size={18} />, title: "30-Day Builder", desc: "Generate personalized roadmaps around real commitments.", href: "/create-goal", label: "New Goal" },
             { icon: <IconMessage size={18} />, title: "24/7 AI Chatbot", desc: "24/7 context-aware answers tuned to your timetable.", href: "/chat", label: "Open 24/7 AI Chatbot" },
             { icon: <IconPhone size={18} />, title: "WhatsApp & Calls", desc: "Configure Meta check-ins and Bolna Hindi voice calls.", href: "/settings#accountability", label: "Configure" },
             { icon: <IconShield size={18} />, title: "Friends Circle", desc: "Share streaks privately or join World Chat safely.", href: "/friends", label: "Open Friends" },

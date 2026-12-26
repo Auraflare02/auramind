@@ -56,7 +56,7 @@ export default function AiGoalPlannerPage() {
           </p>
 
           <div style={{ display: "flex", gap: "14px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+            <Link href="/create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Generate 30-Day Timetable &rarr;
             </Link>
             <Link href="/features" className="am-btn am-btn-glass am-btn-lg">

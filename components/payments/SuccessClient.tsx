@@ -114,7 +114,7 @@ export default function SuccessClient() {
             <ButtonLink href="/dashboard" variant="primary" size="lg" arrowBadge>
               Launch Dashboard
             </ButtonLink>
-            <ButtonLink href="/#create-goal" variant="glass" size="lg">
+            <ButtonLink href="/create-goal" variant="glass" size="lg">
               Create New Goal
             </ButtonLink>
           </div>

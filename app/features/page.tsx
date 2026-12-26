@@ -376,7 +376,7 @@ export default function FeaturesPage() {
             Set your target skill, generate your custom 30-day timetable, and let AuraMind&rsquo;s proactive accountability keep you consistent every single hour.
           </p>
           <div style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
+            <Link href="/create-goal" className="am-btn am-btn-primary am-btn-lg am-btn-glow">
               Generate Your 30-Day Plan
             </Link>
             <Link href="/pricing" className="am-btn am-btn-glass am-btn-lg">

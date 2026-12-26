@@ -244,7 +244,7 @@ export default function BlogPostPage({ params }: Props) {
               AuraMind transforms these behavioral insights into your personal 30-day timetable with hourly check-ins.
             </p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
-              <Link href="/#create-goal" className="am-btn am-btn-primary am-btn-glow">
+              <Link href="/create-goal" className="am-btn am-btn-primary am-btn-glow">
                 Generate 30-Day Plan &rarr;
               </Link>
               <Link href="/pricing" className="am-btn am-btn-glass">
